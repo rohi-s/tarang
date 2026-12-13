@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.ssr-out/
+coverage/
+*.log
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.sw?
+
+# Private, machine-specific: never commit
+.env
+.env.*
+*.local
+CLAUDE.local.md
+.claude/settings.local.json
+hub.config.json
+local.config.json
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Personal data and media (packs are built from public sources; raw downloads stay local)
+personal/
+private/
+media-cache/
+*.apk
+android-app/build/

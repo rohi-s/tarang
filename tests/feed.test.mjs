@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { kindProbabilities, pickKind, applyFloor, likeFactor, breakDue, FLOOR } from "../src/lib/feed.js";
+import { makeRng } from "../src/lib/rng.js";
+
+const KINDS = [
+  { id: "learn", sound: "optional" },
+  { id: "puzzle", sound: "none" },
+  { id: "spark", sound: "none" },
+  { id: "listen", sound: "variant" },
+  { id: "play", sound: "required" },
+];
+const sum = (p) => Object.values(p).reduce((a, b) => a + b, 0);
+
+test("probabilities sum to 1 and follow the mood", () => {
+  const sharp = kindProbabilities({ kinds: KINDS, mood: "sharp" });
+  const chill = kindProbabilities({ kinds: KINDS, mood: "chill" });
+  assert.ok(Math.abs(sum(sharp) - 1) < 1e-9);
+  assert.ok(sharp.learn > sharp.listen);
+  assert.ok(chill.listen > chill.learn);
+});
+
+test("every kind keeps the floor, even against strong likes", () => {
+  const p = kindProbabilities({ kinds: KINDS, mood: "sharp", likes: { learn: 100 }, seen: { learn: 100 } });
+  for (const id of Object.keys(p)) assert.ok(p[id] >= FLOOR - 1e-9, `${id} ${p[id]}`);
+  assert.ok(Math.abs(sum(p) - 1) < 1e-9);
+});
+
+test("likes tilt the mix", () => {
+  const plain = kindProbabilities({ kinds: KINDS, mood: "mix" });
+  const liked = kindProbabilities({ kinds: KINDS, mood: "mix", likes: { spark: 8 }, seen: { spark: 10 } });
+  assert.ok(liked.spark > plain.spark);
+  assert.equal(likeFactor(0, 0), 1);
+  assert.equal(likeFactor(50, 10), 2.5);
+});
+
+test("never three of a kind in a row", () => {
+  const p = kindProbabilities({ kinds: KINDS, history: ["spark", "learn", "learn"] });
+  assert.equal(p.learn, undefined);
+  const rng = makeRng(7);
+  const hist = [];
+  for (let i = 0; i < 2000; i++) {
+    hist.push(pickKind(rng, { kinds: KINDS, mood: "sharp", history: hist }));
+    const n = hist.length;
+    if (n >= 3) assert.ok(!(hist[n - 1] === hist[n - 2] && hist[n - 2] === hist[n - 3]), `run at ${n}`);
+  }
+});
+
+test("muted leaves out kinds that need sound, keeps ones with a silent version", () => {
+  const p = kindProbabilities({ kinds: KINDS, muted: true });
+  assert.equal(p.play, undefined);
+  assert.ok(p.listen > 0);
+  assert.ok(p.learn > 0);
+});
+
+test("a single kind is still allowed to repeat", () => {
+  const p = kindProbabilities({ kinds: [KINDS[0]], history: ["learn", "learn"] });
+  assert.deepEqual(p, { learn: 1 });
+});
+
+test("applyFloor with many kinds caps the floor at an even share", () => {
+  const ids = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`k${i}`, i === 0 ? 0.9 : 0.1 / 11]));
+  const p = applyFloor(ids, 0.1);
+  for (const v of Object.values(p)) assert.ok(v >= 1 / 12 - 1e-9);
+  assert.ok(Math.abs(sum(p) - 1) < 1e-9);
+});
+
+test("break card at 20 minutes, then every 25", () => {
+  assert.equal(breakDue(19 * 60000, 0), false);
+  assert.equal(breakDue(20 * 60000, 0), true);
+  assert.equal(breakDue(30 * 60000, 1), false);
+  assert.equal(breakDue(45 * 60000, 1), true);
+});
+
+test("seeded picks are reproducible", () => {
+  const a = makeRng(42), b = makeRng(42);
+  for (let i = 0; i < 50; i++) assert.equal(pickKind(a, { kinds: KINDS }), pickKind(b, { kinds: KINDS }));
+});

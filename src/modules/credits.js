@@ -1,0 +1,40 @@
+// What each card is made from, with licences, for the ⓘ sheet. Pure (no React).
+export function creditsFor(card) {
+  const d = card.data || {};
+  switch (card.kind) {
+    case "learn":
+      return [
+        { label: "Questions", text: "Made by Tarang from music-theory tables: swara spelling, keys and scales adapted from Violin Sheet (MIT); thaats from Wikipedia's \"Thaat\" article (CC BY-SA 4.0)." },
+        ...(d.type?.startsWith("raag") ? [{ label: "Raag facts", text: "Raag cards from Violin Sheet (MIT), facts from Wikipedia citing The Raga Guide (Bor & Rao).", href: "https://en.wikipedia.org/wiki/Thaat" }] : []),
+      ];
+    case "puzzle":
+      return [
+        { label: "Puzzle", text: `Lichess puzzle ${d.row?.[0]} (Lichess puzzle database, CC0).`, href: `https://lichess.org/training/${d.row?.[0]}` },
+        { label: "Pieces", text: "Chess pieces by Cburnett, Wikimedia Commons (BSD licence).", href: "https://commons.wikimedia.org/wiki/File:Chess_klt45.svg" },
+        { label: "Rules", text: "chess.js by Jeff Hlywa (BSD-2-Clause)." },
+      ];
+    case "spark": {
+      const it = d.item || {};
+      const out = [];
+      if (it.type === "potd") {
+        out.push({ label: "Picture of the day", text: `${it.artist || "Unknown artist"} · ${it.licence}`, href: it.url });
+      } else {
+        out.push({ label: "Text", text: "Wikipedia (CC BY-SA 4.0).", href: it.url });
+        if (it.img) out.push({ label: "Photo", text: `${it.img.artist || "Unknown"} · ${it.img.licence}`, href: it.img.page });
+      }
+      return out;
+    }
+    case "listen": {
+      const { track: t = {}, painting: p = {} } = d;
+      return [
+        { label: "Recording", text: `${t.title}${t.artist ? ` · ${t.artist}` : ""} · ${t.licence?.name}`, href: t.page },
+        { label: "Painting", text: `${p.title}${p.artist ? ` · ${p.artist}` : ""}${p.date ? ` · ${p.date}` : ""} · ${p.licence?.name}`, href: p.page },
+        { label: "About the music", text: `From Wikipedia's "${t.why?.title}" (CC BY-SA 4.0).`, href: t.why?.url },
+      ];
+    }
+    case "play":
+      return [{ label: "Sounds", text: "Synthesised in your browser (Web Audio). Tanpura synth from Violin Sheet (MIT)." }];
+    default:
+      return [];
+  }
+}

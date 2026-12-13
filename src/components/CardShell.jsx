@@ -1,0 +1,65 @@
+import React, { Suspense, useRef, useState } from "react";
+import { dispatch } from "../store.js";
+import { isLiked, isSaved, toggleLike, likeOnce, toggleSave } from "../lib/state.js";
+import { moduleById } from "../modules/index.js";
+import { creditsFor } from "../modules/credits.js";
+import { T } from "../strings.js";
+
+const INTERACTIVE = "button, a, input, select, label, [data-nolike]";
+
+/** One full-screen card: the module's content plus like / save / source, and double-tap to like. */
+export default function CardShell({ card, state, active, onNext, standalone = false }) {
+  const mod = moduleById(card.kind);
+  const [hearts, setHearts] = useState([]);
+  const [sheet, setSheet] = useState(false);
+  const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const liked = isLiked(state, card);
+  const saved = isSaved(state, card);
+  const canAct = card.kind !== "break";
+
+  const onPointerUp = (e) => {
+    if (!canAct || e.target.closest(INTERACTIVE)) return;
+    const now = performance.now();
+    const l = lastTap.current;
+    if (now - l.t < 320 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) {
+      dispatch((s) => likeOnce(s, card));
+      const id = Math.random();
+      setHearts((h) => [...h, { id, x: e.clientX, y: e.clientY }]);
+      setTimeout(() => setHearts((h) => h.filter((x) => x.id !== id)), 900);
+      lastTap.current = { t: 0, x: 0, y: 0 };
+    } else {
+      lastTap.current = { t: now, x: e.clientX, y: e.clientY };
+    }
+  };
+
+  const Card = mod?.Card;
+  return (
+    <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}>
+      <div className="card-body">
+        <Suspense fallback={<div className="loading">…</div>}>
+          {Card ? <Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /> : null}
+        </Suspense>
+      </div>
+      {canAct && (
+        <footer className="card-bar">
+          <span className="chip">{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : ""}</span>
+          <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => dispatch((s) => toggleLike(s, card))}>{liked ? "❤️" : "🤍"}</button>
+          <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => dispatch((s) => toggleSave(s, card))}>{saved ? "🔖" : "📑"}</button>
+          <button className="act" aria-label={T.source} onClick={() => setSheet(true)}>ⓘ</button>
+        </footer>
+      )}
+      {hearts.map((h) => <span key={h.id} className="burst" style={{ left: h.x, top: h.y }}>❤️</span>)}
+      {sheet && (
+        <div className="sheet-backdrop" onClick={() => setSheet(false)}>
+          <div className="sheet" role="dialog" aria-label={T.source} onClick={(e) => e.stopPropagation()}>
+            <h3>{T.source}</h3>
+            {creditsFor(card).map((c, i) => (
+              <p key={i}><b>{c.label}:</b> {c.text} {c.href && <a href={c.href} target="_blank" rel="noreferrer">Open ↗</a>}</p>
+            ))}
+            <button className="btn" onClick={() => setSheet(false)}>Close</button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}

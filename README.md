@@ -1,0 +1,71 @@
+# Tarang (तरंग)
+
+**A swipe feed that leaves you a little better after every card.** Full-screen cards like Reels, but
+each one teaches a small music thing, gives you a puzzle, hands you an instrument, or plays a piece
+of great public-domain music over a painting. It's for the moments when you want to scroll, not
+practise. It works with sound on or fully muted.
+
+<p>
+<img src="docs/screenshots/learn-scale.webp" width="190" alt="A learn card: which scale is this, starting on F? Harmonic minor, with the notes on a staff">
+<img src="docs/screenshots/learn-moving-sa.webp" width="190" alt="A learn card: a tune with Sa = D moved to Sa = C, tap the wrong note">
+<img src="docs/screenshots/chess.webp" width="190" alt="A chess puzzle: mate in 1">
+<img src="docs/screenshots/listen.webp" width="190" alt="A listen card: Vivaldi's Winter over a Dutch flower painting">
+<img src="docs/screenshots/keyboard.webp" width="190" alt="The sargam keyboard with Sa = D and Bilawal thaat">
+</p>
+
+## What's in the feed
+- 🎻 **Learn**: sargam ↔ Western names in any key, key signatures (major and minor), which scale
+  (major, natural / harmonic / melodic minor), thaats and their closest Western modes, reading notes on
+  the staff, raags, "hear a phrase: what's its Sa?", and "the same tune moved to a new Sa: which note is
+  wrong?". Questions are generated, so they never run out. Easy keys come first; harder ones open as you
+  get the easy ones right, and missed questions come back a few cards later.
+- 🧩 **Puzzle**: chess puzzles from the Lichess database that adapt to how you're doing.
+- 🎧 **Listen**: a public-domain recording over a painting, with a line on why it matters. Muted, it
+  becomes a "Look" card.
+- 🥁 **Play**: a sargam keyboard with a Sa picker, a thaat/scale picker (notes outside the scale are
+  dimmed so whatever you tap sounds right), and a tanpura that follows your Sa.
+- ✨ **Spark**: musicians born on this day, "Did you know…" and the picture of the day, from Wikipedia.
+
+**Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
+follow it, and notes are spelled for the key (F♯ in D major, not G♭).
+
+Pick a mood (🧠 Sharp, 😌 Chill, 🎲 Mix), double-tap to like, 🔖 to save. The feed leans towards the
+kinds you like but keeps some of everything, and never shows one kind three times in a row. No
+streaks, no badges, no account: everything stays on your phone. After about 20 minutes a card
+suggests a break.
+
+## Run it
+```sh
+npm install
+npm run dev          # http://127.0.0.1:5180
+npm test             # unit tests for the logic modules
+npm run build        # production build in dist/ (installable PWA, works offline except audio)
+npm run check:ui     # after a build: headless Firefox at phone size, screenshots, no sound
+```
+
+The code is plain React + Vite. Logic lives in pure, tested modules (`src/lib`, `src/modules/*`);
+each card kind is a module in [src/modules/index.js](src/modules/index.js), so a new subject doesn't
+touch the feed engine.
+
+## Content and credits
+Everything Tarang shows is public domain or openly licensed, and every card's ⓘ names its sources.
+
+- **Chess puzzles**: [Lichess puzzle database](https://database.lichess.org/), CC0. Move rules:
+  [chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause. Pieces: Cburnett, from Wikimedia
+  Commons, BSD licence ([public/pieces/LICENSE](public/pieces/LICENSE)).
+- **Recordings and paintings**: [Wikimedia Commons](https://commons.wikimedia.org/), each file's licence
+  read from its own page (public domain, CC0, CC BY or CC BY-SA). Many recordings are by Musopen;
+  raag recordings by NCERT (CC BY 3.0).
+- **Text**: [Wikipedia](https://en.wikipedia.org/), CC BY-SA 4.0.
+- **Music font**: Noto Music, SIL Open Font License 1.1.
+- **Theory tables** (keys, scales, thaats, raags) and the tanpura synth are adapted from
+  [Violin Sheet](https://github.com/rohi-s/violin-sheet).
+
+Screenshots: *Flowers in a Terracotta Vase* by Albertus Jonas Brandt / Eelke Jelles Eelkema
+(1810–1824), public domain, [Commons](https://commons.wikimedia.org/wiki/File:Bloemen_in_een_terracotta_vaas.,_Albertus_Jonas_Brandt,_Eelke_Jelles_Eelkema,_1810_-_1824_-_Zoeken_-_Rijksmuseum.jpg);
+Vivaldi's *Winter*, II. Largo, The Modena Chamber Orchestra, public domain,
+[Commons](https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Winter,_RV_297_-_II._Largo.ogg);
+text from Wikipedia's [The Four Seasons](https://en.wikipedia.org/wiki/The_Four_Seasons_(Vivaldi)), CC BY-SA 4.0.
+
+## Licence
+Code: [MIT](LICENSE). Content keeps its own licence, as listed above and in the app.

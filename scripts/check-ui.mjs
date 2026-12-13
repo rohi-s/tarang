@@ -85,6 +85,9 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
 {
   const { page, ctx } = await open("?only=puzzle", "puzzle");
   await page.waitForSelector(".board", { timeout: 15000 });
+  await sleep(1500);
+  const broken = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .board img")].filter((i) => !(i.complete && i.naturalWidth)).map((i) => i.src.split("/").pop()));
+  if (broken.length) problems.push(`puzzle: pieces didn't load: ${broken.join(" ")}`);
   await shot(page, "puzzle");
   await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .btn")].find((b) => b.textContent.includes("Show me"))?.click());
   await sleep(200);

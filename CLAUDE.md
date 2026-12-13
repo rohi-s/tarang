@@ -19,6 +19,11 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
   Firefox at 412×915), and look at the screenshots.
 - **Never play sound on the speakers in tests.** check-ui gives Firefox no audio server
   (`PULSE_SERVER`/`PIPEWIRE_REMOTE` point nowhere), sets `media.volume_scale` to 0, and the app starts muted.
+- After a deploy, also load the live site headless (several fresh profiles, `?only=puzzle` etc.):
+  the slow real network found a service-worker bug the fast local server never showed.
+- Service worker (`public/sw.js`): stores only complete downloads, fetches on its own behalf (not
+  tied to the page's request), hashed `/assets/` are final. Change the cache name if old caches
+  could hold bad data.
 - Keep this file up to date with decisions and preferences.
 
 ## Decisions

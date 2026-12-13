@@ -6,10 +6,20 @@ const listeners = new Set();
 export const onPacks = (f) => { listeners.add(f); return () => listeners.delete(f); };
 const done = () => listeners.forEach((f) => f());
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (path) => fetch(new URL(path, document.baseURI)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
+/** Tries a few times (a flaky connection shouldn't switch a card kind off for the whole session). */
+async function retry(load, tries = 4) {
+  for (let i = 0; ; i++) {
+    try { return await load(); }
+    catch (e) { if (i >= tries - 1) throw e; await sleep(2000 * 2 ** i); }
+  }
+}
+
 export function loadPacks() {
-  get("packs/chess.json").then((j) => { packs.chess = j; done(); }).catch(() => {});
-  get("packs/listen.json").then((j) => { packs.listen = j; done(); }).catch(() => {});
-  loadSpark().then((items) => { packs.spark = items; done(); }).catch(() => {});
+  const warn = (what) => (e) => console.warn(`Tarang: ${what} didn't load`, e);
+  retry(() => get("packs/chess.json")).then((j) => { packs.chess = j; done(); }).catch(warn("chess puzzles"));
+  retry(() => get("packs/listen.json")).then((j) => { packs.listen = j; done(); }).catch(warn("music and paintings"));
+  retry(() => loadSpark(), 2).then((items) => { packs.spark = items; done(); }).catch(warn("Wikipedia feeds"));
 }

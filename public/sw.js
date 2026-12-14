@@ -108,7 +108,7 @@ self.addEventListener("fetch", (e) => {
         const res = await fetchFresh(req);
         if (res.ok) e.waitUntil(store(SIGNS, req, res.clone()));
         return res;
-      })
+      }).catch(() => Response.error()) // e.g. the page was closed mid-download
     );
     return;
   }

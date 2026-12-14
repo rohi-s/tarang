@@ -336,3 +336,9 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .sv-controls { display: flex; gap: 8px; }
 .learn .sv-controls .btn.ghost { margin: 0; display: inline-flex; }
 .sign .facts { margin: 6px 0; }
+
+/* a sound-only card while muted */
+.needs-sound { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.needs-sound .ns-emoji { font-size: 4rem; line-height: 1; }
+.needs-sound p { margin: 0; }
+.needs-sound .hint { max-width: 30ch; }

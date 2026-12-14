@@ -46,11 +46,13 @@ test("never three of a kind in a row", () => {
   }
 });
 
-test("muted leaves out kinds that need sound, keeps ones with a silent version", () => {
-  const p = kindProbabilities({ kinds: KINDS, muted: true });
-  assert.equal(p.play, undefined);
-  assert.ok(p.listen > 0);
-  assert.ok(p.learn > 0);
+test("muted: kinds that need sound still turn up, about half as often", () => {
+  const on = kindProbabilities({ kinds: KINDS, muted: false });
+  const off = kindProbabilities({ kinds: KINDS, muted: true });
+  assert.ok(off.play > 0, "play still shows (as a 'turn sound on' card)");
+  assert.ok(off.play < on.play * 0.6 && off.play > on.play * 0.4, `${off.play} vs ${on.play}`);
+  assert.ok(off.listen > on.listen && off.learn > on.learn);
+  assert.ok(Math.abs(Object.values(off).reduce((a, b) => a + b, 0) - 1) < 1e-9);
 });
 
 test("a single kind is still allowed to repeat", () => {

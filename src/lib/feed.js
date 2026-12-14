@@ -5,7 +5,8 @@
 // - Likes tilt the mix towards kinds you like, but every available kind keeps at least FLOOR of the
 //   feed, so it never narrows into one thing.
 // - Never the same kind three times in a row.
-// - Muted: kinds that need sound (and have no silent version) are left out.
+// - Muted: kinds that need sound (and have no silent version) still turn up, about half as often,
+//   as a card that says what it is and offers to turn sound on (so you know they're there).
 // - A "nice session" card after ~20 minutes, then every 25 minutes; never a streak or a badge.
 
 import { pickWeighted } from "./rng.js";
@@ -52,15 +53,23 @@ export function applyFloor(probs, floor = FLOOR) {
  * @param {boolean} [o.muted]
  * @param {string[]} [o.history] kinds of the cards so far, oldest first
  */
+export const MUTED_FACTOR = 0.5;
+
 export function kindProbabilities({ kinds, mood = "mix", likes = {}, seen = {}, muted = false, history = [] }) {
   const base = MOOD_WEIGHTS[mood] || MOOD_WEIGHTS.mix;
-  let usable = kinds.filter((k) => !(muted && k.sound === "required"));
+  let usable = kinds;
   const [a, b] = history.slice(-2);
   if (a && a === b && usable.length > 1) usable = usable.filter((k) => k.id !== a);
   const raw = Object.fromEntries(usable.map((k) => [k.id, (base[k.id] ?? 1) * likeFactor(likes[k.id], seen[k.id])]));
   const total = Object.values(raw).reduce((x, y) => x + y, 0);
   if (!total) return {};
-  return applyFloor(Object.fromEntries(Object.entries(raw).map(([id, w]) => [id, w / total])));
+  const p = applyFloor(Object.fromEntries(Object.entries(raw).map(([id, w]) => [id, w / total])));
+  if (!muted) return p;
+  // muted: sound-only kinds less often (after the floor, so they really are rarer)
+  const needs = new Set(usable.filter((k) => k.sound === "required").map((k) => k.id));
+  const w = Object.fromEntries(Object.entries(p).map(([id, x]) => [id, needs.has(id) ? x * MUTED_FACTOR : x]));
+  const sum = Object.values(w).reduce((x, y) => x + y, 0);
+  return Object.fromEntries(Object.entries(w).map(([id, x]) => [id, x / sum]));
 }
 
 /** Pick the next kind id (or null when nothing is available). */

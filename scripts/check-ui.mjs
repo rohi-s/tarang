@@ -117,7 +117,8 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   await ctx.close();
 }
 
-// 4. listen (muted = look), spark, play (muted, then sound on: the UI only, the output is silenced)
+// 4. listen (muted = look), spark, play and make (muted = a "turn sound on" card, then sound on: the UI
+// only, the output is silenced)
 for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], ["?only=play&variant=sargam-keyboard", "play"],
   ["?only=play&variant=kalimba", "kalimba"], ["?only=play&variant=tabla", "tabla"], ["?only=play&variant=glide", "glide"],
   ["?only=make&variant=taal", "make-taal"], ["?only=make&variant=melody", "make-melody"]]) {
@@ -128,8 +129,16 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
     if (!loaded) problems.push("listen: the painting didn't load");
   }
   await shot(page, name);
+  const soundOnly = name !== "listen" && name !== "spark";
+  if (soundOnly) {
+    // muted, a sound-only card shows itself with a "Turn sound on" button
+    const locked = await page.$(".slot[aria-hidden=false] .needs-sound");
+    if (!locked) problems.push(`${name}: muted, there's no "needs sound" card`);
+    if (name === "glide") await shot(page, "needs-sound");
+  }
   if (name !== "spark") {
-    await page.click('button[aria-label="Sound on"]');
+    if (soundOnly && name.startsWith("make")) await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .needs-sound .btn")][0]?.click());
+    else await page.click('button[aria-label="Sound on"]');
     await sleep(800);
     const kind = await activeKind(page);
     const want = name.split("-")[0].replace(/kalimba|tabla|glide/, "play");

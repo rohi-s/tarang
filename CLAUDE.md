@@ -34,8 +34,9 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
   data/reference.js), not written from memory. Raag data: `src/data/raags.js` (copied from VS).
 - Learn questions mix keys, leaning to easy ones (tier 1: C G D A F and relative minors) until mastered
   (≥3 right and ≥75%); then harder tiers open. Missed questions come back 6–10 cards later.
-- Feed: mood weights (Sharp/Chill/Mix) × like factor, 10% floor per kind, never 3 of a kind in a row,
-  sound-only kinds skipped when muted, a gentle break card at 20 min then every 25. No streaks, no badges.
+- Feed: one random mix of every kind (music, puzzles, signs, art…) unless the user picks one; mood weights (Sharp/Chill/Mix) × like factor, 10% floor per kind, never 3 of a kind in a row,
+  muted: sound-only kinds still appear (half as often) as a "this needs sound, 🔊 Turn sound on" card
+  so the user knows they exist (user's ask), a gentle break card at 20 min then every 25. No streaks, no badges.
 - React 19 + Vite 7, plain CSS, hash routes, `base: "./"` so the same build works at `/tarang/` on
   GitHub Pages. Hosted at https://rohi-s.github.io/tarang/ (public repo rohi-s/tarang, MIT);
   `.github/workflows/pages.yml` runs the tests, builds and deploys on every push to main.

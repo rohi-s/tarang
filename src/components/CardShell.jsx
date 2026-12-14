@@ -1,6 +1,6 @@
 import React, { Suspense, useRef, useState } from "react";
 import { dispatch } from "../store.js";
-import { isLiked, isSaved, toggleLike, likeOnce, toggleSave } from "../lib/state.js";
+import { isLiked, isSaved, toggleLike, likeOnce, toggleSave, setSetting } from "../lib/state.js";
 import { moduleById } from "../modules/index.js";
 import { creditsFor } from "../modules/credits.js";
 import { T } from "../strings.js";
@@ -32,12 +32,22 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
     }
   };
 
+  // a sound-only card while muted: say what it is, and offer to turn sound on
+  const locked = mod?.sound === "required" && state.settings.muted;
   const Card = mod?.Card;
   return (
     <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}>
       <div className="card-body">
         <Suspense fallback={<div className="loading">…</div>}>
-          {Card ? <Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /> : null}
+          {locked ? (
+            <div className="needs-sound">
+              <div className="ns-emoji" aria-hidden>{mod.emoji}</div>
+              <h2 className="prompt">{mod.label}{card.data?.label ? `: ${card.data.label}` : ""}</h2>
+              <p>{T.needsSound}</p>
+              <button className="btn" onClick={() => dispatch((s) => setSetting(s, "muted", false))}>{T.turnSoundOn}</button>
+              <p className="hint">{T.needsSoundMore}</p>
+            </div>
+          ) : Card ? <Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /> : null}
         </Suspense>
       </div>
       {canAct && (

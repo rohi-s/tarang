@@ -15,7 +15,7 @@ import {
 import { openTier, keyWeight } from "../../lib/mastery.js";
 import { pick, pickWeighted, shuffle, sample, randInt } from "../../lib/rng.js";
 import { RAAGS } from "../../data/raags.js";
-import { TEACHERS, teachShare, genTaal } from "./teach.js";
+import { TEACHERS, teachShare, genTaal, raagCheck } from "./teach.js";
 
 const p = pretty;
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
@@ -376,6 +376,23 @@ export const GENERATORS = [
   { id: "raag", gen: genRaag, weight: 1.5 },
   { id: "taal", gen: genTaal, weight: 1.2 },
 ];
+
+export const REVIEW_PREFIXES = ["sa:", "key:", "keym:", "scale:", "thaat:", "raag:", "taal:"];
+/** A quiz on one due topic ("key:D", "raag:yaman", …), or null if it can't be asked directly. */
+export function reviewLearn(rng, ctx, topic) {
+  const [p, v] = topic.split(":");
+  const forced = (gen, force) => gen(rng, { ...ctx, force });
+  switch (p) {
+    case "sa": return forced(genSwaraWestern, { sa: v });
+    case "key": return forced(genKeySig, { major: v, minor: false });
+    case "keym": return forced(genKeySig, { major: v, minor: true });
+    case "scale": return forced(genScaleType, { tonic: v });
+    case "thaat": return forced(genThaat, { thaat: v });
+    case "taal": return forced(genTaal, { taal: v });
+    case "raag": { const r = RAAGS.find((x) => x.id === v); return r ? raagCheck(rng, r) : null; }
+    default: return null;
+  }
+}
 
 /** One learn card's data: sometimes a teach card, otherwise a question; tries again if one can't be made. */
 export function makeLearn(rng, ctx, only) {

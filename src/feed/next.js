@@ -3,6 +3,9 @@ import { MODULES } from "../modules/index.js";
 import { pickKind, breakDue } from "../lib/feed.js";
 import { dueMissed } from "../lib/mastery.js";
 import { makeRng } from "../lib/rng.js";
+import { dueReviews } from "../lib/memory.js";
+import { youDue, makeYou } from "../modules/you/summary.js";
+import { packs } from "../packs.js";
 
 let counter = 0;
 const uid = () => `${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -19,7 +22,12 @@ export function nextCard(state, sofar, session, now = Date.now()) {
   }
   const rng = makeRng((now ^ (counter * 2654435761)) >>> 0);
   const { settings, kindLikes, kindSeen, stats, chess } = state;
-  const history = sofar.map((c) => c.kind).filter((k) => k !== "break");
+  const q0 = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+  // 🌱 what you've learned: at most once a day, a few cards into a session, when there's something to say
+  if (q0.get("only") === "you" || (!q0.get("only") && youDue(state, sofar, now))) {
+    return { id: uid(), kind: "you", data: makeYou(state, now, packs.asl) };
+  }
+  const history = sofar.map((c) => c.kind).filter((k) => k !== "break" && k !== "you");
   const recent = new Set(sofar.slice(-40).flatMap((c) => [c.data?.row?.[0], c.data?.item?.id, c.data?.track?.id, c.data?.painting?.id, c.data?.qkey, c.data?.followUp?.qkey]).filter(Boolean));
   const ctx = { sa: settings.sa, stats, muted: settings.muted, chessRating: chess?.rating, recent };
 
@@ -42,7 +50,15 @@ export function nextCard(state, sofar, session, now = Date.now()) {
         return { ...due.card, id: uid(), again: !due.card.check, check: !!due.card.check };
       }
     }
-    const data = MODULES.find((m) => m.id === kind).make(rng, ctx);
+    // a topic due for a review (spaced over days) comes back as a quiz on exactly that topic
+    const mod = MODULES.find((m) => m.id === kind);
+    if (mod.review && !ctx.only && !ctx.variant && rng() < 0.7) {
+      const recentTopics = new Set(sofar.slice(-15).flatMap((c) => c.data?.topics || c.data?.followUp?.topics || []));
+      const topic = dueReviews(stats, now, mod.reviewPrefixes).find((t) => !recentTopics.has(t));
+      const data = topic && mod.review(rng, ctx, topic);
+      if (data) return { id: uid(), kind, data, review: true };
+    }
+    const data = mod.make(rng, ctx);
     if (data) return { id: uid(), kind, data };
     kinds = kinds.filter((k) => k.id !== kind);
   }

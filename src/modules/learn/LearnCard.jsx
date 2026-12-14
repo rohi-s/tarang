@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { dispatch } from "../../store.js";
-import { answer } from "../../lib/state.js";
 import { playSeq, isMuted } from "../../audio/engine.js";
 import Staff from "../../components/Staff.jsx";
 import { T } from "../../strings.js";
@@ -10,6 +8,7 @@ import { playTheka } from "../../audio/instruments.js";
 import { GRID_STROKES, thekaCols } from "../make/patterns.js";
 import { thekaRows } from "./teach.js";
 import { act } from "../../activity/tracker.js";
+import { useShownAt, answerCard, RecallFeedback, TeachRating, KnownBadge } from "../../components/MemoryBits.jsx";
 
 /** A taal's theka by vibhag, with its marks (× 2 0 3). */
 function Theka({ id }) {
@@ -54,7 +53,7 @@ function TeachView({ card, state, active }) {
   const canHear = d.sound || (d.theka && TAALS[d.theka].bols.every((b) => b.strokes.length === 1));
   return (
     <div className="learn teach">
-      <p className="kicker">💡 Learn</p>
+      <p className="kicker">💡 Learn <KnownBadge card={card} state={state} /></p>
       <h2 className="prompt">{d.title}</h2>
       {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
       {d.sargam && <SargamRows rows={[{ cells: d.sargam }]} />}
@@ -63,7 +62,7 @@ function TeachView({ card, state, active }) {
       {d.theka && <Theka id={d.theka} />}
       {canHear && !muted && <button className="btn ghost" onClick={hear}>{playing ? T.stop : d.theka ? "▶ Hear the theka" : T.hear}</button>}
       {canHear && muted && <p className="hint">{T.soundOffHint}</p>}
-      {d.followUp && <p className="hint">A quick check on this comes up in a few cards.</p>}
+      <TeachRating card={card} />
     </div>
   );
 }
@@ -76,6 +75,8 @@ export default function LearnCard(props) {
 function Question({ card, state, active }) {
   const d = card.data;
   const [picked, setPicked] = useState(null);
+  const [fb, setFb] = useState(null);
+  const shownAt = useShownAt(active);
   const [playing, setPlaying] = useState(null);
   const group = useRef(null);
   const muted = state.settings.muted;
@@ -97,8 +98,7 @@ function Question({ card, state, active }) {
   const choose = (i) => {
     if (done) return;
     setPicked(i);
-    act("answer", i === d.answer);
-    dispatch((s) => answer(s, card, i === d.answer));
+    setFb(answerCard(card, i === d.answer, shownAt));
   };
 
   const optClass = (i) => {
@@ -113,6 +113,7 @@ function Question({ card, state, active }) {
     <div className="learn">
       {card.again && <p className="again">You missed this one earlier. Try again?</p>}
       {card.check && <p className="again">Quick check on something from a few cards ago.</p>}
+      {card.review && <p className="again">Review: do you still remember this one?</p>}
       <h2 className="prompt">{d.prompt}</h2>
 
       {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
@@ -163,6 +164,7 @@ function Question({ card, state, active }) {
           <b>{right ? "Yes! " : "Not quite. "}</b>{d.explain}
         </div>
       )}
+      {done && <RecallFeedback card={card} state={state} fb={fb} setFb={setFb} />}
       {done && <p className="swipe-hint">↑ {T.swipe}</p>}
     </div>
   );

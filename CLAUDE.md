@@ -125,9 +125,18 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
   personal) → `npm run activity:report -- activity/<file>.json`. "No tracking" means nothing is sent
   anywhere, not "nothing is recorded". When listing phone pages over CDP, filter to Tarang's URL: never
   print the user's other tabs.
-- **Seeing isn't learning:** a card on screen must not count as learned. Track memory strength per
-  item (self-rating, right/wrong, unsure-but-right, spaced re-checks); a "learned ✓" only after recall
-  on separate days. Personalise as much as possible.
+- **Seeing isn't learning** (built, `src/lib/memory.js`, tested): per topic in `stats.memory`.
+  A teach card only *meets* a topic (level 0). A sure right answer (fast, < 8 s, or "Knew it") raises
+  the level at most once a day; level 2 = learned ✓ = remembered on two different days; next checks
+  after 1, 3, 7, 16, 35, 90 days. A right guess (slow, or "Was a guess") doesn't count and comes back
+  in the same sitting and the next day. Wrong: −2 levels, "slipped" if it had been learned. Teach
+  cards: "Got it" / "Not sure yet" moves the quick check later/sooner. Due topics come back as
+  review cards (chip "review") on Learn/Sign turns (`review`/`reviewPrefixes` on a module). Each
+  answer shows a note on what it did ("Remembered! It comes back tomorrow…").
+- 🌱 "What you've learned" card (`src/modules/you/`): made by the feed at most once per 20 h, 6+
+  cards into a session, only when there's something to say; growth only (learned ✓ this week, by
+  family, remembered once, due, still tricky, puzzle level change from `chess.history`).
+  `?only=you` shows it. Personalise as much as possible.
 - Dropped "born on this day" Spark cards (boring, not interactive). Keep the picture of the day, and
   widen Spark into random **real** facts and pictures: weird/horror/disturbing facts, science,
   historical images, music facts, instrument details. Facts stay sourced (never AI-written); make

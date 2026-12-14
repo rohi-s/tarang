@@ -7,6 +7,7 @@
 // you've met are quizzed. Letters work the same way; fingerspelling starts once 8 letters are met and
 // only uses words made of met letters.
 import { pick, pickWeighted, sample, shuffle } from "../../lib/rng.js";
+import { entryOf } from "../../lib/memory.js";
 
 export const entryUrl = (glossId) => `https://aslsignbank.com/dictionary/gloss/${glossId}.html`;
 export const videoPath = (glossId) => `media/asl/${glossId}.mp4`;
@@ -14,9 +15,18 @@ export const videoPath = (glossId) => `media/asl/${glossId}.mp4`;
 const topicOf = (s) => `sign:${s.id}`;
 const letterTopic = (L) => `letter:${L}`;
 
-/** Met: answered before, or a check on it is waiting in the queue. */
+/** Met: seen on a teach card or answered before, or a check on it is waiting in the queue. */
 export function met(stats, topic) {
-  return !!stats?.topics?.[topic] || !!stats?.missed?.some((m) => m.card.data?.topics?.includes(topic));
+  return !!entryOf(stats, topic) || !!stats?.missed?.some((m) => m.card.data?.topics?.includes(topic));
+}
+
+export const REVIEW_PREFIXES = ["sign:", "letter:"];
+/** A review quiz for a due topic ("sign:hello", "letter:A"), or null. */
+export function reviewSign(rng, asl, topic) {
+  const [kind, id] = topic.split(":");
+  if (kind === "sign") { const s = asl.signs.find((x) => x.id === id); return s ? watchCard(rng, asl, s) : null; }
+  if (kind === "letter") { const l = asl.letters.find((x) => x.letter === id); return l ? letterCard(rng, asl, l) : null; }
+  return null;
 }
 
 /** Weight for quizzing a met topic: missed ones more, well-known ones less. */

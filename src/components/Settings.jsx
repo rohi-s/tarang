@@ -6,8 +6,23 @@ import { T } from "../strings.js";
 import { allViews, clearViews } from "../activity/tracker.js";
 import { summarize } from "../lib/activity.js";
 import { moduleById } from "../modules/index.js";
+import { status } from "../lib/memory.js";
 
 const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms < 3600000 ? `${Math.round(ms / 60000)} min` : `${(ms / 3600000).toFixed(1)} h`);
+
+/** Learned ✓ = remembered on two different days (lib/memory.js). */
+function MemoryLine({ stats }) {
+  const c = { learned: 0, once: 0, met: 0, review: 0 };
+  for (const e of Object.values(stats.memory || {})) {
+    const st = status(e);
+    if (st === "learned") c.learned++;
+    else if (st === "once") c.once++;
+    else if (st === "met") c.met++;
+    else c.review++;
+  }
+  if (!c.learned && !c.once && !c.met && !c.review) return null;
+  return <p className="muted">Memory: {c.learned} learned ✓ · {c.once} remembered once · {c.met} met, not checked yet{c.review ? ` · ${c.review} due for a refresher` : ""}</p>;
+}
 
 /** The activity log: what's in it, export it (to study later), or clear it. */
 function Activity() {
@@ -78,6 +93,7 @@ export default function Settings({ state }) {
 
       <h2>Your progress</h2>
       <p className="muted">{state.stats.seen} {state.stats.seen === 1 ? "card" : "cards"} seen · {known} music {known === 1 ? "topic" : "topics"} practised · chess puzzles solved: {state.chess?.solved || 0} (puzzle level {state.chess?.rating || 1000}) · {state.saves.length} saved</p>
+      <MemoryLine stats={state.stats} />
       <p className="muted small">Everything stays on this phone. No account, and nothing is sent anywhere.</p>
 
       <Activity />

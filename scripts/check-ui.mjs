@@ -91,6 +91,9 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
   await sleep(300);
   const explained = await page.$(".explain");
   if (!explained) problems.push(`learn-${t}: no explanation after answering`);
+  // memory: a note on what this answer did (and "Knew it / Was a guess" when it was right)
+  const note = await page.$eval(".slot[aria-hidden=false] .recall-note", (e) => e.textContent).catch(() => null);
+  if (!note) problems.push(`learn-${t}: no memory note after answering`);
   await shot(page, `learn-${t}-answered`);
   await ctx.close();
 }
@@ -102,6 +105,12 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   if (t.startsWith("teach")) {
     const ok = await page.evaluate(() => !!document.querySelector(".slot[aria-hidden=false] .facts li"));
     if (!ok) problems.push(`${t}: no facts shown`);
+    // "Got it / Not sure yet"
+    const rated = await page.evaluate(() => { const b = [...document.querySelectorAll(".slot[aria-hidden=false] .teach-rate .chip-btn")].find((x) => /Not sure/.test(x.textContent)); b?.click(); return !!b; });
+    await sleep(200);
+    const conf = await page.$(".slot[aria-hidden=false] .teach-rate .recall-note");
+    if (!rated || !conf) problems.push(`${t}: no "Got it / Not sure yet" rating`);
+    if (t === "teach-raag") await shot(page, `${t}-rated`);
   }
   const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
@@ -225,6 +234,7 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
     await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
     await sleep(300);
     if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed no explanation`);
+    if (!(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note after answering`);
     await shot(page, `${t}-answered`);
   }
   await page.click('.slot[aria-hidden=false] button[aria-label="Source and credits"]').catch(() => {});
@@ -234,6 +244,35 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
   if (t === "teach-sign") await shot(page, "sign-credits");
   const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
+  await ctx.close();
+}
+
+// 4c. 🌱 what you've learned (with a week of memory seeded) and a review card for a due topic
+{
+  const now = Date.now(), D = 86400000;
+  const day = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const learned = { level: 2, met: now - 3 * D, last: now - D, due: now + 2 * D, days: [day(now - 2 * D), day(now - D)], lapses: 0, learnedAt: now - D };
+  const memory = {
+    "sign:hello": learned, "raag:yaman": { ...learned, level: 1, days: [day(now - D)], learnedAt: undefined, due: now - 1000 },
+    "key:D": { level: 0, met: now - D, last: now - D, due: now - 1000, days: [], lapses: 2 },
+  };
+  const seed = { stats: { memory, topics: {}, missed: [], seen: 0 }, chess: { rating: 1080, solved: 4, history: [{ t: now - D, r: 1040 }, { t: now - 1000, r: 1080 }] } };
+  let { page, ctx } = await open("?only=you", "you", seed);
+  await page.waitForSelector(".slot[aria-hidden=false] .you", { timeout: 10000 }).catch(() => problems.push("you: no 🌱 card"));
+  const head = await page.$eval(".slot[aria-hidden=false] .you .prompt", (e) => e.textContent).catch(() => "");
+  console.log("🌱 card:", head);
+  if (!/learned 1 thing/.test(head)) problems.push(`you: unexpected headline "${head}"`);
+  await shot(page, "you");
+  await ctx.close();
+  // due topics come back as review cards on a learn turn
+  ({ page, ctx } = await open("?only=learn", "review", seed));
+  let review = false;
+  for (let i = 0; i < 8 && !review; i++) {
+    review = await page.evaluate(() => /review/.test(document.querySelector(".slot[aria-hidden=false] .chip")?.textContent || ""));
+    if (!review) await swipe(page);
+  }
+  if (!review) problems.push("review: no review card for due topics in 8 learn cards");
+  else await shot(page, "review");
   await ctx.close();
 }
 

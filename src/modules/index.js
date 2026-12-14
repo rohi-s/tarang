@@ -3,17 +3,20 @@
 //
 // sound: "none" (silent) · "optional" (works muted) · "variant" (has a silent version) · "required"
 import { lazy } from "react";
-import { makeLearn } from "./learn/gen.js";
+import { makeLearn, reviewLearn, REVIEW_PREFIXES as LEARN_REVIEWS } from "./learn/gen.js";
 import { packs } from "../packs.js";
 import { pick, pickWeighted } from "../lib/rng.js";
 import { PENTA_RAAGS, randomMelody, thekaCols } from "./make/patterns.js";
-import { makeSign } from "./sign/gen.js";
+import { makeSign, reviewSign, REVIEW_PREFIXES as SIGN_REVIEWS } from "./sign/gen.js";
 
 export const MODULES = [
   {
     id: "learn", emoji: "🎻", label: "Learn", sound: "optional",
     ready: () => true,
     make: (rng, ctx) => makeLearn(rng, ctx, ctx.only),
+    // a topic due for a review (lib/memory.js) comes back as a quiz on exactly that topic
+    reviewPrefixes: LEARN_REVIEWS,
+    review: (rng, ctx, topic) => reviewLearn(rng, ctx, topic),
     Card: lazy(() => import("./learn/LearnCard.jsx")),
   },
   {
@@ -74,6 +77,8 @@ export const MODULES = [
     id: "sign", emoji: "🤟", label: "Sign", sound: "none",
     ready: () => !!packs.asl?.signs?.length,
     make: (rng, ctx) => makeSign(rng, ctx, packs.asl, ctx.variant),
+    reviewPrefixes: SIGN_REVIEWS,
+    review: (rng, ctx, topic) => reviewSign(rng, packs.asl, topic),
     Card: lazy(() => import("./sign/SignCard.jsx")),
   },
 ];
@@ -88,4 +93,6 @@ const GRID_TAAL_WEIGHTS = [["keherwa", 3], ["dadra", 2], ["teentaal", 2], ["rupa
 const TAAL_BPM = { keherwa: 90, dadra: 100, teentaal: 110, rupak: 90, jhaptaal: 100 };
 
 export const BREAK = { id: "break", emoji: "🌿", label: "Break", Card: lazy(() => import("./BreakCard.jsx")) };
-export const moduleById = (id) => (id === "break" ? BREAK : MODULES.find((m) => m.id === id));
+// 🌱 "What you've learned": made by the feed itself at most once a day (see feed/next.js)
+export const YOU = { id: "you", emoji: "🌱", label: "You", Card: lazy(() => import("./you/YouCard.jsx")) };
+export const moduleById = (id) => (id === "break" ? BREAK : id === "you" ? YOU : MODULES.find((m) => m.id === id));

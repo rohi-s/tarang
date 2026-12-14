@@ -5,7 +5,7 @@
 
 import { keyTier } from "./music.js";
 
-export const emptyStats = () => ({ topics: {}, missed: [], seen: 0 });
+export const emptyStats = () => ({ topics: {}, missed: [], seen: 0, memory: {} });
 
 /** Record an answer for one or more topic keys (e.g. "key:Bb", "sa:G", "thaat:kafi"). */
 export function recordAnswer(stats, topics, correct, now = Date.now()) {

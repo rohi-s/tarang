@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { dispatch } from "../../store.js";
-import { answer } from "../../lib/state.js";
 import { T } from "../../strings.js";
 import { videoPath } from "./gen.js";
 import { act } from "../../activity/tracker.js";
+import { useShownAt, answerCard, RecallFeedback, TeachRating, KnownBadge } from "../../components/MemoryBits.jsx";
 
 /**
  * Loads a Signbank video as a whole file (fetch → blob), so the service worker can keep it for offline
@@ -79,29 +78,30 @@ function SignVideo({ ids, active, label }) {
 
 const idsOf = (d) => d.videos || [d.video];
 
-function Teach({ card, active }) {
+function Teach({ card, state, active }) {
   const d = card.data;
   return (
     <div className="learn teach sign">
-      <p className="kicker">🤟 {d.type === "teach-letter" ? "Fingerspelling" : "New sign"}</p>
+      <p className="kicker">🤟 {d.type === "teach-letter" ? "Fingerspelling" : "New sign"} <KnownBadge card={card} state={state} /></p>
       <h2 className="prompt">{d.title}</h2>
       <SignVideo ids={idsOf(d)} active={active} label={`ASL video: ${d.title}`} />
       <ul className="facts">{d.body.map((l, i) => <li key={i}>{l}</li>)}</ul>
-      {d.followUp && <p className="hint">A quick check on this comes up in a few cards.</p>}
+      <TeachRating card={card} />
     </div>
   );
 }
 
-function Question({ card, active }) {
+function Question({ card, state, active }) {
   const d = card.data;
   const [picked, setPicked] = useState(null);
+  const [fb, setFb] = useState(null);
+  const shownAt = useShownAt(active);
   const done = picked !== null;
   const right = done && picked === d.answer;
   const choose = (i) => {
     if (done) return;
     setPicked(i);
-    act("answer", i === d.answer);
-    dispatch((s) => answer(s, card, i === d.answer));
+    setFb(answerCard(card, i === d.answer, shownAt));
   };
   const optClass = (i) => (!done ? "opt" : i === d.answer ? "opt right" : i === picked ? "opt wrong" : "opt dim");
   const long = d.options.some((o) => o.length > 14);
@@ -109,6 +109,7 @@ function Question({ card, active }) {
     <div className="learn sign">
       {card.again && <p className="again">You missed this one earlier. Try again?</p>}
       {card.check && <p className="again">Quick check on a sign from a few cards ago.</p>}
+      {card.review && <p className="again">Review: do you still remember this one?</p>}
       <h2 className="prompt">{d.prompt}</h2>
       <SignVideo ids={idsOf(d)} active={active} label="ASL video" />
       <div className={`opts ${long ? "" : "grid"}`}>
@@ -119,6 +120,7 @@ function Question({ card, active }) {
           <b>{right ? "Yes! " : "Not quite. "}</b>{d.explain}
         </div>
       )}
+      {done && <RecallFeedback card={card} state={state} fb={fb} setFb={setFb} />}
       {done && <p className="swipe-hint">↑ {T.swipe}</p>}
     </div>
   );

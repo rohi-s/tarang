@@ -5,6 +5,7 @@
 
 import { emptyStats, recordAnswer, queueMissed, dropMissed, countSeen, nextChessRating, CHESS_START } from "./mastery.js";
 import { DEFAULT_SA, SA_CHOICES } from "./music.js";
+import { meet, recall, rerate, SURE_MS } from "./memory.js";
 import { MOODS } from "./feed.js";
 
 export const VERSION = 1;
@@ -74,13 +75,16 @@ export function updateSaved(state, cardId, patch) {
 }
 
 /** A card came on screen. */
-export function seeCard(state, card, rng = Math.random) {
+export function seeCard(state, card, rng = Math.random, now = Date.now()) {
   let stats = countSeen(state.stats);
-  // a teach card: its quick check comes back a few cards later (only the first time it's seen)
+  // a teach card: its topics are met (not learned), and its quick check comes back a few cards later
+  // (only the first time it's seen)
   const f = card.data?.followUp;
+  if (f?.topics) stats = meet(stats, f.topics, now);
   if (f?.qkey && !card.check && !stats.missed.some((m) => m.card.data?.qkey === f.qkey)) {
     stats = queueMissed(stats, { kind: card.kind, data: f, check: true }, rng);
   }
+  if (card.kind === "you") stats = { ...stats, youAt: now };
   return {
     ...state,
     kindSeen: { ...state.kindSeen, [card.kind]: (state.kindSeen[card.kind] || 0) + 1 },
@@ -88,18 +92,49 @@ export function seeCard(state, card, rng = Math.random) {
   };
 }
 
-/** A learn/puzzle answer: update mastery; wrong answers come back later, right ones on a repeat are cleared. */
-export function answer(state, card, correct, rng = Math.random) {
-  let stats = recordAnswer(state.stats, card.data?.topics || [], correct);
+/**
+ * An answer: update mastery and memory. Wrong answers come back in a few cards; a right answer you
+ * weren't sure of (slow, unless rated later) also comes back once; a sure right answer on a repeat
+ * clears it. opts.ms: how long the answer took.
+ */
+export function answer(state, card, correct, rng = Math.random, { ms = 0, now = Date.now() } = {}) {
+  const topics = card.data?.topics || [];
+  const sure = correct && ms < SURE_MS;
+  let stats = recordAnswer(state.stats, topics, correct, now);
+  stats = recall(stats, topics, { correct, sure }, now);
   if (card.data?.qkey) {
-    if (!correct) stats = queueMissed(stats, { ...card, again: true }, rng);
+    if (!correct) stats = queueMissed(stats, { ...card, again: true, check: false }, rng);
+    else if (!sure) stats = queueMissed(stats, { kind: card.kind, data: card.data, check: true }, rng);
     else if (card.again || card.check) stats = dropMissed(stats, card.data.qkey);
   }
   return { ...state, stats };
 }
 
+/** "Knew it" / "Was a guess" after a right answer: re-rate it (and queue or clear its re-check). */
+export function rateRecall(state, card, sure, rng = Math.random, now = Date.now()) {
+  let stats = rerate(state.stats, card.data?.topics || [], sure, now);
+  const key = card.data?.qkey;
+  if (key) {
+    const queued = stats.missed.some((m) => m.card.data?.qkey === key);
+    if (!sure && !queued) stats = queueMissed(stats, { kind: card.kind, data: card.data, check: true }, rng);
+    if (sure && queued) stats = dropMissed(stats, key);
+  }
+  return { ...state, stats };
+}
+
+/** "Got it" / "Not sure yet" on a teach card: its quick check comes later or sooner. */
+export function rateTeach(state, card, sure) {
+  const key = card.data?.followUp?.qkey;
+  if (!key) return state;
+  const s = state.stats;
+  return { ...state, stats: { ...s, missed: s.missed.map((m) => (m.card.data?.qkey === key ? { ...m, due: s.seen + (sure ? 9 : 4) } : m)) } };
+}
+
 /** A chess puzzle ended: "clean" | "slip" | "gave-up". */
 export function puzzleDone(state, outcome) {
   const chess = state.chess || { rating: CHESS_START, solved: 0 };
-  return { ...state, chess: { rating: nextChessRating(chess.rating, outcome), solved: chess.solved + (outcome === "gave-up" ? 0 : 1) } };
+  const rating = nextChessRating(chess.rating, outcome);
+  // a little history, for "your puzzle level went 1040 → 1110 this week"
+  const history = [...(chess.history || []), { t: Date.now(), r: rating }].slice(-200);
+  return { ...state, chess: { ...chess, rating, solved: chess.solved + (outcome === "gave-up" ? 0 : 1), history } };
 }

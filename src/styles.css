@@ -352,3 +352,20 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .needs-sound .ns-emoji { font-size: 4rem; line-height: 1; }
 .needs-sound p { margin: 0; }
 .needs-sound .hint { max-width: 30ch; }
+
+/* memory: how sure, what this answer did, teach-card rating */
+.recall { margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+.recall-rate, .teach-rate { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.teach-rate { margin: 10px 0 0; }
+.chip-btn { border: 1px solid var(--glass-strong); background: var(--glass); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.88rem; min-height: 36px; }
+.chip-btn.on { background: var(--accent); border-color: var(--accent); color: #1a1205; font-weight: 600; }
+.recall-note { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.35; }
+.known { margin-left: 6px; font-size: 0.72rem; letter-spacing: 0; text-transform: none; color: var(--good); font-weight: 600; }
+.known.soft { color: var(--muted); }
+
+/* 🌱 what you've learned */
+.kind-you { background: radial-gradient(120% 80% at 70% 0%, #2f6b3a 0%, #173a24 55%, #0a1a10 100%); }
+.you-learned { color: var(--good); font-weight: 600; margin: 4px 0 10px; line-height: 1.4; }
+.you-groups { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.you-groups li { display: flex; justify-content: space-between; gap: 10px; background: var(--glass); border-radius: 10px; padding: 8px 12px; }
+.you-groups span { color: var(--muted); font-size: 0.88rem; text-align: right; }

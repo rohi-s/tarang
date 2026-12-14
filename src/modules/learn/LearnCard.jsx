@@ -4,9 +4,74 @@ import { answer } from "../../lib/state.js";
 import { playSeq, isMuted } from "../../audio/engine.js";
 import Staff from "../../components/Staff.jsx";
 import { T } from "../../strings.js";
+import { TAALS } from "../../data/taals.js";
+import { saMidi, midiToHz } from "../../lib/music.js";
+import { playTheka } from "../../audio/instruments.js";
+import { GRID_STROKES, thekaCols } from "../make/patterns.js";
+import { thekaRows } from "./teach.js";
+
+/** A taal's theka by vibhag, with its marks (× 2 0 3). */
+function Theka({ id }) {
+  return (
+    <div className="theka">
+      {thekaRows(TAALS[id]).map((v, i) => (
+        <div key={i} className="vibhag"><span className="mark">{v.mark}</span>{v.bols.map((b, j) => <span key={j} className="bol">{b}</span>)}</div>
+      ))}
+    </div>
+  );
+}
+
+function SargamRows({ rows }) {
+  return rows.map((r, i) => (
+    <div key={i} className="sargam-block">
+      {r.title && <p className="row-title">{r.title}</p>}
+      <div className="sargam-row">{r.cells.map((x, j) => <span key={j} className="sw"><b>{x.s}</b><small>{x.w}</small></span>)}</div>
+    </div>
+  ));
+}
+
+/** 💡 A teach card: a small piece of theory, with a quick check on it a few cards later. */
+function TeachView({ card, state, active }) {
+  const d = card.data;
+  const [playing, setPlaying] = useState(false);
+  const group = useRef(null);
+  const muted = state.settings.muted;
+  const stop = () => { group.current?.stop(); group.current = null; setPlaying(false); };
+  useEffect(() => { if (!active) stop(); }, [active]);
+  useEffect(() => stop, []);
+  const hear = () => {
+    if (playing) return stop();
+    if (isMuted()) return;
+    if (d.theka) {
+      group.current = playTheka(thekaCols(d.theka), GRID_STROKES.map((x) => x.id), midiToHz(saMidi(state.settings.sa)), 96, { onDone: () => setPlaying(false) });
+    } else {
+      group.current = playSeq(d.sound.seq, { bpm: d.sound.bpm, onDone: () => setPlaying(false) });
+    }
+    setPlaying(true);
+  };
+  const canHear = d.sound || (d.theka && TAALS[d.theka].bols.every((b) => b.strokes.length === 1));
+  return (
+    <div className="learn teach">
+      <p className="kicker">💡 Learn</p>
+      <h2 className="prompt">{d.title}</h2>
+      {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
+      {d.sargam && <SargamRows rows={[{ cells: d.sargam }]} />}
+      {d.sargamRows && <SargamRows rows={d.sargamRows} />}
+      <ul className="facts">{d.body.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      {d.theka && <Theka id={d.theka} />}
+      {canHear && !muted && <button className="btn ghost" onClick={hear}>{playing ? T.stop : d.theka ? "▶ Hear the theka" : T.hear}</button>}
+      {canHear && muted && <p className="hint">{T.soundOffHint}</p>}
+      {d.followUp && <p className="hint">A quick check on this comes up in a few cards.</p>}
+    </div>
+  );
+}
 
 /** 🎻 Learn: a question with options; the answer and its "why" appear after you choose. */
-export default function LearnCard({ card, state, active }) {
+export default function LearnCard(props) {
+  return props.card.data.teach ? <TeachView {...props} /> : <Question {...props} />;
+}
+
+function Question({ card, state, active }) {
   const d = card.data;
   const [picked, setPicked] = useState(null);
   const [playing, setPlaying] = useState(null);
@@ -43,6 +108,7 @@ export default function LearnCard({ card, state, active }) {
   return (
     <div className="learn">
       {card.again && <p className="again">You missed this one earlier. Try again?</p>}
+      {card.check && <p className="again">Quick check on something from a few cards ago.</p>}
       <h2 className="prompt">{d.prompt}</h2>
 
       {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
@@ -51,6 +117,8 @@ export default function LearnCard({ card, state, active }) {
           {d.sargam.map((x, i) => <span key={i} className="sw"><b>{x.s}</b><small>{x.w}</small></span>)}
         </div>
       )}
+      {d.theka && <Theka id={d.theka} />}
+      {d.sargamRows && <SargamRows rows={d.sargamRows} />}
       {d.staffRows && d.staffRows.map((row, ri) => (
         <Staff key={ri} title={row.title} keySig={row.keySig} notes={row.notes}
           onTap={row.tap && !done ? choose : undefined} tapIndex={row.tap ? picked : undefined}

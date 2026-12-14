@@ -12,7 +12,8 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "check:ui": "node scripts/check-ui.mjs",
     "pack:chess": "node scripts/build-chess-pack.mjs",
-    "pack:listen": "node scripts/build-listen-pack.mjs"
+    "pack:listen": "node scripts/build-listen-pack.mjs",
+    "import:signs": "node scripts/import-signs.mjs ../sign-language"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

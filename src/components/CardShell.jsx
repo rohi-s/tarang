@@ -42,7 +42,7 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
       </div>
       {canAct && (
         <footer className="card-bar">
-          <span className="chip">{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : ""}</span>
+          <span className="chip">{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : card.check ? " · quick check" : ""}</span>
           <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => dispatch((s) => toggleLike(s, card))}>{liked ? "❤️" : "🤍"}</button>
           <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => dispatch((s) => toggleSave(s, card))}>{saved ? "🔖" : "📑"}</button>
           <button className="act" aria-label={T.source} onClick={() => setSheet(true)}>ⓘ</button>

@@ -76,6 +76,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .kind-spark { background: radial-gradient(120% 80% at 10% 10%, #9a3412 0%, #5b1a3a 55%, #1f0b1e 100%); }
 .kind-listen { background: #07070c; }
 .kind-play { background: radial-gradient(120% 80% at 50% 0%, #581c87 0%, #2e1065 50%, #12062b 100%); }
+.kind-make { background: radial-gradient(120% 80% at 80% 0%, #0f5f6b 0%, #0b2f45 55%, #061726 100%); }
+.kind-sign { background: radial-gradient(120% 80% at 30% 0%, #1d4f91 0%, #10284d 55%, #08142a 100%); }
 .kind-break { background: radial-gradient(120% 80% at 50% 20%, #166534 0%, #0f3b2a 60%, #071a12 100%); }
 
 .card-bar {
@@ -226,6 +228,64 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .key.lit { transform: scale(0.94); background: var(--accent) !important; color: #1a1205 !important; }
 .play > .btn { display: flex; margin: 14px auto 0; }
 
+.controls .check { flex-direction: row; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--ink); align-self: flex-end; min-height: 40px; }
+.tempo { min-width: 130px; }
+.tempo input { width: 100%; accent-color: var(--accent); }
+
+/* kalimba: tines hang from the top, lowest in the middle */
+.kalimba { display: flex; align-items: flex-start; justify-content: center; gap: 4px; height: 300px; padding: 14px 10px 0;
+  background: linear-gradient(#6b3f1f, #4a2a13); border-radius: 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tine { flex: 1; min-width: 0; border: 0; border-radius: 0 0 14px 14px; background: linear-gradient(#f2f2f2, #b9bec7); color: #1d1d28;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 8px; transition: transform 0.06s; }
+.tine b { font-size: 0.95rem; }
+.tine small { font-size: 0.62rem; opacity: 0.7; }
+.tine.sa { box-shadow: inset 0 -4px 0 var(--accent); }
+.tine.lit { background: var(--accent); transform: translateY(3px); }
+
+/* tabla pads */
+.pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad { aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #2d2d2d 0 22%, #e9dcc0 23% 70%, #b98f5a 71%);
+  color: #1b1208; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.06s; }
+.pad b { font-size: 1.05rem; background: rgba(233, 220, 192, 0.9); border-radius: 8px; padding: 0 6px; }
+.pad small { font-size: 0.62rem; margin-top: 2px; background: rgba(233, 220, 192, 0.9); border-radius: 6px; padding: 0 5px; }
+.pad.bass { background: radial-gradient(circle at 60% 50%, #2d2d2d 0 26%, #c9b38c 27% 70%, #7a7f86 71%); }
+.pad.lit { transform: scale(0.92); filter: brightness(1.25); }
+
+/* glide pad */
+.glide { position: relative; height: 300px; border-radius: 18px; background: linear-gradient(0deg, #2b1556, #6d28d9 60%, #c026d3);
+  touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.glide-notes { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: space-between; padding: 0 6px; font-size: 0.7rem; color: rgba(255, 255, 255, 0.75); pointer-events: none; }
+.glide-notes .sa { color: var(--accent); font-weight: 700; }
+.glide-dot { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 30px #fff; pointer-events: none; }
+.glide-tip { position: absolute; top: 8px; right: 12px; font-size: 0.72rem; color: rgba(255, 255, 255, 0.7); pointer-events: none; }
+
+/* ---------- make: step grid ---------- */
+.make .prompt { text-align: center; margin-bottom: 4px; }
+.make .sub { text-align: center; margin: 0 0 10px; }
+.make .status { text-align: center; margin: 8px 0; }
+.stepgrid { display: flex; flex-direction: column; gap: 10px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.sg-block { display: grid; gap: 3px; }
+.sg-corner { height: 14px; }
+.sg-mark { height: 14px; font-size: 0.72rem; font-weight: 700; color: var(--accent); text-align: center; line-height: 14px; }
+.sg-label { display: flex; flex-direction: column; justify-content: center; font-size: 0.78rem; line-height: 1.05; }
+.sg-label small { font-size: 0.62rem; color: var(--muted); }
+.sg-cell { min-height: 32px; border: 0; border-radius: 7px; background: var(--glass); padding: 0; transition: background 0.08s, transform 0.08s; }
+.sg-cell.edge { box-shadow: inset 2px 0 0 rgba(245, 185, 66, 0.55); }
+.sg-cell.sa-row:not(.on) { background: rgba(245, 185, 66, 0.12); }
+.sg-cell.on { background: #2dd4bf; }
+.sg-cell.now { outline: 2px solid #fff; outline-offset: -2px; }
+.sg-cell.on.now { background: #fff; transform: scale(1.06); }
+
+/* ---------- teach cards ---------- */
+.kicker { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.facts { margin: 12px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
+.sargam-block { margin: 6px 0; }
+.row-title { margin: 0 0 4px; font-size: 0.75rem; color: var(--muted); }
+.theka { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.vibhag { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 10px; background: var(--glass); }
+.vibhag .mark { font-weight: 800; color: var(--accent); min-width: 14px; }
+.bol { font-size: 0.9rem; padding: 0 2px; }
+
 /* ---------- break ---------- */
 .break { text-align: center; }
 .break .big { font-size: 2rem; margin: 0 0 10px; }
@@ -263,3 +323,16 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
   .swipe-hint, .burst, .sq.shake { animation: none; }
   .feed { scroll-behavior: auto; }
 }
+
+/* 🤟 Sign: the Signbank video (16:9 clips), controls under it */
+.sign-video { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.sv-frame { width: 100%; max-width: 480px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #000; display: grid; place-items: center; }
+.sv-frame video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sv-wait { color: var(--muted); font-size: 0.9rem; padding: 16px; text-align: center; }
+.sv-dots { display: flex; gap: 6px; }
+.sv-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--glass); }
+.sv-dots span.on { background: var(--accent); }
+.sv-controls { display: flex; gap: 8px; }
+.learn .sv-controls .btn.ghost { margin: 0; display: inline-flex; }
+.sign .facts { margin: 6px 0; }

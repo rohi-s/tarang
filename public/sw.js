@@ -3,6 +3,7 @@
 // - Hashed build files: cache first, final. Other app files and packs: served from the cache and
 //   refreshed in the background (at most every 10 min per file). Only complete downloads are stored.
 // - Paintings and photos from Wikimedia: cached as you see them, capped so the cache can't grow forever.
+// - Sign videos: cached as you see them (the app fetches each one whole, not as byte ranges).
 // - Audio streams (range requests) and API calls are not cached here; the app keeps its own small
 //   daily copy of the Wikipedia feeds in localStorage.
 
@@ -10,6 +11,9 @@
 const CACHE = "tarang-v2";
 const MEDIA = "tarang-media-v2";
 const MEDIA_MAX = 300;
+// ASL sign videos (media/asl/<Signbank id>.mp4): kept as you see them, never change, not capped
+// (at most the ~170 files in the pack, about 35 MB).
+const SIGNS = "tarang-signs-v1";
 // Every hashed JS/CSS file, filled in at build time by vite.config.js; empty in dev.
 const BUILD_ASSETS = [];
 const PIECES = ["w", "b"].flatMap((c) => ["K", "Q", "R", "B", "N", "P"].map((k) => `pieces/${c}${k}.svg`));
@@ -37,7 +41,7 @@ self.addEventListener("install", (e) => {
     caches.open(CACHE)
       .then(async (c) => {
         await c.addAll(["./", "manifest.webmanifest"].map(scoped)).catch(() => {});
-        await Promise.all([...BUILD_ASSETS, ...PIECES, "packs/chess.json", "packs/listen.json"].map(scoped)
+        await Promise.all([...BUILD_ASSETS, ...PIECES, "packs/chess.json", "packs/listen.json", "packs/asl.json"].map(scoped)
           .map((u) => c.match(u).then((hit) => hit || fetch(u).then((res) => res.ok && store(CACHE, u, res))).catch(() => {})));
       })
       .then(() => self.skipWaiting())
@@ -47,7 +51,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MEDIA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => ![CACHE, MEDIA, SIGNS].includes(k)).map((k) => caches.delete(k))))
       .then(pruneOldBuilds)
       .then(() => self.clients.claim())
   );
@@ -96,6 +100,18 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/media/asl/")) {
+    e.respondWith(
+      caches.open(SIGNS).then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const res = await fetchFresh(req);
+        if (res.ok) e.waitUntil(store(SIGNS, req, res.clone()));
+        return res;
+      })
+    );
+    return;
+  }
   // Same origin: hashed build files never change, so a cached copy is final. Everything else is
   // served from the cache and refreshed in the background, at most every 10 minutes per file.
   e.respondWith((async () => {

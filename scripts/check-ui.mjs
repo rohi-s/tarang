@@ -30,13 +30,16 @@ const browser = await puppeteer.launch({
 const problems = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open(path, name) {
+async function open(path, name, seed) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 });
   page.on("pageerror", (e) => problems.push(`${name}: page error: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error") problems.push(`${name}: console: ${m.text()}`); });
-  await page.goto(BASE + path, { waitUntil: "load" });
+  // a starting state for this profile (written before the app loads, so the app can't overwrite it)
+  if (seed) await page.evaluateOnNewDocument((s) => { if (!localStorage.getItem("tarang.state.v1")) localStorage.setItem("tarang.state.v1", s); }, JSON.stringify(seed));
+  // ?silent keeps the app's output at zero even after "Sound on" (a second guard besides no audio device)
+  await page.goto(BASE + path + (path.includes("?") ? "&silent" : path.startsWith("#") ? "" : "?silent"), { waitUntil: "load" });
   await page.waitForSelector(".card", { timeout: 15000 });
   await sleep(1200);
   return { page, ctx };
@@ -45,7 +48,7 @@ async function open(path, name) {
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const activeKind = (page) => page.evaluate(() => {
   const el = document.querySelector(".feed");
-  const i = Math.round(el.scrollTop / el.clientHeight);
+  const i = Math.round(el.scrollTop / el.firstElementChild.getBoundingClientRect().height);
   return el.children[i]?.querySelector(".card")?.className.replace("card kind-", "");
 });
 const swipe = async (page) => {
@@ -81,6 +84,19 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
   await ctx.close();
 }
 
+// 2b. teach cards: a title, facts, and a note that a quick check follows
+for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "teach-raag", "teach-taal", "taal"]) {
+  const { page, ctx } = await open(`?only=learn&learn=${t}`, t);
+  await shot(page, t);
+  if (t.startsWith("teach")) {
+    const ok = await page.evaluate(() => !!document.querySelector(".slot[aria-hidden=false] .facts li"));
+    if (!ok) problems.push(`${t}: no facts shown`);
+  }
+  const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+  if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
+  await ctx.close();
+}
+
 // 3. chess: "Show me", then make the shown move
 {
   const { page, ctx } = await open("?only=puzzle", "puzzle");
@@ -102,7 +118,9 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
 }
 
 // 4. listen (muted = look), spark, play (muted, then sound on: the UI only, the output is silenced)
-for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], ["?only=play", "play"]]) {
+for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], ["?only=play&variant=sargam-keyboard", "play"],
+  ["?only=play&variant=kalimba", "kalimba"], ["?only=play&variant=tabla", "tabla"], ["?only=play&variant=glide", "glide"],
+  ["?only=make&variant=taal", "make-taal"], ["?only=make&variant=melody", "make-melody"]]) {
   const { page, ctx } = await open(q, name);
   await sleep(name === "spark" ? 3500 : 1500);
   if (name === "listen") {
@@ -110,11 +128,33 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
     if (!loaded) problems.push("listen: the painting didn't load");
   }
   await shot(page, name);
-  if (name === "play" || name === "listen") {
+  if (name !== "spark") {
     await page.click('button[aria-label="Sound on"]');
     await sleep(800);
     const kind = await activeKind(page);
-    if (kind !== name) problems.push(`${name}: after Sound on the card is "${kind}"`);
+    const want = name.split("-")[0].replace(/kalimba|tabla|glide/, "play");
+    if (kind !== want) problems.push(`${name}: after Sound on the card is "${kind}"`);
+    if (name !== "listen" && name !== "play") {
+      await shot(page, name);
+      const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+      if (ox) problems.push(`${name}: ${ox} elements run off the screen`);
+    }
+  }
+  if (name.startsWith("make")) {
+    // tap a cell, then Play and Stop: nothing should throw
+    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .sg-cell:not(.on)")?.click());
+    await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .btn")].find((b) => /Play/.test(b.textContent))?.click());
+    await sleep(1500);
+    const lit = await page.$(".slot[aria-hidden=false] .sg-cell.now");
+    // headless Firefox has no audio device, so its audio clock never runs: the step can't advance
+    const clockRuns = await page.evaluate(async () => { const c = new AudioContext(); await new Promise((r) => setTimeout(r, 300)); const t = c.currentTime; c.close(); return t > 0; });
+    if (!lit && clockRuns) problems.push(`${name}: playing didn't highlight the current step`);
+    if (!clockRuns && name === "make-taal") console.log("(audio clock not running here: step highlight checked on a real device instead)");
+    await shot(page, `${name}-playing`);
+    await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .btn")].find((b) => /Stop/.test(b.textContent))?.click());
+  }
+  if (name === "tabla" || name === "kalimba") {
+    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .pad, .slot[aria-hidden=false] .tine")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
   }
   if (name === "listen") await shot(page, "listen-sound-on");
   if (name === "play") {
@@ -135,6 +175,37 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
     const liked = await page.$eval('.slot[aria-hidden=false] button[aria-label="Like"]', (b) => b.getAttribute("aria-pressed"));
     if (liked !== "true") problems.push("spark: double-tap did not like the card");
   }
+  await ctx.close();
+}
+
+// 4b. sign cards: the Signbank video loads and plays (silent), a quiz answers, ⓘ links the entry.
+// Quizzes only use signs you've met, so a few signs and letters are marked as met first.
+for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sign-spell"]) {
+  const path = `?only=sign&variant=${t}`;
+  const seen = { right: 1, wrong: 0, last: Date.now() };
+  const topics = Object.fromEntries([
+    ...["hello", "bye", "good", "morning", "nice", "meet", "thank-you", "please"].map((id) => [`sign:${id}`, seen]),
+    ...[..."ABCDEHILMKOT"].map((L) => [`letter:${L}`, seen]),
+  ]);
+  const { page, ctx } = await open(path, t, t.startsWith("teach") ? null : { stats: { topics } });
+  const playing = await page.waitForFunction(() => { const v = document.querySelector(".slot[aria-hidden=false] .sign-video video"); return v && v.currentTime > 0.2 && !v.paused; }, { timeout: 15000 }).then(() => true, () => false);
+  if (!playing) problems.push(`${t}: the sign video didn't play`);
+  const kind = await activeKind(page);
+  if (kind !== "sign") problems.push(`${t}: the card is "${kind}", not sign`);
+  await shot(page, t);
+  if (!t.startsWith("teach")) {
+    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    await sleep(300);
+    if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed no explanation`);
+    await shot(page, `${t}-answered`);
+  }
+  await page.click('.slot[aria-hidden=false] button[aria-label="Source and credits"]').catch(() => {});
+  await sleep(200);
+  const link = await page.evaluate(() => [...document.querySelectorAll(".sheet a")].map((a) => a.href).find((h) => h.includes("aslsignbank.com/dictionary/gloss/")));
+  if (!link) problems.push(`${t}: the ⓘ sheet has no Signbank entry link`);
+  if (t === "teach-sign") await shot(page, "sign-credits");
+  const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+  if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
   await ctx.close();
 }
 

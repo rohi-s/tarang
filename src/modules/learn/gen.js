@@ -15,18 +15,19 @@ import {
 import { openTier, keyWeight } from "../../lib/mastery.js";
 import { pick, pickWeighted, shuffle, sample, randInt } from "../../lib/rng.js";
 import { RAAGS } from "../../data/raags.js";
+import { TEACHERS, teachShare, genTaal } from "./teach.js";
 
 const p = pretty;
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 /** Shuffle options; returns { options, answer } with the correct one tracked. */
-function withAnswer(rng, correct, wrong) {
+export function withAnswer(rng, correct, wrong) {
   const opts = shuffle(rng, [correct, ...wrong.slice(0, 3)]);
   return { options: opts, answer: opts.indexOf(correct) };
 }
 
 /** Pick a key/Sa by mastery: easy ones (C G D A F) until they're known, then harder ones. */
-function chooseKey(rng, ctx, keys, prefix, favour) {
+export function chooseKey(rng, ctx, keys, prefix, favour) {
   const open = openTier(ctx.stats, keys, prefix);
   return pickWeighted(rng, keys, (k) => keyWeight(ctx.stats, k, prefix, open) * (favour && k === favour ? 2.5 : 1));
 }
@@ -35,11 +36,12 @@ const saPhrase = (sa) => `Sa = ${p(sa)}`;
 
 // ---------------------------------------------------------------- swara ↔ Western, any Sa
 export function genSwaraWestern(rng, ctx) {
-  const sa = chooseKey(rng, ctx, SA_CHOICES, "sa:", ctx.sa);
+  // ctx.force (from a teach card): ask about this Sa
+  const sa = ctx.force?.sa ?? chooseKey(rng, ctx, SA_CHOICES, "sa:", ctx.sa);
   const idxs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((i) => accidentals(swaraToWestern(i, sa)) <= 1);
   const idx = pick(rng, idxs);
   const correct = swaraToWestern(idx, sa);
-  const reverse = rng() < 0.35;
+  const reverse = ctx.force ? false : rng() < 0.35;
   const sound = { seq: [[saMidi(sa), 1], [saMidi(sa) + idx, 1.5]], bpm: 72 };
   const letterNote = `Count letters from Sa (Sa = 1st): ${SWARA_LONG[idx]} is always the ${ordinal(degreeOf(idx) + 1)}, so it's written with ${correct[0]}${correct.length > 1 ? `, never as ${p(respell(correct) || correct)}` : ""}.`;
   if (!reverse) {
@@ -91,8 +93,8 @@ function respell(name) {
 
 // ---------------------------------------------------------------- key signatures
 export function genKeySig(rng, ctx) {
-  const minor = rng() < 0.4;
-  const major = chooseKey(rng, ctx, MAJOR_KEY_NAMES, minor ? "keym:" : "key:");
+  const minor = ctx.force ? !!ctx.force.minor : rng() < 0.4;
+  const major = ctx.force?.major ?? chooseKey(rng, ctx, MAJOR_KEY_NAMES, minor ? "keym:" : "key:");
   const key = minor ? RELATIVE_MINOR[major] + "m" : major;
   const n = keyCount(major);
   const pool = minor ? MINOR_KEY_NAMES : MAJOR_KEY_NAMES;
@@ -119,27 +121,32 @@ export function genKeySig(rng, ctx) {
 }
 
 /** Ascending scale as [midi, beats] from a starting pitch name. */
-function scaleSeq(startPitch, semis) {
+export function scaleSeq(startPitch, semis) {
   const m = nameToMidi(startPitch);
   return [...semis, 12].map((s, i, a) => [m + s, i === a.length - 1 ? 2 : 1]);
 }
 
 // ---------------------------------------------------------------- which scale?
-export function genScaleType(rng, ctx) {
-  const tonic = chooseKey(rng, ctx, MAJOR_KEY_NAMES, "scale:");
-  const usable = SCALES.filter((s) => scaleNotes(tonic, s.semis).every((n) => n && accidentals(n) <= 1));
-  if (usable.length < 3) return null;
-  const scale = pick(rng, usable);
-  const notes = scaleNotes(tonic, scale.semis);
+/** A scale on a tonic as staff pitches with octaves (tonic in the 4th octave, A and B in the 3rd), up to the octave. */
+export function scalePitches(tonic, semis) {
+  const notes = scaleNotes(tonic, semis);
   const oct = tonic[0] === "A" || tonic[0] === "B" ? 3 : 4;
   const startMidi = nameToMidi(tonic + oct);
-  const pitches = [...scale.semis, 12].map((s, i) => {
+  const pitches = [...semis, 12].map((s, i) => {
     const name = i < 7 ? notes[i] : notes[0];
     const midi = startMidi + s;
     const pp = parsePitch(name);
     const o = Math.floor((midi - [0, 2, 4, 5, 7, 9, 11][LETTERS.indexOf(pp.letter)] - pp.alter) / 12) - 1;
     return name + o;
   });
+  return { oct, pitches };
+}
+export function genScaleType(rng, ctx) {
+  const tonic = ctx.force?.tonic ?? chooseKey(rng, ctx, MAJOR_KEY_NAMES, "scale:");
+  const usable = SCALES.filter((s) => scaleNotes(tonic, s.semis).every((n) => n && accidentals(n) <= 1));
+  if (usable.length < 3) return null;
+  const scale = usable.find((s) => s.id === ctx.force?.scale) || pick(rng, usable);
+  const { oct, pitches } = scalePitches(tonic, scale.semis);
   const others = SCALES.filter((s) => s !== scale).map((s) => s.name);
   const { options, answer } = withAnswer(rng, scale.name, others);
   return {
@@ -154,9 +161,10 @@ export function genScaleType(rng, ctx) {
 
 // ---------------------------------------------------------------- thaats and modes
 export function genThaat(rng, ctx) {
-  const form = pick(rng, ["altered", "sargam", "mode"]);
   const withMode = THAATS.filter((t) => t.mode);
-  const thaat = form === "mode" ? pick(rng, withMode) : pick(rng, THAATS);
+  const forced = THAATS.find((t) => t.id === ctx.force?.thaat);
+  const form = ctx.force?.form ?? pick(rng, ["altered", "sargam", "mode"]);
+  const thaat = forced || (form === "mode" ? pick(rng, withMode) : pick(rng, THAATS));
   const semis = sargamSemis(thaat.sargam);
   const western = semis.map((s, i) => p(spellAbove(ctx.sa, s, i)));
   const yourSa = `With your Sa (${p(ctx.sa)}): ${western.join(" ")}.`;
@@ -366,11 +374,15 @@ export const GENERATORS = [
   { id: "transpose", gen: genTransposeSpot, weight: 1.5 },
   { id: "staff-note", gen: genStaffNote, weight: 2 },
   { id: "raag", gen: genRaag, weight: 1.5 },
+  { id: "taal", gen: genTaal, weight: 1.2 },
 ];
 
-/** One learn card's data; tries other generators if the first can't make one. */
+/** One learn card's data: sometimes a teach card, otherwise a question; tries again if one can't be made. */
 export function makeLearn(rng, ctx, only) {
-  const pool = only ? GENERATORS.filter((g) => g.id === only) : GENERATORS;
+  const teachOnly = only && TEACHERS.some((t) => t.id === only);
+  const teach = teachOnly || (!only && rng() < teachShare(ctx.stats));
+  const all = teach ? TEACHERS : GENERATORS;
+  const pool = only ? all.filter((g) => g.id === only) : all;
   for (let tries = 0; tries < 12; tries++) {
     const g = pickWeighted(rng, pool, (x) => x.weight);
     const data = g.gen(rng, ctx);

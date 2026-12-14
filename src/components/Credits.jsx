@@ -21,6 +21,14 @@ export default function Credits() {
       <h2>🎻 Music learning</h2>
       <p>Questions are made by Tarang from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
 
+      <h2>🎛️ Instruments and Make</h2>
+      <p>All sounds are synthesised in your browser (Web Audio); there are no recordings. The tabla synth, taal table and tanpura come from Violin Sheet (MIT). Thekas are the traditional ones.</p>
+
+      <h2>🤟 Sign language (ASL)</h2>
+      <p>Every sign video is an unmodified file from <a href="https://aslsignbank.com" target="_blank" rel="noreferrer">ASL Signbank</a> (ASL Signbank, 2026), and each card's ⓘ links to its entry. Reference: Hochgesang, J. A., Crasborn, O., &amp; Lillo-Martin, D. (2017–2026). ASL Signbank. <a href="https://doi.org/10.6084/m9.figshare.9741788" target="_blank" rel="noreferrer">doi:10.6084/m9.figshare.9741788</a>.</p>
+      <p>The videos are licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a> (<a href="https://aslsignbank.com/about/conditions/" target="_blank" rel="noreferrer">Signbank's conditions</a>): non-commercial use, share alike. They are not covered by Tarang's MIT licence. Lessons and meanings come from Sign Practice (same author). Tarang never describes how a sign is made; the video is the reference.</p>
+      <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
+
       <h2>Fonts</h2>
       <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1).</p>
     </div>

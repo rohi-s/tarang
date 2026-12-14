@@ -33,7 +33,23 @@ export function creditsFor(card) {
       ];
     }
     case "play":
-      return [{ label: "Sounds", text: "Synthesised in your browser (Web Audio). Tanpura synth from Violin Sheet (MIT)." }];
+    case "make":
+      return [
+        { label: "Sounds", text: "Synthesised in your browser (Web Audio), no recordings. Tanpura and tabla synths from Violin Sheet (MIT)." },
+        ...(card.kind === "make" && card.data?.variant === "taal" ? [{ label: "Theka", text: "The traditional theka of the taal (taal table from Violin Sheet)." }] : []),
+        ...(card.kind === "make" && card.data?.variant === "melody" ? [{ label: "Raag", text: "The raag's swaras, time and mood from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide)." }] : []),
+      ];
+    case "sign": {
+      const ids = d.videos || [d.video];
+      const names = d.glosses || [d.gloss];
+      const link = `https://aslsignbank.com/dictionary/gloss/${ids[0]}.html`;
+      return [
+        { label: "Video", text: `ASL Signbank (ASL Signbank, 2026), ${ids.length > 1 ? `entries ${names.join(", ")}` : `entry ${names[0]}`}. CC BY-NC-SA 4.0: non-commercial, share alike; the videos are not under Tarang's MIT licence.`, href: link },
+        { label: "Reference", text: "Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://doi.org/10.6084/m9.figshare.9741788", href: "https://aslsignbank.com" },
+        { label: "Words", text: "Lessons, meanings and Hindi words from Sign Practice (github.com/rohi-s/sign-practice)." },
+        { label: "Learn more", text: "A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours." },
+      ];
+    }
     default:
       return [];
   }

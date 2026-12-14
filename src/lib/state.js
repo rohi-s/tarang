@@ -67,12 +67,24 @@ export function toggleSave(state, card, now = Date.now()) {
   return { ...state, saves: [{ card, at: now }, ...state.saves].slice(0, 500) };
 }
 
+/** A saved card changed (e.g. a beat you made): keep the saved copy up to date. No-op if not saved. */
+export function updateSaved(state, cardId, patch) {
+  if (!state.saves.some((s) => s.card.id === cardId)) return state;
+  return { ...state, saves: state.saves.map((s) => (s.card.id === cardId ? { ...s, card: { ...s.card, data: { ...s.card.data, ...patch } } } : s)) };
+}
+
 /** A card came on screen. */
-export function seeCard(state, card) {
+export function seeCard(state, card, rng = Math.random) {
+  let stats = countSeen(state.stats);
+  // a teach card: its quick check comes back a few cards later (only the first time it's seen)
+  const f = card.data?.followUp;
+  if (f?.qkey && !card.check && !stats.missed.some((m) => m.card.data?.qkey === f.qkey)) {
+    stats = queueMissed(stats, { kind: card.kind, data: f, check: true }, rng);
+  }
   return {
     ...state,
     kindSeen: { ...state.kindSeen, [card.kind]: (state.kindSeen[card.kind] || 0) + 1 },
-    stats: countSeen(state.stats),
+    stats,
   };
 }
 
@@ -81,7 +93,7 @@ export function answer(state, card, correct, rng = Math.random) {
   let stats = recordAnswer(state.stats, card.data?.topics || [], correct);
   if (card.data?.qkey) {
     if (!correct) stats = queueMissed(stats, { ...card, again: true }, rng);
-    else if (card.again) stats = dropMissed(stats, card.data.qkey);
+    else if (card.again || card.check) stats = dropMissed(stats, card.data.qkey);
   }
   return { ...state, stats };
 }

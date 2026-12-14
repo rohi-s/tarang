@@ -48,7 +48,9 @@ export default function Feed({ state, paused }) {
 
   const onScroll = () => {
     const el = box.current;
-    const idx = Math.round(el.scrollTop / el.clientHeight);
+    // the real card height (on a phone it's fractional, e.g. 853.33 px, while clientHeight rounds)
+    const h = el.firstElementChild?.getBoundingClientRect().height || el.clientHeight;
+    const idx = Math.round(el.scrollTop / h);
     if (idx !== active) setActive(idx);
   };
 
@@ -60,7 +62,7 @@ export default function Feed({ state, paused }) {
       seen.current.add(card.id);
       dispatch((s) => {
         let n = seeCard(s, card);
-        if (card.again && card.data?.qkey) n = { ...n, stats: bumpMissed(n.stats, card.data.qkey) };
+        if ((card.again || card.check) && card.data?.qkey) n = { ...n, stats: bumpMissed(n.stats, card.data.qkey) };
         return n;
       });
     }

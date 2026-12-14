@@ -18,12 +18,20 @@ practise. It works with sound on or fully muted.
   (major, natural / harmonic / melodic minor), thaats and their closest Western modes, reading notes on
   the staff, raags, "hear a phrase: what's its Sa?", and "the same tune moved to a new Sa: which note is
   wrong?". Questions are generated, so they never run out. Easy keys come first; harder ones open as you
-  get the easy ones right, and missed questions come back a few cards later.
+  get the easy ones right, and missed questions come back a few cards later. 💡 Teach cards explain a
+  small piece first (a raag's aroh and avroh, a taal's claps and waves, a key signature…), and a quick
+  check on it comes up a few cards later.
 - 🧩 **Puzzle**: chess puzzles from the Lichess database that adapt to how you're doing.
 - 🎧 **Listen**: a public-domain recording over a painting, with a line on why it matters. Muted, it
   becomes a "Look" card.
 - 🥁 **Play**: a sargam keyboard with a Sa picker, a thaat/scale picker (notes outside the scale are
-  dimmed so whatever you tap sounds right), and a tanpura that follows your Sa.
+  dimmed so whatever you tap sounds right), and a tanpura that follows your Sa. Also a kalimba, tabla
+  pads with a soft play-along, and a glide instrument you play by sliding a finger.
+- 🎛️ **Make**: change a taal's theka matra by matra and hear it loop, or make a little tune in a
+  pentatonic raag over the tanpura.
+- 🤟 **Sign**: American Sign Language from [ASL Signbank](https://aslsignbank.com) videos: meet a new
+  sign, then "what does this sign mean?" a few cards later; the manual alphabet and fingerspelled
+  words. Lessons come from [Sign Practice](https://github.com/rohi-s/sign-practice).
 - ✨ **Spark**: musicians born on this day, "Did you know…" and the picture of the day, from Wikipedia.
 
 **Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
@@ -57,8 +65,14 @@ Everything Tarang shows is public domain or openly licensed, and every card's �
   read from its own page (public domain, CC0, CC BY or CC BY-SA). Many recordings are by Musopen;
   raag recordings by NCERT (CC BY 3.0).
 - **Text**: [Wikipedia](https://en.wikipedia.org/), CC BY-SA 4.0.
+- **Sign videos**: unmodified files from ASL Signbank (ASL Signbank, 2026): Hochgesang, J. A.,
+  Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://aslsignbank.com.
+  https://doi.org/10.6084/m9.figshare.9741788. Licensed
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share alike),
+  **not** MIT; see [public/media/asl/ATTRIBUTION.md](public/media/asl/ATTRIBUTION.md). Each card
+  links to its Signbank entry.
 - **Music font**: Noto Music, SIL Open Font License 1.1.
-- **Theory tables** (keys, scales, thaats, raags) and the tanpura synth are adapted from
+- **Theory tables** (keys, scales, thaats, raags, taals) and the tanpura and tabla synths are adapted from
   [Violin Sheet](https://github.com/rohi-s/violin-sheet).
 
 Screenshots: *Flowers in a Terracotta Vase* by Albertus Jonas Brandt / Eelke Jelles Eelkema
@@ -68,4 +82,5 @@ Vivaldi's *Winter*, II. Largo, The Modena Chamber Orchestra, public domain,
 text from Wikipedia's [The Four Seasons](https://en.wikipedia.org/wiki/The_Four_Seasons_(Vivaldi)), CC BY-SA 4.0.
 
 ## Licence
-Code: [MIT](LICENSE). Content keeps its own licence, as listed above and in the app.
+Code: [MIT](LICENSE). Content keeps its own licence, as listed above and in the app (the sign
+videos are CC BY-NC-SA 4.0, so a copy of Tarang that includes them can't be used commercially).

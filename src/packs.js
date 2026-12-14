@@ -1,7 +1,7 @@
 // Content packs, loaded once in the background. A module is "ready" when its pack has arrived.
 import { loadSpark } from "./modules/spark/fetch.js";
 
-export const packs = { chess: null, listen: null, spark: null };
+export const packs = { chess: null, listen: null, spark: null, asl: null };
 const listeners = new Set();
 export const onPacks = (f) => { listeners.add(f); return () => listeners.delete(f); };
 const done = () => listeners.forEach((f) => f());
@@ -21,5 +21,6 @@ export function loadPacks() {
   const warn = (what) => (e) => console.warn(`Tarang: ${what} didn't load`, e);
   retry(() => get("packs/chess.json")).then((j) => { packs.chess = j; done(); }).catch(warn("chess puzzles"));
   retry(() => get("packs/listen.json")).then((j) => { packs.listen = j; done(); }).catch(warn("music and paintings"));
+  retry(() => get("packs/asl.json")).then((j) => { packs.asl = j; done(); }).catch(warn("ASL signs"));
   retry(() => loadSpark(), 2).then((items) => { packs.spark = items; done(); }).catch(warn("Wikipedia feeds"));
 }

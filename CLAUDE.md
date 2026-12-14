@@ -42,7 +42,25 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
 - Everything stays on the phone (localStorage `tarang.state.v1`). No accounts, no tracking.
 - `?only=<kind>` and `?learn=<question type>` URL params show one kind (for checks and screenshots).
   If that kind isn't ready (pack not loaded, or it needs sound while muted) a stand-in learn card
-  shows and is swapped when it becomes possible.
+  shows and is swapped when it becomes possible. `?variant=` picks a Play instrument, a Make variant
+  or a Sign card type. `?silent` holds the audio engine's output at zero even after "Sound on"
+  (check-ui always adds it; use it for device tests too).
+- **Teach, not only test** (user's ask): Learn mixes in 💡 teach cards (key, swaras, scale, thaat,
+  raag, taal: `src/modules/learn/teach.js`), ~45% early then ~30%. Each has a `followUp` quiz that
+  `seeCard` queues as a "quick check" 6–10 cards later. Sign cards work the same way.
+- Instruments (Play): sargam keyboard, kalimba, tabla pads, glide. Make: a taal grid (theka, edit
+  matras) and a pentatonic raag melody grid. All synthesised; tabla synth/taal table from Violin
+  Sheet. Timing uses the lookahead sequencer in `src/lib/sequencer.js`.
+- **🤟 Sign (ASL)** from the user's Sign Practice (`~/sign-language`, rohi-s/sign-practice):
+  `npm run import:signs` (`scripts/import-signs.mjs ~/sign-language`) copies its lesson data and the
+  Signbank videos (sha256-checked against its verified.js) into `public/packs/asl.json` and
+  `public/media/asl/<gloss id>.mp4` (~35 MB, 169 files). Its rules apply here: every video is an
+  unmodified ASL Signbank file, **CC BY-NC-SA 4.0 (non-commercial, share alike, not under our MIT)**,
+  cite "(ASL Signbank, 2026)" with the full reference and link each card to its entry; **never
+  describe how a sign is made** (only meaning, Hindi word, lesson); no AI-made sign images; point to
+  Deaf teachers. Signs are met on "new sign" cards in lesson order; only met signs/letters are
+  quizzed; fingerspelling starts after 8 letters. Videos are fetched whole (blob) so the service
+  worker can keep them (own cache `tarang-signs-v1`, not capped). Don't read its CLAUDE.local.md.
 
 ## Content rules
 - Real, properly licensed content only. Check each source's licence **on its own site**; show credits
@@ -74,6 +92,7 @@ npm run build          # dist/ (service worker gets the asset list)
 npm run check:ui [-- /some/dir]   # headless phone-size check + screenshots (after build)
 npm run pack:chess     # streams the Lichess CSV (needs `zstd`), stops when the bands are full
 npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
+npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 ```
 
 ## Git
@@ -82,7 +101,8 @@ npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
 - Scan for secrets and personal details before every commit.
 - Pushing to main publishes the app (Pages workflow), so push only what's been tested.
 
-## Known limits (phase 1)
+## Known limits
 - Audio isn't cached for offline (streams from Commons). Spark needs a connection for the day's first load.
-- Not yet built: Make cards, more instruments, "You" cards from Violin Sheet, hub sync, sign language,
-  Hinglish UI.
+- Sign videos are cached as you see them; new signs need a connection the first time.
+- Not yet built: "You" cards from Violin Sheet, hub sync, ISL (Sign Practice has an ISL pack, but
+  check each source's licence first), Hinglish UI.

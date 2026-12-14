@@ -12,6 +12,9 @@ let ctx = null;
 let master = null;
 let bus = null;
 let muted = true;
+// ?silent (tests only): the output stays at zero even when the app is "unmuted", so tests can run
+// every sound code path on a real device without anything reaching the speaker.
+const FORCE_SILENT = typeof location !== "undefined" && new URLSearchParams(location.search).has("silent");
 const live = new Set(); // groups and drones that can still sound
 
 export function getCtx() {
@@ -19,7 +22,7 @@ export function getCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 1;
+    master.gain.value = muted || FORCE_SILENT ? 0 : 1;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -2;
     limiter.ratio.value = 12;
@@ -35,7 +38,7 @@ export const out = () => (getCtx(), master);
 export function setMuted(m) {
   muted = m;
   if (m) stopAll();
-  if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.02);
+  if (master) master.gain.setTargetAtTime(m || FORCE_SILENT ? 0 : 1, ctx.currentTime, 0.02);
 }
 export const isMuted = () => muted;
 

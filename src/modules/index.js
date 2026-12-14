@@ -1,11 +1,13 @@
 // Card-kind modules. Each declares its kind, whether it needs sound, when it's ready, and how to make
-// a card's data. A new subject (sign language next) is a new entry here: the feed engine never changes.
+// a card's data. A new subject is a new entry here: the feed engine never changes.
 //
 // sound: "none" (silent) · "optional" (works muted) · "variant" (has a silent version) · "required"
 import { lazy } from "react";
 import { makeLearn } from "./learn/gen.js";
 import { packs } from "../packs.js";
 import { pick, pickWeighted } from "../lib/rng.js";
+import { PENTA_RAAGS, randomMelody, thekaCols } from "./make/patterns.js";
+import { makeSign } from "./sign/gen.js";
 
 export const MODULES = [
   {
@@ -53,10 +55,38 @@ export const MODULES = [
   {
     id: "play", emoji: "🥁", label: "Play", sound: "required",
     ready: () => true,
-    make: () => ({ instrument: "sargam-keyboard" }),
+    make: (rng, ctx) => (PLAY_INSTRUMENTS.find((x) => x.id === ctx.variant) || pickWeighted(rng, PLAY_INSTRUMENTS, (x) => x.weight)).make(),
     Card: lazy(() => import("./play/PlayCard.jsx")),
   },
+  {
+    id: "make", emoji: "🎛️", label: "Make", sound: "required",
+    ready: () => true,
+    make: (rng, ctx) => {
+      if (ctx.variant ? ctx.variant === "melody" : rng() < 0.5) {
+        const raag = pick(rng, PENTA_RAAGS);
+        return { variant: "melody", label: "Melody", raag: raag.id, cols: randomMelody(rng, 8, 6), bpm: 80, withTabla: true };
+      }
+      const taal = pickWeighted(rng, GRID_TAAL_WEIGHTS, (x) => x[1])[0];
+      return { variant: "taal", label: "Taal", taal, cols: thekaCols(taal), bpm: TAAL_BPM[taal] || 90 };
+    },
+    Card: lazy(() => import("./make/MakeCard.jsx")),
+  },
+  {
+    id: "sign", emoji: "🤟", label: "Sign", sound: "none",
+    ready: () => !!packs.asl?.signs?.length,
+    make: (rng, ctx) => makeSign(rng, ctx, packs.asl, ctx.variant),
+    Card: lazy(() => import("./sign/SignCard.jsx")),
+  },
 ];
+
+const PLAY_INSTRUMENTS = [
+  { id: "sargam-keyboard", weight: 3, make: () => ({ instrument: "sargam-keyboard", label: "Keyboard" }) },
+  { id: "kalimba", weight: 2, make: () => ({ instrument: "kalimba", label: "Kalimba" }) },
+  { id: "tabla", weight: 2, make: () => ({ instrument: "tabla", label: "Tabla" }) },
+  { id: "glide", weight: 2, make: () => ({ instrument: "glide", label: "Glide" }) },
+];
+const GRID_TAAL_WEIGHTS = [["keherwa", 3], ["dadra", 2], ["teentaal", 2], ["rupak", 1], ["jhaptaal", 1]];
+const TAAL_BPM = { keherwa: 90, dadra: 100, teentaal: 110, rupak: 90, jhaptaal: 100 };
 
 export const BREAK = { id: "break", emoji: "🌿", label: "Break", Card: lazy(() => import("./BreakCard.jsx")) };
 export const moduleById = (id) => (id === "break" ? BREAK : MODULES.find((m) => m.id === id));

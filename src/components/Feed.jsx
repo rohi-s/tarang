@@ -6,6 +6,7 @@ import { stopAll } from "../audio/engine.js";
 import { nextCard } from "../feed/next.js";
 import { onPacks } from "../packs.js";
 import CardShell from "./CardShell.jsx";
+import { showCard } from "../activity/tracker.js";
 
 const AHEAD = 2; // cards made ahead of the one on screen (few, so new packs mix in quickly)
 const IDLE_RESET = 10 * 60000; // a new session after 10 minutes away
@@ -71,12 +72,18 @@ export default function Feed({ state, paused }) {
   useEffect(() => {
     const f = () => {
       const s = session.current;
-      if (document.visibilityState === "hidden") { s.hiddenAt = Date.now(); stopAll(); }
+      // the screen went off or the app went to the background: stop instruments and drones, but let
+      // music you're listening to carry on (it asks to, see ListenCard)
+      if (document.visibilityState === "hidden") { s.hiddenAt = Date.now(); stopAll({ background: true }); }
       else if (s.hiddenAt && Date.now() - s.hiddenAt > IDLE_RESET) { s.start = Date.now(); s.breaks = 0; }
     };
     document.addEventListener("visibilitychange", f);
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
+
+  // activity log: which card is on screen (again when a stand-in is swapped for the real card)
+  const activeCard = cards[active];
+  useEffect(() => { if (activeCard) showCard(activeCard); }, [activeCard?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => box.current?.scrollBy({ top: box.current.clientHeight, behavior: "smooth" });
 

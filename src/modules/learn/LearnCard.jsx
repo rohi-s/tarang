@@ -9,6 +9,7 @@ import { saMidi, midiToHz } from "../../lib/music.js";
 import { playTheka } from "../../audio/instruments.js";
 import { GRID_STROKES, thekaCols } from "../make/patterns.js";
 import { thekaRows } from "./teach.js";
+import { act } from "../../activity/tracker.js";
 
 /** A taal's theka by vibhag, with its marks (× 2 0 3). */
 function Theka({ id }) {
@@ -42,6 +43,7 @@ function TeachView({ card, state, active }) {
   const hear = () => {
     if (playing) return stop();
     if (isMuted()) return;
+    act("hear");
     if (d.theka) {
       group.current = playTheka(thekaCols(d.theka), GRID_STROKES.map((x) => x.id), midiToHz(saMidi(state.settings.sa)), 96, { onDone: () => setPlaying(false) });
     } else {
@@ -88,12 +90,14 @@ function Question({ card, state, active }) {
     stop();
     if (isMuted()) return;
     group.current = playSeq(seq, { bpm, onDone: () => setPlaying(null) });
+    act("hear");
     setPlaying(what);
   };
 
   const choose = (i) => {
     if (done) return;
     setPicked(i);
+    act("answer", i === d.answer);
     dispatch((s) => answer(s, card, i === d.answer));
   };
 

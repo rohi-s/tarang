@@ -1,17 +1,13 @@
 // ✨ Spark: positive, sourced items from Wikipedia's daily feeds (text CC BY-SA 4.0, credited in the app).
 // Pure parsing and filtering, so the "positive only" rules are tested in Node.
 //
-// Feeds (checked 2026-12-13): https://en.wikipedia.org/api/rest_v1/feed/onthisday/births/MM/DD
-// and https://en.wikipedia.org/api/rest_v1/feed/featured/YYYY/MM/DD (keys: tfa, mostread, image,
-// news, onthisday, dyk). We use births (filtered), "Did you know…" (filtered) and the picture of
-// the day. News and events are skipped: they're full of wars and disasters.
+// Feed (checked 2026-12-13): https://en.wikipedia.org/api/rest_v1/feed/featured/YYYY/MM/DD (keys: tfa,
+// mostread, image, news, onthisday, dyk). We use "Did you know…" (filtered) and the picture of the
+// day. News and events are skipped: they're full of wars and disasters. "Born on this day" was
+// dropped (the user found it dull).
 
-// People whose Wikipedia short description is about making, discovering or teaching.
-export const GOOD_ROLE = /\b(musician|composer|violinist|violist|cellist|pianist|singer|vocalist|songwriter|sitarist|sitar|sarod|sarodist|tabla|santoor|shehnai|veena|flautist|flutist|guitarist|conductor|drummer|percussionist|organist|harpist|lyricist|musicologist|painter|artist|sculptor|illustrator|architect|poet|novelist|writer|author|playwright|scientist|physicist|chemist|biologist|mathematician|astronomer|astrophysicist|inventor|engineer|botanist|naturalist|zoologist|explorer|dancer|choreographer|photographer|philosopher|physician|educator|teacher|filmmaker|animator|cartoonist|chef|calligrapher)\b/i;
-export const MUSIC_ROLE = /\b(musician|composer|violinist|violist|cellist|pianist|singer|vocalist|songwriter|sitarist|sitar|sarod|sarodist|tabla|santoor|shehnai|veena|flautist|flutist|guitarist|conductor|drummer|percussionist|organist|harpist|lyricist|musicologist)\b/i;
-// Grim topics: never on a Spark card. People are checked without the death words (entries say "(died 1980)").
+// Grim topics: never on a Spark card (for now; darker real facts are planned with sources).
 const GRIM = String.raw`murder\w*|kill\w*|criminal|convict\w*|terror\w*|dictator|assassin\w*|gangster|executed|execution\w*|nazi\w*|fraud\w*|rap(e|ist|ed)|abus\w*|militant|warlord|war|wars|bomb\w*|shot|shoot\w*|suicide|massacre\w*|prison\w*|jail\w*|disaster\w*|crash\w*|genocide|slave\w*|tortur\w*|victim\w*|kidnap\w*|weapon\w*|guns?|gunman|gunmen|gunfire|corpse\w*|fatal\w*|injur\w*|wound\w*|blood\w*|scandal\w*|porn\w*|sex\w*|drug\w*|amphetamine\w*|cocaine|heroin|methamphetamine|attack\w*|invasion|riot\w*`;
-export const BAD_PERSON = new RegExp(String.raw`\b(${GRIM})\b`, "i");
 export const BAD = new RegExp(String.raw`\b(${GRIM}|died|death\w*|dead|dying)\b`, "i");
 
 const stripTags = (html = "") =>
@@ -39,28 +35,6 @@ export function commonsFileOf(url = "") {
 
 const ALLOWED_LICENCE = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -][0-9.]+.*|cc by(-sa)? [0-9.]+.*)$/i;
 export const freeLicence = (name = "") => ALLOWED_LICENCE.test(name.trim());
-
-/** Births → positive people, music first. `today` = { month, day } for the label. */
-export function parseBirths(feed, { maxYear = 2005 } = {}) {
-  const out = [];
-  for (const b of feed?.births || []) {
-    const page = b.pages?.[0];
-    if (!page || !b.year || b.year > maxYear) continue;
-    const desc = page.description || "";
-    const extract = firstSentences(page.extract || "");
-    if (!GOOD_ROLE.test(desc) || BAD_PERSON.test(desc) || BAD_PERSON.test(extract) || BAD_PERSON.test(b.text)) continue;
-    out.push({
-      type: "born", id: `born:${page.title}`, year: b.year,
-      name: stripTags(page.titles?.normalized || page.title.replace(/_/g, " ")),
-      desc, text: b.text, extract,
-      url: page.content_urls?.mobile?.page || page.content_urls?.desktop?.page,
-      music: MUSIC_ROLE.test(desc),
-      imgFile: commonsFileOf(page.thumbnail?.source || page.originalimage?.source),
-      imgSrc: page.thumbnail?.source || null,
-    });
-  }
-  return out.sort((a, b) => Number(b.music) - Number(a.music));
-}
 
 /** "Did you know…" hooks, minus anything grim. */
 export function parseDyk(feed) {

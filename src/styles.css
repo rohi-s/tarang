@@ -201,9 +201,19 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .listen .title { font-size: 1.15rem; margin: 0 0 6px; }
 .listen .why { font-size: 0.9rem; color: #e7e3f1; margin: 0 0 8px; }
 .painting-cap { font-size: 0.8rem; color: var(--muted); margin: 0 0 10px; }
-.player { display: flex; align-items: center; gap: 12px; }
-.bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; overflow: hidden; }
-.bar span { display: block; height: 100%; background: var(--ink); }
+.player { display: flex; flex-direction: column; gap: 6px; }
+.player-row { display: flex; align-items: center; gap: 12px; }
+.player.full .player-row { justify-content: center; }
+.player .hint { margin: 0; }
+.seek-row { display: flex; align-items: center; gap: 10px; }
+.seek-row .time { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 34px; text-align: center; }
+/* a draggable bar: big touch target, thin track */
+.seek { flex: 1; min-width: 0; height: 32px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
+.seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--pos), rgba(255, 255, 255, 0.22) var(--pos)); }
+.seek::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+.seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 0; }
+.seek::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 0; }
 .kind-listen .card-bar { position: absolute; left: 0; right: 0; bottom: 0; }
 
 /* ---------- play ---------- */

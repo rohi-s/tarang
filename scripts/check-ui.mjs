@@ -67,6 +67,17 @@ const swipe = async (page) => {
     await swipe(page);
   }
   console.log("feed kinds:", kinds.join(" "));
+  // the activity log: one record per card view, with time on screen
+  await sleep(1500);
+  const log = await page.evaluate(() => new Promise((resolve) => {
+    const r = indexedDB.open("tarang-activity");
+    r.onsuccess = () => { const q = r.result.transaction("views").objectStore("views").getAll(); q.onsuccess = () => resolve(q.result); };
+    r.onerror = () => resolve(null);
+  }));
+  const kindsLogged = new Set((log || []).map((v) => v.card?.kind));
+  console.log(`activity log: ${log?.length} views, kinds ${[...kindsLogged].join(" ")}, ${Math.round((log || []).reduce((a, v) => a + v.ms, 0) / 1000)} s`);
+  if (!log || log.length < 10) problems.push(`activity: only ${log?.length} views logged after 14 cards`);
+  if (log?.some((v) => typeof v.ms !== "number" || !v.card?.kind)) problems.push("activity: a view without time or kind");
   for (let i = 2; i < kinds.length; i++) if (kinds[i] === kinds[i - 1] && kinds[i] === kinds[i - 2]) problems.push(`feed: three ${kinds[i]} in a row`);
   await ctx.close();
 }
@@ -165,7 +176,15 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
   if (name === "tabla" || name === "kalimba") {
     await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .pad, .slot[aria-hidden=false] .tine")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
   }
-  if (name === "listen") await shot(page, "listen-sound-on");
+  if (name === "listen") {
+    await shot(page, "listen-sound-on");
+    if (!(await page.$(".slot[aria-hidden=false] input.seek"))) problems.push("listen: no seek bar");
+    await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .player .btn")].find((b) => /Keep listening/.test(b.textContent))?.click());
+    await sleep(400);
+    const fullCtl = await page.evaluate(() => !!document.querySelector('.slot[aria-hidden=false] .player.full button[aria-label="Forward 10 seconds"]'));
+    if (!fullCtl) problems.push("listen: Keep listening didn't show the full controls");
+    await shot(page, "listen-full");
+  }
   if (name === "play") {
     await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .key:not(.off)")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
     await shot(page, "play-sound-on");
@@ -222,6 +241,11 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {
   const { page, ctx } = await open(hash, name);
   await shot(page, `page-${name}`);
+  if (name === "settings") {
+    await sleep(500);
+    const ok = await page.evaluate(() => [...document.querySelectorAll("button")].some((b) => b.textContent.includes("Export my activity")));
+    if (!ok) problems.push("settings: no Export my activity button");
+  }
   await ctx.close();
 }
 

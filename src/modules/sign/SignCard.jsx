@@ -3,6 +3,7 @@ import { dispatch } from "../../store.js";
 import { answer } from "../../lib/state.js";
 import { T } from "../../strings.js";
 import { videoPath } from "./gen.js";
+import { act } from "../../activity/tracker.js";
 
 /**
  * Loads a Signbank video as a whole file (fetch → blob), so the service worker can keep it for offline
@@ -55,7 +56,7 @@ function SignVideo({ ids, active, label }) {
     if (i < ids.length - 1) setI(i + 1);
     else setTimeout(() => setI(0), 900); // a short rest between repeats of the word
   };
-  const again = () => { const v = ref.current; if (!v) return; if (multi) setI(0); v.currentTime = 0; v.play().catch(() => {}); };
+  const again = () => { const v = ref.current; if (!v) return; act("again"); if (multi) setI(0); v.currentTime = 0; v.play().catch(() => {}); };
 
   return (
     <div className="sign-video">
@@ -70,7 +71,7 @@ function SignVideo({ ids, active, label }) {
       {multi && <div className="sv-dots" aria-hidden>{ids.map((_, j) => <span key={j} className={j === i ? "on" : ""} />)}</div>}
       <div className="sv-controls">
         <button className="btn ghost small" onClick={again}>↺ Again</button>
-        <button className={`btn ghost small ${slow ? "on" : ""}`} aria-pressed={slow} onClick={() => setSlow(!slow)}>0.5× slow</button>
+        <button className={`btn ghost small ${slow ? "on" : ""}`} aria-pressed={slow} onClick={() => { if (!slow) act("slow"); setSlow(!slow); }}>0.5× slow</button>
       </div>
     </div>
   );
@@ -99,6 +100,7 @@ function Question({ card, active }) {
   const choose = (i) => {
     if (done) return;
     setPicked(i);
+    act("answer", i === d.answer);
     dispatch((s) => answer(s, card, i === d.answer));
   };
   const optClass = (i) => (!done ? "opt" : i === d.answer ? "opt right" : i === picked ? "opt wrong" : "opt dim");

@@ -15,6 +15,7 @@ let muted = true;
 // ?silent (tests only): the output stays at zero even when the app is "unmuted", so tests can run
 // every sound code path on a real device without anything reaching the speaker.
 const FORCE_SILENT = typeof location !== "undefined" && new URLSearchParams(location.search).has("silent");
+export const forceSilent = FORCE_SILENT;
 const live = new Set(); // groups and drones that can still sound
 
 export function getCtx() {
@@ -190,6 +191,7 @@ export function track(thing) {
   return () => live.delete(thing);
 }
 
-export function stopAll() {
-  [...live].forEach((g) => { try { g.stop(); } catch { /* gone */ } });
+/** Stops every sound. { background: true } (screen off) spares things that asked to keep going. */
+export function stopAll({ background = false } = {}) {
+  [...live].forEach((g) => { if (background && g.background) return; try { g.stop(); } catch { /* gone */ } });
 }

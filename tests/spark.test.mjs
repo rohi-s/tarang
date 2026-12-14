@@ -1,26 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseBirths, parseDyk, parsePotd, commonsFileOf, freeLicence, attachImageCredits, firstSentences, BAD } from "../src/modules/spark/parse.js";
+import { parseDyk, parsePotd, commonsFileOf, freeLicence, attachImageCredits, firstSentences, BAD } from "../src/modules/spark/parse.js";
 
-const births = JSON.parse(readFileSync(new URL("./fixtures/births-12-13.json", import.meta.url)));
 const featured = JSON.parse(readFileSync(new URL("./fixtures/featured-2026-12-13.json", import.meta.url)));
 
-test("births keep makers and discoverers, music first, nobody born after 2005", () => {
-  const out = parseBirths(births);
-  assert.ok(out.length >= 10);
-  assert.ok(out[0].music);
-  for (const b of out) {
-    assert.ok(b.year <= 2005);
-    assert.ok(b.extract.length > 0 && b.url.startsWith("https://"));
-  }
-  // historical people are not dropped for "(died 1980)"
-  assert.ok(out.some((b) => /died/.test(b.text)));
-});
-
 test("grim things never pass", () => {
-  const fake = { births: [{ year: 1950, text: "X, American singer", pages: [{ title: "X", description: "American singer convicted of fraud", extract: "X." }] }] };
-  assert.equal(parseBirths(fake).length, 0);
   assert.ok(BAD.test("that the war ended"));
   assert.equal(parseDyk({ dyk: [{ html: "... that a <b><a href=\"./Y\">man</a></b> was killed?" }] }).length, 0);
 });

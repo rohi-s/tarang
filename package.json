@@ -13,7 +13,9 @@
     "check:ui": "node scripts/check-ui.mjs",
     "pack:chess": "node scripts/build-chess-pack.mjs",
     "pack:listen": "node scripts/build-listen-pack.mjs",
-    "import:signs": "node scripts/import-signs.mjs ../sign-language"
+    "import:signs": "node scripts/import-signs.mjs ../sign-language",
+    "activity:pull": "node scripts/pull-activity.mjs",
+    "activity:report": "node scripts/activity-report.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

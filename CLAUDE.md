@@ -76,7 +76,7 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
     (`npm run pack:listen`, or `-- --paintings-only`). "Why it matters" = first sentences of the
     English Wikipedia article (CC BY-SA 4.0). Commons metadata HTML is cleaned by
     `scripts/commons-text.mjs` (hidden QuickStatements copies, Wikidata icons).
-  - Spark: Wikipedia feeds (on-this-day births, Did you know, picture of the day), fetched in the
+  - Spark: Wikipedia feeds (Did you know, picture of the day; births dropped), fetched in the
     browser once a day with `Api-User-Agent`; photos only with a free Commons licence.
   - Noto Music font subset, OFL 1.1 (`src/assets/fonts/`).
 - Not used: AIC images (its IIIF server refuses non-browser clients), Met search API (deprecated).
@@ -105,5 +105,33 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 ## Known limits
 - Audio isn't cached for offline (streams from Commons). Spark needs a connection for the day's first load.
 - Sign videos are cached as you see them; new signs need a connection the first time.
-- Not yet built: "You" cards from Violin Sheet, hub sync, ISL (Sign Practice has an ISL pack, but
-  check each source's licence first), Hinglish UI.
+- Listen: a 60 s taste, then "Keep listening" (full piece, seek bar, ±10 s). Music keeps playing
+  with the screen off (`stopAll({ background: true })` spares it; lock-screen controls via Media
+  Session); swiping away pauses it. Instruments and drones still stop when the screen goes off.
+- Not yet built: see "Next (agreed direction)" below; hub sync.
+
+## Next (agreed direction, 2026-12-14; plan only, build phase by phase after OK)
+- **ASL only.** Don't add ISL alongside it (different languages; the user wants one for now).
+- **Hinglish only where a concept is explained** (teach cards, explanations), not the whole UI.
+- Hinglish means Roman script ("samjhao"), not Devanagari.
+- Wanted: ear training (a must), a calm "what you've learned" card (no streaks/badges), poetry and
+  jokes (any kind, language or trend, can be a bit naughty; still only from sources we may use),
+  music clips (YouTube embeds, **no YouTube/Google sign-in**).
+- **Local activity log** (user's ask, built): `src/lib/activity.js` (pure, tested) + `src/activity/tracker.js`.
+  One record per card/page view in IndexedDB `tarang-activity` (store `views`, kept 400 days): kind,
+  type, topics, ms on screen (app in front only), idleMs, acts (answers with time, likes, saves, ⓘ,
+  touches, listenMs even with the screen off, skips < 2 s). Settings → Export my activity / Clear.
+  To analyse: phone on USB with the app open → `npm run activity:pull` (writes `activity/`, gitignored:
+  personal) → `npm run activity:report -- activity/<file>.json`. "No tracking" means nothing is sent
+  anywhere, not "nothing is recorded". When listing phone pages over CDP, filter to Tarang's URL: never
+  print the user's other tabs.
+- **Seeing isn't learning:** a card on screen must not count as learned. Track memory strength per
+  item (self-rating, right/wrong, unsure-but-right, spaced re-checks); a "learned ✓" only after recall
+  on separate days. Personalise as much as possible.
+- Dropped "born on this day" Spark cards (boring, not interactive). Keep the picture of the day, and
+  widen Spark into random **real** facts and pictures: weird/horror/disturbing facts, science,
+  historical images, music facts, instrument details. Facts stay sourced (never AI-written); make
+  them interactive where honest (e.g. guess the year of a dated photo, which instrument is this).
+- Jokes: Claude may write jokes (labelled "by Claude"), besides jokes from sources we may use.
+  A setting picks **clean / a bit naughty**.
+- Offline improvements: later.

@@ -4,6 +4,7 @@ import { isLiked, isSaved, toggleLike, likeOnce, toggleSave, setSetting } from "
 import { moduleById } from "../modules/index.js";
 import { creditsFor } from "../modules/credits.js";
 import { T } from "../strings.js";
+import { act } from "../activity/tracker.js";
 
 const INTERACTIVE = "button, a, input, select, label, [data-nolike]";
 
@@ -23,6 +24,7 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
     const l = lastTap.current;
     if (now - l.t < 320 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) {
       dispatch((s) => likeOnce(s, card));
+      act("like");
       const id = Math.random();
       setHearts((h) => [...h, { id, x: e.clientX, y: e.clientY }]);
       setTimeout(() => setHearts((h) => h.filter((x) => x.id !== id)), 900);
@@ -36,7 +38,9 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
   const locked = mod?.sound === "required" && state.settings.muted;
   const Card = mod?.Card;
   return (
-    <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}>
+    <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}
+      onPointerDown={(e) => { if (active && e.target.closest(".card-body")) act("touches"); }}
+      onClick={(e) => { if (active && e.target.closest("a[href]")) act("link"); }}>
       <div className="card-body">
         <Suspense fallback={<div className="loading">…</div>}>
           {locked ? (
@@ -44,7 +48,7 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
               <div className="ns-emoji" aria-hidden>{mod.emoji}</div>
               <h2 className="prompt">{mod.label}{card.data?.label ? `: ${card.data.label}` : ""}</h2>
               <p>{T.needsSound}</p>
-              <button className="btn" onClick={() => dispatch((s) => setSetting(s, "muted", false))}>{T.turnSoundOn}</button>
+              <button className="btn" onClick={() => { act("soundOn"); dispatch((s) => setSetting(s, "muted", false)); }}>{T.turnSoundOn}</button>
               <p className="hint">{T.needsSoundMore}</p>
             </div>
           ) : Card ? <Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /> : null}
@@ -53,9 +57,9 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
       {canAct && (
         <footer className="card-bar">
           <span className="chip">{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : card.check ? " · quick check" : ""}</span>
-          <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => dispatch((s) => toggleLike(s, card))}>{liked ? "❤️" : "🤍"}</button>
-          <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => dispatch((s) => toggleSave(s, card))}>{saved ? "🔖" : "📑"}</button>
-          <button className="act" aria-label={T.source} onClick={() => setSheet(true)}>ⓘ</button>
+          <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => { act(liked ? "unlike" : "like"); dispatch((s) => toggleLike(s, card)); }}>{liked ? "❤️" : "🤍"}</button>
+          <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => { act(saved ? "unsave" : "save"); dispatch((s) => toggleSave(s, card)); }}>{saved ? "🔖" : "📑"}</button>
+          <button className="act" aria-label={T.source} onClick={() => { act("info"); setSheet(true); }}>ⓘ</button>
         </footer>
       )}
       {hearts.map((h) => <span key={h.id} className="burst" style={{ left: h.x, top: h.y }}>❤️</span>)}

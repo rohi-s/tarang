@@ -6,6 +6,7 @@ import { setMuted, stopAll } from "./audio/engine.js";
 import { loadPacks } from "./packs.js";
 import { T } from "./strings.js";
 import Feed from "./components/Feed.jsx";
+import { showPage } from "./activity/tracker.js";
 
 const Saved = lazy(() => import("./components/Saved.jsx"));
 const Settings = lazy(() => import("./components/Settings.jsx"));
@@ -30,6 +31,7 @@ export default function App() {
 
   const toggleMute = () => dispatch((s) => setSetting(s, "muted", !s.settings.muted));
   const overlay = page === "saved" || page === "settings" || page === "credits";
+  useEffect(() => { showPage(overlay ? page : null); }, [overlay, page]);
 
   return (
     <div className="app">

@@ -34,8 +34,7 @@ export const MODULES = [
     make: (rng, ctx) => {
       const fresh = packs.spark.filter((x) => !ctx.recent.has(x.id));
       const pool = fresh.length ? fresh : packs.spark;
-      // music people a bit more often, the picture of the day once in a while
-      return { item: pickWeighted(rng, pool, (x) => (x.music ? 2 : x.type === "potd" ? 0.6 : 1)) };
+      return { item: pick(rng, pool) };
     },
     Card: lazy(() => import("./spark/SparkCard.jsx")),
   },

@@ -13,7 +13,7 @@ export default function Credits() {
       <p>Recordings and paintings come from <a href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Wikimedia Commons</a>: public domain, CC0 or Creative Commons Attribution (CC BY / CC BY-SA), as each file's page states. Many recordings are by <a href="https://musopen.org/" target="_blank" rel="noreferrer">Musopen</a> and the Modena Chamber Orchestra; raag recordings by NCERT (CC BY 3.0) and historical recordings of Ustad Abdul Karim Khan (public domain).</p>
 
       <h2>✨ Spark and "about the music"</h2>
-      <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "On this day" births, "Did you know…", the picture of the day, and the first lines of articles about each piece. Photos only from Wikimedia Commons with a free licence.</p>
+      <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "Did you know…", the picture of the day, and the first lines of articles about each piece.</p>
 
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>

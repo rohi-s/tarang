@@ -16,12 +16,8 @@ export function creditsFor(card) {
     case "spark": {
       const it = d.item || {};
       const out = [];
-      if (it.type === "potd") {
-        out.push({ label: "Picture of the day", text: `${it.artist || "Unknown artist"} · ${it.licence}`, href: it.url });
-      } else {
-        out.push({ label: "Text", text: "Wikipedia (CC BY-SA 4.0).", href: it.url });
-        if (it.img) out.push({ label: "Photo", text: `${it.img.artist || "Unknown"} · ${it.img.licence}`, href: it.img.page });
-      }
+      if (it.type === "potd") out.push({ label: "Picture of the day", text: `${it.artist || "Unknown artist"} · ${it.licence}`, href: it.url });
+      else out.push({ label: "Text", text: "Wikipedia (CC BY-SA 4.0).", href: it.url });
       return out;
     }
     case "listen": {

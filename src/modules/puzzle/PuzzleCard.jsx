@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useRef } from "react";
 import { dispatch } from "../../store.js";
 import { puzzleDone } from "../../lib/state.js";
+import { act } from "../../activity/tracker.js";
 import { puzzleFromRow, startPuzzle, tryMove, targets, hint, goalOf, boardRows, isPromotion } from "./chess.js";
 
 const pieceUrl = (p) => new URL(`pieces/${p}.svg`, document.baseURI).href;
@@ -25,6 +26,7 @@ export default function PuzzleCard({ card }) {
   const finish = (outcome) => {
     if (reported.current) return;
     reported.current = true;
+    act("puzzle", outcome);
     dispatch((st) => puzzleDone(st, outcome));
   };
 

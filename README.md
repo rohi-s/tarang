@@ -32,7 +32,7 @@ practise. It works with sound on or fully muted.
 - 🤟 **Sign**: American Sign Language from [ASL Signbank](https://aslsignbank.com) videos: meet a new
   sign, then "what does this sign mean?" a few cards later; the manual alphabet and fingerspelled
   words. Lessons come from [Sign Practice](https://github.com/rohi-s/sign-practice).
-- ✨ **Spark**: musicians born on this day, "Did you know…" and the picture of the day, from Wikipedia.
+- ✨ **Spark**: "Did you know…" and the picture of the day, from Wikipedia.
 
 **Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
 follow it, and notes are spelled for the key (F♯ in D major, not G♭).

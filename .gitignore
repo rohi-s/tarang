@@ -34,4 +34,4 @@ media-cache/
 android-app/build/
 
 # personal activity exports (scripts/pull-activity.mjs)
-activity/
+/activity/

@@ -3,7 +3,7 @@
 import { parseBirths, parseDyk, parsePotd, attachImageCredits } from "./parse.js";
 
 const KEY = "tarang.spark.v1";
-const HEADERS = { "Api-User-Agent": "Tarang/0.1 (open-source learning app)" };
+const HEADERS = { "Api-User-Agent": "Tarang/0.1 (https://github.com/rohi-s/tarang)" };
 const pad = (n) => String(n).padStart(2, "0");
 
 async function getJson(url) {

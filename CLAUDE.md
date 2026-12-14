@@ -63,7 +63,7 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
 - Not used: AIC images (its IIIF server refuses non-browser clients), Met search API (deprecated).
 - **Never spoof a browser User-Agent or otherwise get around a site's block.** If a source refuses
   automated clients, use another source. Be polite with Wikimedia: one request at a time, ~1/s,
-  back off on 429, identify the app in the User-Agent.
+  back off on 429, identify the app in the User-Agent (with the repo link, as Wikimedia asks).
 
 ## Run things
 ```sh

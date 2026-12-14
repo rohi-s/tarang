@@ -3,7 +3,7 @@
 // select the license of your choice"); Tarang uses the BSD option (see public/pieces/LICENSE).
 // The script stops unless every file page carries the {{BSD}} licence template.
 import { writeFileSync } from "node:fs";
-const UA = "TarangPackBuilder/0.1 (open-source learning app)";
+const UA = "TarangPackBuilder/0.1 (https://github.com/rohi-s/tarang)";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const names = [];
 for (const c of ["l", "d"]) for (const p of ["k", "q", "r", "b", "n", "p"]) names.push(`Chess_${p}${c}t45.svg`);

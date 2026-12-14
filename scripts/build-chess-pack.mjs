@@ -16,7 +16,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { Readable } from "node:stream";
 
 const URL_ = "https://database.lichess.org/lichess_db_puzzle.csv.zst";
-const UA = "TarangPackBuilder/0.1 (open-source learning app)";
+const UA = "TarangPackBuilder/0.1 (https://github.com/rohi-s/tarang)";
 const BANDS = [[600, 900], [900, 1200], [1200, 1500], [1500, 1800], [1800, 2100]];
 const PER_BAND = 700;
 const MAX_ROWS = 3_000_000;

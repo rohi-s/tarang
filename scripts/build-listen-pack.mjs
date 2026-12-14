@@ -7,7 +7,7 @@
 //
 // Only these licences are accepted; anything else stops the build.
 const ALLOWED = /^(Public domain|PDM-owner|CC0|CC BY 1\.0|CC BY 3\.0|CC BY 4\.0|CC BY-SA 3\.0|CC BY-SA 4\.0)$/i;
-const UA = "TarangPackBuilder/0.1 (open-source learning app)";
+const UA = "TarangPackBuilder/0.1 (https://github.com/rohi-s/tarang)";
 
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { commonsText, shortArtist } from "./commons-text.mjs";

@@ -276,6 +276,37 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
   await ctx.close();
 }
 
+// 4d. 👂 ear training: muted it's a "needs sound" card; with sound on (output silenced) each type
+// plays, answers (phrases by tapping swaras), explains, offers Compare and a memory note
+for (const t of ["teach-ear-swara", "teach-ear-komal", "ear-swara", "ear-komal", "ear-taal", "ear-phrase", "ear-raag", "ear-interval", "ear-majmin"]) {
+  const { page, ctx } = await open(`?only=ear&variant=${t}`, t);
+  if (!(await page.$(".slot[aria-hidden=false] .needs-sound"))) problems.push(`${t}: muted, there's no "needs sound" card`);
+  if (t === "ear-swara") await shot(page, "ear-needs-sound");
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .needs-sound .btn")?.click());
+  await sleep(1500); // it plays once by itself
+  const kind = await activeKind(page);
+  if (kind !== "ear") problems.push(`${t}: after Sound on the card is "${kind}"`);
+  const drone = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .chip-btn")].find((b) => /Tanpura/.test(b.textContent))?.textContent);
+  if (!/ear-(taal|interval|majmin)/.test(t) && drone !== "Tanpura on") problems.push(`${t}: the tanpura isn't on (${drone})`);
+  await shot(page, t);
+  if (!t.startsWith("teach")) {
+    if (t === "ear-phrase") {
+      for (let k = 0; k < 4; k++) await page.evaluate(() => document.querySelectorAll(".slot[aria-hidden=false] .ear-pool .opt")[1]?.click());
+    } else await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    await sleep(300);
+    if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed no explanation`);
+    if (!(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note after answering`);
+    if (/swara|komal|interval|majmin/.test(t) && !(await page.$(".slot[aria-hidden=false] .compare .chip-btn"))) problems.push(`${t}: no Compare buttons`);
+    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .compare .chip-btn")?.click());
+    await shot(page, `${t}-answered`);
+  }
+  const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+  if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
+  const below = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b && b.scrollHeight > b.clientHeight + 2; });
+  if (below) problems.push(`${t}: the card needs scrolling`);
+  await ctx.close();
+}
+
 // 5. pages
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {
   const { page, ctx } = await open(hash, name);

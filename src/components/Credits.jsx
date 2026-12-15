@@ -21,6 +21,9 @@ export default function Credits() {
       <h2>🎻 Music learning</h2>
       <p>Questions are made by Tarang from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
 
+      <h2>👂 Ear training</h2>
+      <p>Every sound is synthesised in your browser, and every question is computed from the same music-theory tables (swaras, intervals, thekas, the raags' aroh and avroh from Violin Sheet), so no answer is typed in by hand.</p>
+
       <h2>🎛️ Instruments and Make</h2>
       <p>All sounds are synthesised in your browser (Web Audio); there are no recordings. The tabla synth, taal table and tanpura come from Violin Sheet (MIT). Thekas are the traditional ones.</p>
 

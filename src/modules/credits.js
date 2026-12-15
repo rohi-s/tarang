@@ -35,6 +35,12 @@ export function creditsFor(card) {
         ...(card.kind === "make" && card.data?.variant === "taal" ? [{ label: "Theka", text: "The traditional theka of the taal (taal table from Violin Sheet)." }] : []),
         ...(card.kind === "make" && card.data?.variant === "melody" ? [{ label: "Raag", text: "The raag's swaras, time and mood from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide)." }] : []),
       ];
+    case "ear":
+      return [
+        { label: "Sounds", text: "Synthesised in your browser (Web Audio), no recordings. Every question is computed from music-theory tables, so the answer is never typed in by hand. Tanpura and tabla synths from Violin Sheet (MIT)." },
+        ...(d.type === "ear-taal" ? [{ label: "Theka", text: "The traditional theka of the taal (taal table from Violin Sheet)." }] : []),
+        ...(d.type === "ear-raag" ? [{ label: "Raag", text: "Aroh and avroh from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide)." }] : []),
+      ];
     case "sign": {
       const ids = d.videos || [d.video];
       const names = d.glosses || [d.gloss];

@@ -174,10 +174,13 @@ export function playSeq(seq, { bpm = 90, voice = "bow", onDone } = {}) {
   const g = soundGroup();
   const beat = 60 / bpm;
   let t = c.currentTime + 0.06;
+  // [midi, beats] plays a note; [[m1, m2, m3], beats] plays them together (a chord); null midi = rest
   for (const [midi, beats] of seq) {
     const dur = beats * beat;
-    if (voice === "pluck") g.pluck(midiToHz(midi), t, 0.5);
-    else g.voice(midiToHz(midi), t, Math.max(0.12, dur * 0.92));
+    for (const m of midi == null ? [] : [].concat(midi)) {
+      if (voice === "pluck") g.pluck(midiToHz(m), t, 0.5);
+      else g.voice(midiToHz(m), t, Math.max(0.12, dur * 0.92), Array.isArray(midi) ? 0.15 : undefined);
+    }
     t += dur;
   }
   const ms = (t - c.currentTime) * 1000;

@@ -20,10 +20,11 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 /** What a card was, compactly: enough to tell later which kinds and topics held attention. */
 export function describeCard(card) {
   const d = card?.data || {};
-  const base = { kind: card?.kind, again: !!card?.again, check: !!card?.check, standIn: !!card?.standIn };
+  const base = { kind: card?.kind, again: !!card?.again, check: !!card?.check, standIn: !!card?.standIn, review: !!card?.review };
   switch (card?.kind) {
     case "learn":
     case "sign":
+    case "ear":
       return clean({ ...base, type: d.type, teach: !!d.teach, label: d.label, topics: d.topics || d.followUp?.topics,
         what: short(d.title || d.prompt), gloss: d.gloss });
     case "puzzle":

@@ -4,7 +4,8 @@
 import { weekSummary } from "../../lib/memory.js";
 import { RAAGS } from "../../data/raags.js";
 import { TAALS } from "../../data/taals.js";
-import { thaatById, pretty, RELATIVE_MINOR } from "../../lib/music.js";
+import { thaatById, pretty, RELATIVE_MINOR, SWARA_NAMES, SWARA_LONG } from "../../lib/music.js";
+import { INTERVALS } from "../ear/gen.js";
 
 const DAY = 86400000;
 export const YOU_EVERY = 20 * 3600000;
@@ -12,7 +13,9 @@ export const YOU_EVERY = 20 * 3600000;
 export const GROUPS = {
   sign: "Signs", letter: "Letters", spelling: "Fingerspelling", key: "Major keys", keym: "Minor keys",
   sa: "Swaras in a key", scale: "Scales", thaat: "Thaats", raag: "Raags", taal: "Taals",
-  read: "Reading the staff", move: "Moving Sa", ear: "Ear",
+  read: "Reading the staff", move: "Moving Sa",
+  "ear-sw": "Swaras by ear", "ear-ks": "Komal or shuddha by ear", "ear-taal": "Taals by ear", "ear-raag": "Raags by ear",
+  "ear-int": "Intervals by ear", "ear-mm": "Major or minor by ear", "ear-phrase": "Phrases by ear",
 };
 
 /** A topic key in words: "sign:thank-you" → "thank you (sign)", "keym:D" → "B minor". */
@@ -29,6 +32,13 @@ export function topicLabel(topic, asl) {
     case "raag": return `Raag ${RAAGS.find((r) => r.id === v)?.name || v}`;
     case "taal": return TAALS[v]?.name || v;
     case "spelling": return "fingerspelling";
+    case "ear-sw": return `${SWARA_LONG[SWARA_NAMES.indexOf(v)] || v} by ear`;
+    case "ear-ks": return `${v[0].toUpperCase()}${v.slice(1)}: komal or shuddha, by ear`;
+    case "ear-taal": return `${TAALS[v]?.name || v} by ear`;
+    case "ear-raag": return `Raag ${RAAGS.find((r) => r.id === v)?.name || v} by ear`;
+    case "ear-int": return `the ${INTERVALS.find((x) => x.n === +v)?.name || v} by ear`;
+    case "ear-mm": return `${v} chords by ear`;
+    case "ear-phrase": return `${v}-note phrases by ear`;
     default: return topic;
   }
 }

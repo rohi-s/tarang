@@ -8,6 +8,7 @@ import { packs } from "../packs.js";
 import { pick, pickWeighted } from "../lib/rng.js";
 import { PENTA_RAAGS, randomMelody, thekaCols } from "./make/patterns.js";
 import { makeSign, reviewSign, REVIEW_PREFIXES as SIGN_REVIEWS } from "./sign/gen.js";
+import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js";
 
 export const MODULES = [
   {
@@ -80,6 +81,15 @@ export const MODULES = [
     reviewPrefixes: SIGN_REVIEWS,
     review: (rng, ctx, topic) => reviewSign(rng, packs.asl, topic),
     Card: lazy(() => import("./sign/SignCard.jsx")),
+  },
+  {
+    // 👂 ear training: synthesised, so it needs sound (muted, it shows as "this needs sound")
+    id: "ear", emoji: "👂", label: "Ear", sound: "required",
+    ready: () => true,
+    make: (rng, ctx) => makeEar(rng, ctx, ctx.variant),
+    reviewPrefixes: EAR_REVIEWS,
+    review: (rng, ctx, topic) => reviewEar(rng, ctx, topic),
+    Card: lazy(() => import("./ear/EarCard.jsx")),
   },
 ];
 

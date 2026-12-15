@@ -114,7 +114,7 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 - **ASL only.** Don't add ISL alongside it (different languages; the user wants one for now).
 - **Hinglish only where a concept is explained** (teach cards, explanations), not the whole UI.
 - Hinglish means Roman script ("samjhao"), not Devanagari.
-- Wanted: ear training (a must), a calm "what you've learned" card (no streaks/badges), poetry and
+- Wanted: poetry and
   jokes (any kind, language or trend, can be a bit naughty; still only from sources we may use),
   music clips (YouTube embeds, **no YouTube/Google sign-in**).
 - **Local activity log** (user's ask, built): `src/lib/activity.js` (pure, tested) + `src/activity/tracker.js`.
@@ -133,6 +133,15 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
   cards: "Got it" / "Not sure yet" moves the quick check later/sooner. Due topics come back as
   review cards (chip "review") on Learn/Sign turns (`review`/`reviewPrefixes` on a module). Each
   answer shows a note on what it did ("Remembered! It comes back tomorrow…").
+- **👂 Ear training** (built, `src/modules/ear/`, tested): kind `ear`, sound "required" (muted it
+  shows as a "needs sound" card). Types: swara after Sa, komal/shuddha, phrase dictation (tap the
+  swaras; Sa given), taal from its theka, raag from aroh+avroh, intervals, major/minor chord; plus
+  teach cards that play a new swara/komal pair first. Everything synthesised and computed from the
+  tables (answers never typed in). Swara sets open as earlier ones are mastered: (Sa) R G P → m D N →
+  komal + tivra Ma; komal questions open with the second set. Plays once by itself when the card comes
+  on screen; answer time counts from when the sound ends. Tanpura drone on by default (off lasts the
+  session). Topics `ear-sw:` `ear-ks:` `ear-taal:` `ear-raag:` `ear-int:` `ear-mm:` are memory topics
+  with reviews. `?only=ear&variant=<type>` (e.g. `ear-phrase`, `teach-ear-swara`).
 - 🌱 "What you've learned" card (`src/modules/you/`): made by the feed at most once per 20 h, 6+
   cards into a session, only when there's something to say; growth only (learned ✓ this week, by
   family, remembered once, due, still tricky, puzzle level change from `chess.history`).

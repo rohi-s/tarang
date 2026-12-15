@@ -29,6 +29,9 @@ practise. It works with sound on or fully muted.
   pads with a soft play-along, and a glide instrument you play by sliding a finger.
 - 🎛️ **Make**: change a taal's theka matra by matra and hear it loop, or make a little tune in a
   pentatonic raag over the tanpura.
+- 👂 **Ear**: ear training over a tanpura: hear Sa then a swara and name it, komal or shuddha,
+  tap out a short phrase, name a taal from its theka or a raag from its aroh and avroh, intervals,
+  major or minor. New swaras are played for you first; harder ones open as you get the easy ones.
 - 🤟 **Sign**: American Sign Language from [ASL Signbank](https://aslsignbank.com) videos: meet a new
   sign, then "what does this sign mean?" a few cards later; the manual alphabet and fingerspelled
   words. Lessons come from [Sign Practice](https://github.com/rohi-s/sign-practice).

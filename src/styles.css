@@ -149,7 +149,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .staff svg { display: block; width: 100%; height: auto; }
 .st-line { stroke: #2a2620; stroke-width: 1; }
 .st-clef { font-family: "Noto Music"; font-size: 48px; fill: #1d1a16; }
-.st-acc { font-family: "Noto Music"; font-size: 24px; fill: #1d1a16; }
+.st-acc { font-family: "Noto Music"; font-size: 32px; fill: #1d1a16; }
 .st-head { fill: #1d1a16; }
 .st-hole { fill: #fbf7ee; }
 .st-label { font-size: 13px; text-anchor: middle; fill: #4a4337; font-weight: 600; }
@@ -382,3 +382,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .ear-pool { margin-bottom: 10px; }
 .ear .compare { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 10px 0 4px; }
 .ear .compare .hint { margin: 0 4px 0 0; }
+
+/* Hinglish chip and setting */
+.lang-chip { display: block; margin: 8px auto 4px; font-size: 0.82rem; min-height: 32px; padding: 4px 12px; }
+.lang-grid { grid-template-columns: 1fr 1fr; }
+.recall-note.auto { opacity: 0.85; }

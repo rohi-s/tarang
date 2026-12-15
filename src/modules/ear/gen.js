@@ -75,6 +75,7 @@ export function genEarSwara(rng, ctx) {
     options: options.map((x) => SWARA_LONG[x]), answer: options.indexOf(i),
     compare: options.map((x) => sa + x),
     explain: `${SWARA_LONG[i]}: ${i} semitone${i === 1 ? "" : "s"} above Sa (${westernOf(i, ctx.sa)} with Sa = ${pretty(ctx.sa)}).`,
+    hi: { explain: `${SWARA_LONG[i]}: Sa se ${i} semitone upar (Sa = ${pretty(ctx.sa)} ho to ${westernOf(i, ctx.sa)}).` },
   };
 }
 
@@ -91,6 +92,12 @@ function teachEarSwara(rng, ctx) {
       `${SWARA_LONG[i]} is ${i} semitone${i === 1 ? "" : "s"} above Sa: ${westernOf(i, ctx.sa)} when Sa = ${pretty(ctx.sa)}.`,
       "Listen to Sa, then the swara, three times. Humming along helps it stick.",
     ],
+    hi: {
+      body: [
+        `${SWARA_LONG[i]} Sa se ${i} semitone upar hai: Sa = ${pretty(ctx.sa)} ho to ${westernOf(i, ctx.sa)}.`,
+        "Pehle Sa, phir yeh swar: teen baar suno. Saath mein gungunaoge to jaldi yaad hoga.",
+      ],
+    },
     play: { seq: [0, 1, 2].flatMap(() => [[sa, 1.5], [sa + i, 2], [null, 0.5]]), bpm: 76 }, drone: true,
     followUp: genEarSwara(rng, { ...ctx, force: { swara: SWARA_NAMES[i] } }),
   };
@@ -112,6 +119,7 @@ export function genEarKomal(rng, ctx) {
     options: options.map(labelOf), answer: options.indexOf(i),
     compare: options.map((x) => sa + x),
     explain: `It was ${labelOf(i).replace(" (shuddha)", "")}. ${SWARA_LONG[high]} is a semitone above ${SWARA_LONG[low]} (${westernOf(high, ctx.sa)} and ${westernOf(low, ctx.sa)} with Sa = ${pretty(ctx.sa)}).`,
+    hi: { explain: `Yeh ${labelOf(i).replace(" (shuddha)", "")} tha. ${SWARA_LONG[high]} ${SWARA_LONG[low]} se ek semitone upar hai (Sa = ${pretty(ctx.sa)} ho to ${westernOf(high, ctx.sa)} aur ${westernOf(low, ctx.sa)}).` },
   };
 }
 
@@ -128,6 +136,12 @@ function teachEarKomal(rng, ctx) {
       `${SWARA_LONG[hi]} is one semitone above ${SWARA_LONG[lo]}: ${westernOf(hi, ctx.sa)} and ${westernOf(lo, ctx.sa)} when Sa = ${pretty(ctx.sa)}.`,
       `You'll hear Sa then ${SWARA_LONG[p.shuddha]}, then Sa then ${SWARA_LONG[p.other]}, twice.`,
     ],
+    hi: {
+      body: [
+        `${SWARA_LONG[hi]} ${SWARA_LONG[lo]} se ek semitone upar hai: Sa = ${pretty(ctx.sa)} ho to ${westernOf(hi, ctx.sa)} aur ${westernOf(lo, ctx.sa)}.`,
+        `Pehle Sa phir ${SWARA_LONG[p.shuddha]}, phir Sa phir ${SWARA_LONG[p.other]}: do baar suno, farak pakdo.`,
+      ],
+    },
     play: { seq: [0, 1].flatMap(() => [[sa, 1.2], [sa + p.shuddha, 1.8], [null, 0.4], [sa, 1.2], [sa + p.other, 1.8], [null, 0.8]]), bpm: 76 }, drone: true,
     followUp: genEarKomal(rng, { ...ctx, force: { pair: p.id } }),
   };
@@ -144,6 +158,7 @@ export function genEarTaal(rng, ctx) {
     play: { theka: id, bpm: TAAL_BPM[id] }, hint: "Count the matras from one strong Dha to the next.",
     ...withAnswer(rng, t.name, wrong),
     explain: `${t.name}: ${t.matras} matras, divided ${t.vibhags.join(" + ")}.`,
+    hi: { explain: `${t.name}: ${t.matras} matras, hisse ${t.vibhags.join(" + ")}.` },
   };
 }
 
@@ -167,6 +182,7 @@ export function genEarPhrase(rng, ctx) {
     play: { seq: notes.map((x, k) => [sa + x, k === len - 1 ? 2 : 1.2]), bpm: 80 }, saRef: true, drone: true,
     phrase: notes, pool: pool.map((x) => ({ idx: x, name: SWARA_NAMES[x], long: SWARA_LONG[x] })),
     explain: `It was ${names.join(" – ")} (${notes.map((x) => westernOf(x, ctx.sa)).join(" ")}).`,
+    hi: { explain: `Phrase tha ${names.join(" – ")} (${notes.map((x) => westernOf(x, ctx.sa)).join(" ")}).` },
   };
 }
 
@@ -185,6 +201,7 @@ export function genEarRaag(rng, ctx) {
     play: { seq, bpm: 96 }, drone: true,
     ...withAnswer(rng, `Raag ${r.name}`, wrong),
     explain: `Raag ${r.name}, from ${r.thaat} thaat. Aroh: ${r.aroh} · Avroh: ${r.avroh}.`,
+    hi: { explain: `Raag ${r.name}, ${r.thaat} thaat se. Aroh: ${r.aroh} · Avroh: ${r.avroh}.` },
   };
 }
 
@@ -203,6 +220,7 @@ export function genEarInterval(rng, ctx) {
     options: options.map((x) => x.name), answer: options.findIndex((x) => x.n === n),
     compare: options.map((x) => [base, base + x.n]),
     explain: `${/^[aeiou]/.test(iv.name) ? "An" : "A"} ${iv.name}: ${n} semitone${n === 1 ? "" : "s"}, like ${iv.sargam}.`,
+    hi: { explain: `Yeh ${iv.name} hai: ${n} semitone, jaise ${iv.sargam.replace(" to upper Sa", " se upar wala Sa").replace(" to ", " se ")}.` },
   };
 }
 
@@ -219,6 +237,11 @@ export function genEarMajMin(rng, ctx) {
     explain: q === "major"
       ? "Major: the middle note is 4 semitones above the root (like Sa–Ga–Pa)."
       : "Minor: the middle note is 3 semitones above the root, one lower than in major (like Sa–komal Ga–Pa).",
+    hi: {
+      explain: q === "major"
+        ? "Major: beech wala note root se 4 semitone upar hota hai (jaise Sa–Ga–Pa)."
+        : "Minor: beech wala note root se 3 semitone upar, yaani major se ek neeche (jaise Sa–komal Ga–Pa).",
+    },
   };
 }
 

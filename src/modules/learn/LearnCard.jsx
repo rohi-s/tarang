@@ -9,6 +9,7 @@ import { GRID_STROKES, thekaCols } from "../make/patterns.js";
 import { thekaRows } from "./teach.js";
 import { act } from "../../activity/tracker.js";
 import { useShownAt, answerCard, RecallFeedback, TeachRating, KnownBadge } from "../../components/MemoryBits.jsx";
+import { useHinglish, LangChip } from "../../components/Hinglish.jsx";
 
 /** A taal's theka by vibhag, with its marks (× 2 0 3). */
 function Theka({ id }) {
@@ -35,6 +36,7 @@ function TeachView({ card, state, active }) {
   const d = card.data;
   const [playing, setPlaying] = useState(false);
   const group = useRef(null);
+  const lang = useHinglish(card, state);
   const muted = state.settings.muted;
   const stop = () => { group.current?.stop(); group.current = null; setPlaying(false); };
   useEffect(() => { if (!active) stop(); }, [active]);
@@ -58,7 +60,8 @@ function TeachView({ card, state, active }) {
       {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
       {d.sargam && <SargamRows rows={[{ cells: d.sargam }]} />}
       {d.sargamRows && <SargamRows rows={d.sargamRows} />}
-      <ul className="facts">{d.body.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <ul className="facts">{lang.body(d).map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <LangChip lang={lang} />
       {d.theka && <Theka id={d.theka} />}
       {canHear && !muted && <button className="btn ghost" onClick={hear}>{playing ? T.stop : d.theka ? "▶ Hear the theka" : T.hear}</button>}
       {canHear && muted && <p className="hint">{T.soundOffHint}</p>}
@@ -77,6 +80,7 @@ function Question({ card, state, active }) {
   const [picked, setPicked] = useState(null);
   const [fb, setFb] = useState(null);
   const shownAt = useShownAt(active);
+  const lang = useHinglish(card, state);
   const [playing, setPlaying] = useState(null);
   const group = useRef(null);
   const muted = state.settings.muted;
@@ -161,9 +165,10 @@ function Question({ card, state, active }) {
 
       {done && (
         <div className={`explain ${right ? "yes" : "no"}`} role="status">
-          <b>{right ? "Yes! " : "Not quite. "}</b>{d.explain}
+          <b>{right ? "Yes! " : "Not quite. "}</b>{lang.explain(d)}
         </div>
       )}
+      {done && <LangChip lang={lang} />}
       {done && <RecallFeedback card={card} state={state} fb={fb} setFb={setFb} />}
       {done && <p className="swipe-hint">↑ {T.swipe}</p>}
     </div>

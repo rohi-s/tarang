@@ -5,7 +5,8 @@
 //
 // ctx = { sa, stats, muted }
 // card data = { type, qkey, topics, label, prompt, staff?, sargam?, tones?, options, answer, explain,
-//               sound?: { seq: [[midi, beats], …], bpm }, needsSound? }
+//               sound?: { seq: [[midi, beats], …], bpm }, needsSound?, hi?: { explain } }
+// `hi` is the same explanation in Hinglish (Roman script), shown when the learner asks for it.
 
 import {
   SA_CHOICES, SWARA_LONG, SWARA_NAMES, swaraToWestern, swaraPitch, swaraMidi, pretty, accidentals, spellAbove,
@@ -16,6 +17,7 @@ import { openTier, keyWeight } from "../../lib/mastery.js";
 import { pick, pickWeighted, shuffle, sample, randInt } from "../../lib/rng.js";
 import { RAAGS } from "../../data/raags.js";
 import { TEACHERS, teachShare, genTaal, raagCheck } from "./teach.js";
+import { hiAltered, keyTip, SCALE_NOTE_HI, READ_TIP_HI } from "../../lib/hinglish.js";
 
 const p = pretty;
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
@@ -44,6 +46,7 @@ export function genSwaraWestern(rng, ctx) {
   const reverse = ctx.force ? false : rng() < 0.35;
   const sound = { seq: [[saMidi(sa), 1], [saMidi(sa) + idx, 1.5]], bpm: 72 };
   const letterNote = `Count letters from Sa (Sa = 1st): ${SWARA_LONG[idx]} is always the ${ordinal(degreeOf(idx) + 1)}, so it's written with ${correct[0]}${correct.length > 1 ? `, never as ${p(respell(correct) || correct)}` : ""}.`;
+  const letterNoteHi = `Sa se letters gino (Sa = 1st): ${SWARA_LONG[idx]} hamesha ${ordinal(degreeOf(idx) + 1)} letter hota hai, isliye ise ${correct[0]} se likhte hain${correct.length > 1 ? `, ${p(respell(correct) || correct)} nahi` : ""}.`;
   if (!reverse) {
     const wrong = new Set();
     const enh = respell(correct);
@@ -60,6 +63,7 @@ export function genSwaraWestern(rng, ctx) {
       sargam: [{ s: SWARA_NAMES[0], w: p(sa) }, { s: SWARA_NAMES[idx], w: "?" }],
       options: options.map(p), answer,
       explain: `${cap(SWARA_LONG[idx])} is ${idx} half step${idx > 1 ? "s" : ""} above Sa: ${p(sa)} → ${p(correct)}. ${letterNote}`,
+      hi: { explain: `${cap(SWARA_LONG[idx])} Sa se ${idx} half step upar hai: ${p(sa)} → ${p(correct)}. ${letterNoteHi}` },
       sound,
     };
   }
@@ -70,6 +74,7 @@ export function genSwaraWestern(rng, ctx) {
     prompt: `${saPhrase(sa)}. Which swara is ${p(correct)}?`,
     options, answer,
     explain: `${p(sa)} → ${p(correct)} is ${idx} half step${idx > 1 ? "s" : ""}: that's ${SWARA_LONG[idx]} (${SWARA_NAMES[idx]}). ${letterNote}`,
+    hi: { explain: `${p(sa)} → ${p(correct)} = ${idx} half step: yeh ${SWARA_LONG[idx]} (${SWARA_NAMES[idx]}) hai. ${letterNoteHi}` },
     sound,
   };
 }
@@ -103,10 +108,10 @@ export function genKeySig(rng, ctx) {
   const { options, answer } = withAnswer(rng, key, [...new Set(wrong)]);
   const list = keySigList(major);
   const sigWords = n === 0 ? "No sharps or flats" : `${Math.abs(n)} ${n > 0 ? "sharp" : "flat"}${Math.abs(n) > 1 ? "s" : ""} (${list.map((k) => p(k.letter + k.acc)).join(" ")})`;
-  let tip = "";
-  if (n > 0) tip = ` Tip: the last sharp (${p(list[n - 1].letter + "#")}) is Ni of the major key; one half step up is its Sa.`;
-  else if (n < -1) tip = ` Tip: the second-last flat (${p(list[-n - 2].letter + "b")}) names the major key.`;
+  const tip = n ? ` Tip: ${keyTip(major)}` : "";
+  const tipHi = n ? ` Tip: ${keyTip(major, "hi")}` : "";
   const minorWords = minor ? ` Its relative minor starts 3 half steps lower: ${keyLabel(key)}.` : ` Same signature, minor key: ${keyLabel(RELATIVE_MINOR[major] + "m")}.`;
+  const minorWordsHi = minor ? ` Iska relative minor 3 half step neeche se shuru hota hai: ${keyLabel(key)}.` : ` Yahi signature minor key mein: ${keyLabel(RELATIVE_MINOR[major] + "m")}.`;
   const tonic = minor ? RELATIVE_MINOR[major] : major;
   const tonicPitch = tonic + (["A", "B"].includes(tonic[0]) ? "3" : "4");
   return {
@@ -116,6 +121,7 @@ export function genKeySig(rng, ctx) {
     staff: { keySig: major, notes: [] },
     options: options.map(keyLabel), answer,
     explain: `${sigWords} = ${keyLabel(major)}.${minorWords}${tip}`,
+    hi: { explain: `${n === 0 ? "Koi sharp ya flat nahi" : sigWords} = ${keyLabel(major)}.${minorWordsHi}${tipHi}` },
     sound: { seq: scaleSeq(tonicPitch, minor ? SCALES[1].semis : SCALES[0].semis), bpm: 150 },
   };
 }
@@ -155,6 +161,7 @@ export function genScaleType(rng, ctx) {
     staff: { keySig: "C", notes: pitches.map((n) => ({ name: n, label: p(n.replace(/-?\d$/, "")) })) },
     options, answer,
     explain: `${pitches.map((n) => p(n.replace(/-?\d$/, ""))).join(" ")} = ${scale.sargam}. That's the ${scale.name.toLowerCase()}: ${scale.note}.`,
+    hi: { explain: `${pitches.map((n) => p(n.replace(/-?\d$/, ""))).join(" ")} = ${scale.sargam}. Yeh ${scale.name.toLowerCase()} hai: ${SCALE_NOTE_HI[scale.id]}.` },
     sound: { seq: scaleSeq(tonic + oct, scale.semis), bpm: 140 },
   };
 }
@@ -171,9 +178,13 @@ export function genThaat(rng, ctx) {
   const twin = thaat.mode
     ? `Closest Western mode: ${thaat.mode}.`
     : `No church-mode twin; Wikipedia lists its Western equivalent as ${thaat.western}.`;
+  const twinHi = thaat.mode
+    ? `Sabse milta-julta Western mode: ${thaat.mode}.`
+    : `Iska koi church-mode jodidaar nahi; Wikipedia iska Western equivalent ${thaat.western} batata hai.`;
   const base = {
     qkey: `th:${form}:${thaat.id}`, topics: [`thaat:${thaat.id}`], label: "Thaats",
     explain: `${thaat.name}: ${thaat.sargam} (${alteredWords(semis)}). ${twin} ${yourSa}`,
+    hi: { explain: `${thaat.name}: ${thaat.sargam} (${hiAltered(semis)}). ${twinHi} Aapke Sa (${p(ctx.sa)}) ke saath: ${western.join(" ")}.` },
     sound: { seq: [...semis, 12].map((s, i, a) => [saMidi(ctx.sa) + s, i === a.length - 1 ? 2 : 1]), bpm: 140 },
   };
   if (form === "mode") {
@@ -225,6 +236,7 @@ export function genPhraseSa(rng, ctx) {
     prompt: "Hear the phrase. Then which of these tones is its Sa?",
     tones, options: ["Tone 1", "Tone 2", "Tone 3"], answer,
     explain: `Tone ${answer + 1} was Sa (${p(sa)}). The phrase was ${names.join(" ")} in ${thaat.name}: it kept coming back to Sa, then stopped on ${SWARA_LONG[at(end) % 12]}.`,
+    hi: { explain: `Tone ${answer + 1} Sa tha (${p(sa)}). Phrase tha ${names.join(" ")} (${thaat.name} mein): baar baar Sa pe lautta raha, phir ${SWARA_LONG[at(end) % 12]} pe ruk gaya.` },
     sound: { seq, bpm: 84 },
   };
 }
@@ -264,6 +276,7 @@ export function genTransposeSpot(rng, ctx) {
     ],
     options: shown.map(strip), answer: k, tapOnly: true,
     explain: `The sargam stays the same: ${sargam}. With ${saPhrase(to)} it's ${b.map(strip).join(" ")}, so ${strip(wrongName)} should be ${strip(right)}.`,
+    hi: { explain: `Sargam wahi rehti hai: ${sargam}. ${saPhrase(to)} ke saath yeh ${b.map(strip).join(" ")} banta hai, isliye ${strip(wrongName)} ki jagah ${strip(right)} hona chahiye.` },
     sound: { seq: b.map((n) => [nameToMidi(n), 1]), bpm: 100 },
   };
 }
@@ -281,6 +294,7 @@ export function genStaffNote(rng, ctx) {
       prompt: "Name this note.", staff: { keySig: "C", notes: [{ name }] },
       ...withAnswer(rng, letter, wrong),
       explain: `It's ${name[0]} (${name}). ${readTip(name)}`,
+      hi: { explain: `Yeh ${name[0]} hai (${name}). ${READ_TIP_HI[name] || ""}`.trim() },
       sound: { seq: [[nameToMidi(name), 2]], bpm: 80 },
     };
   }
@@ -296,6 +310,7 @@ export function genStaffNote(rng, ctx) {
     staff: { keySig: sa, notes: [{ name }] },
     ...withAnswer(rng, SWARA_LONG[idx] + (oct ? " (upper)" : ""), shuffle(rng, near).map((j) => SWARA_LONG[j])),
     explain: `The note is ${p(name.replace(/-?\d$/, ""))}${parsePitch(name).alter ? ` (the ${keyLabel(sa)} signature makes it ${p(name.replace(/-?\d$/, ""))})` : ""}. With ${saPhrase(sa)} that's ${SWARA_LONG[idx]}.`,
+    hi: { explain: `Note ${p(name.replace(/-?\d$/, ""))} hai${parsePitch(name).alter ? ` (${keyLabel(sa)} ka signature ise ${p(name.replace(/-?\d$/, ""))} bana deta hai)` : ""}. ${saPhrase(sa)} ke saath yeh ${SWARA_LONG[idx]} hai.` },
     sound: { seq: [[saMidi(sa), 1], [nameToMidi(name), 2]], bpm: 80 },
   };
 }
@@ -342,7 +357,7 @@ export function genRaag(rng) {
       type: "raag-omit", qkey: `ro:${x.r.id}`, topics: [`raag:${x.r.id}`], label: "Raags",
       prompt: `Which raag has no ${no.join(" and no ")}?`,
       ...withAnswer(rng, x.r.name, wrong),
-      explain: raagExplain(x.r),
+      explain: raagExplain(x.r), hi: { explain: raagExplainHi(x.r) },
     };
   }
   const key = (x) => x.spec.join("+");
@@ -353,7 +368,7 @@ export function genRaag(rng) {
     type: "raag-special", qkey: `rs:${x.r.id}`, topics: [`raag:${x.r.id}`], label: "Raags",
     prompt: `Raag ${x.r.name} uses which komal / tivra swaras?`,
     ...withAnswer(rng, words(x), sample(rng, wrongSets, 3)),
-    explain: raagExplain(x.r),
+    explain: raagExplain(x.r), hi: { explain: raagExplainHi(x.r) },
   };
 }
 const joinAnd = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -363,6 +378,8 @@ export function pentatonicNo(r) {
   return m ? [m[1], m[2]] : null;
 }
 const raagExplain = (r) => `${r.name} (${r.thaat} thaat). Aroh: ${r.aroh} · Avroh: ${r.avroh}. ${r.notes} Time: ${r.time}.`;
+// the raag's notes and time are sourced English text (Violin Sheet's raag notes), kept as they are
+const raagExplainHi = (r) => `${r.name} (${r.thaat} thaat ka raag). Aroh: ${r.aroh} · Avroh: ${r.avroh}. ${r.notes} Samay: ${r.time}.`;
 
 // ---------------------------------------------------------------- the mix
 export const GENERATORS = [

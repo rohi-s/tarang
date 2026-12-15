@@ -113,7 +113,15 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 ## Next (agreed direction, 2026-12-14; plan only, build phase by phase after OK)
 - **ASL only.** Don't add ISL alongside it (different languages; the user wants one for now).
 - **Hinglish only where a concept is explained** (teach cards, explanations), not the whole UI.
-- Hinglish means Roman script ("samjhao"), not Devanagari.
+  Hinglish means Roman script ("samjhao"), not Devanagari. Built: generators put `hi: { explain }` /
+  `hi: { body }` next to the English, from the same computed values (shared words in
+  `src/lib/hinglish.js`); sourced English text (raag notes, mood, time) stays as it is. A per-card
+  "Hinglish mein samjhao" chip (`components/Hinglish.jsx`), default from Settings → Explanations.
+  Sign cards have none (meanings, not concepts). A test checks every type has Hinglish with no gaps.
+- "Knew it / Was a guess": no button looks selected until the learner taps one; a line says how the
+  app counted it ("You took 12 s, so it counts as a guess for now").
+- Staff accidentals (`components/Staff.jsx`): Noto Music at 32px, baseline 4 units under the line or
+  space (measured: centres ♭'s bowl, ♯ and ♮). At 24px B♭ read as C♭ and sharps sat low.
 - Wanted: poetry and
   jokes (any kind, language or trend, can be a bit naughty; still only from sources we may use),
   music clips (YouTube embeds, **no YouTube/Google sign-in**).

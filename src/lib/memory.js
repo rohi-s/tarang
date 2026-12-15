@@ -122,6 +122,17 @@ export function recallNote(before, after, { correct, sure }) {
   return "Remembered! It comes back tomorrow, to make it stick.";
 }
 
+/**
+ * Before you rate a right answer yourself, how the app counted it (from the time taken), so neither
+ * "Knew it" nor "Was a guess" looks already tapped.
+ */
+export function autoRateNote(ms, sure) {
+  const s = Math.max(1, Math.round(ms / 1000));
+  return sure
+    ? `Quick answer (${s} s), so it counts as known. Only a guess? Tap "Was a guess".`
+    : `You took ${s} s, so it counts as a guess for now. Knew it anyway? Tap "Knew it".`;
+}
+
 /** The learner's week, for the 🌱 card: counts by family and the trickiest topics. */
 export function weekSummary(stats, now = Date.now(), groupOf = (t) => t.split(":")[0]) {
   const since = now - 7 * DAY;

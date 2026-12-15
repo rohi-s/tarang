@@ -7,6 +7,7 @@ import { GRID_STROKES, thekaCols } from "../make/patterns.js";
 import { T } from "../../strings.js";
 import { act } from "../../activity/tracker.js";
 import { useShownAt, answerCard, RecallFeedback, TeachRating, KnownBadge } from "../../components/MemoryBits.jsx";
+import { useHinglish, LangChip } from "../../components/Hinglish.jsx";
 
 // The drone is on unless you turn it off; that choice lasts for the session.
 let droneWanted = true;
@@ -58,12 +59,14 @@ function TeachView({ card, state, active }) {
   const d = card.data;
   const muted = state.settings.muted;
   const { playing, play, stop } = usePlayer(active, state.settings.sa);
+  const lang = useHinglish(card, state);
   useAutoPlay(active, muted, () => play("teach", d.play));
   return (
     <div className="learn teach ear">
       <p className="kicker">💡 Ear <KnownBadge card={card} state={state} /></p>
       <h2 className="prompt">{d.title}</h2>
-      <ul className="facts">{d.body.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <ul className="facts">{lang.body(d).map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <LangChip lang={lang} />
       <div className="ear-controls">
         <button className="btn ghost" onClick={() => (playing ? stop() : play("teach", d.play))}>{playing ? T.stop : "▶ Hear it"}</button>
         <Drone d={d} state={state} active={active} />
@@ -86,6 +89,7 @@ function Question({ card, state, active }) {
   const [taps, setTaps] = useState([0]); // phrase: Sa is given
   const [fb, setFb] = useState(null);
   const shownAt = useShownAt(active);
+  const lang = useHinglish(card, state);
   const { playing, play, stop } = usePlayer(active, sa);
   const heard = useRef(false);
   const done = picked !== null;
@@ -152,9 +156,10 @@ function Question({ card, state, active }) {
 
       {done && (
         <div className={`explain ${right ? "yes" : "no"}`} role="status">
-          <b>{right ? "Yes! " : "Not quite. "}</b>{d.explain}
+          <b>{right ? "Yes! " : "Not quite. "}</b>{lang.explain(d)}
         </div>
       )}
+      {done && <LangChip lang={lang} />}
       {done && d.type === "ear-phrase" && !right && (
         <div className="compare">
           <span className="hint">Compare:</span>

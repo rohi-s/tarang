@@ -10,10 +10,15 @@ const TOP = 34;
 const BOTTOM = TOP + 4 * GAP;
 const y = (pos) => BOTTOM - pos * (GAP / 2);
 const GLYPH = { "#": "♯", b: "♭", n: "♮", x: "𝄪", bb: "𝄫" };
+// Accidentals at 32px (.st-acc) are engraving size; measured in Noto Music, a baseline 4 units under the
+// line or space centres them all on it (a flat's bowl, a sharp's middle). At the old 24px a flat looked
+// like it sat in the space above (B♭ read as C♭) and sharps sat low.
+const ACC_DY = 4;
+const SIG_STEP = 10;
 
 export default function Staff({ keySig = "C", notes = [], title, tapIndex, onTap, marks = {}, width = 340 }) {
   const sig = keySigList(keySig);
-  const sigEnd = 46 + sig.length * 9;
+  const sigEnd = 46 + sig.length * SIG_STEP;
   const n = notes.length;
   const startX = sigEnd + (n ? 18 : 0);
   const step = n > 1 ? Math.min(46, (width - startX - 20) / (n - 1)) : 0;
@@ -29,7 +34,7 @@ export default function Staff({ keySig = "C", notes = [], title, tapIndex, onTap
         {[0, 1, 2, 3, 4].map((i) => <line key={i} x1="4" x2={width - 4} y1={TOP + i * GAP} y2={TOP + i * GAP} className="st-line" />)}
         <text x="8" y={BOTTOM + GAP * 0.6} className="st-clef">𝄞</text>
         {sig.map((k, i) => (
-          <text key={i} x={44 + i * 9} y={y(k.pos) + (k.acc === "#" ? 5 : 3)} className="st-acc">{GLYPH[k.acc]}</text>
+          <text key={i} x={44 + i * SIG_STEP} y={y(k.pos) + ACC_DY} className="st-acc">{GLYPH[k.acc]}</text>
         ))}
         {notes.map((note, i) => {
           const pos = staffPos(note.name);
@@ -39,7 +44,7 @@ export default function Staff({ keySig = "C", notes = [], title, tapIndex, onTap
             <g key={i} className={cls} onClick={onTap ? () => onTap(i) : undefined} data-nolike={onTap ? "" : undefined}>
               {onTap && <rect x={x - 18} y="0" width="36" height={height} fill="transparent" />}
               {ledgerLines(pos).map((lp) => <line key={lp} x1={x - 11} x2={x + 11} y1={y(lp)} y2={y(lp)} className="st-line" />)}
-              {accs[i] && <text x={x - 22} y={y(pos) + (accs[i] === "#" || accs[i] === "n" ? 5 : 3)} className="st-acc">{GLYPH[accs[i]]}</text>}
+              {accs[i] && <text x={x - 22} y={y(pos) + ACC_DY} className="st-acc">{GLYPH[accs[i]]}</text>}
               <ellipse cx={x} cy={y(pos)} rx="7.2" ry="5" transform={`rotate(-20 ${x} ${y(pos)})`} className="st-head" />
               <ellipse cx={x} cy={y(pos)} rx="3.6" ry="2.2" transform={`rotate(-50 ${x} ${y(pos)})`} className="st-hole" />
               {note.label && <text x={x} y={BOTTOM + 34} className="st-label">{note.label}</text>}

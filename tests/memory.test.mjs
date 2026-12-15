@@ -118,3 +118,9 @@ test("state: teach card meets its follow-up topics; slow right answers come back
   assert.equal(entryOf(st.stats, sign).level, 1);
   assert.ok(!st.stats.missed.some((m) => m.card.data.qkey === "sg:hello"));
 });
+
+test("before you rate a right answer, the note says how it was counted (nothing looks pre-tapped)", async () => {
+  const { autoRateNote } = await import("../src/lib/memory.js");
+  assert.match(autoRateNote(14200, false), /took 14 s, so it counts as a guess/);
+  assert.match(autoRateNote(3100, true), /Quick answer \(3 s\), so it counts as known/);
+});

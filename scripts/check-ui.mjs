@@ -94,7 +94,16 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
   // memory: a note on what this answer did (and "Knew it / Was a guess" when it was right)
   const note = await page.$eval(".slot[aria-hidden=false] .recall-note", (e) => e.textContent).catch(() => null);
   if (!note) problems.push(`learn-${t}: no memory note after answering`);
+  // the app's own "knew it / guess" call is explained, never shown as an already-tapped button
+  if (await page.$(".slot[aria-hidden=false] .recall-rate .chip-btn.on")) problems.push(`learn-${t}: a rating button looks tapped before you tapped it`);
   await shot(page, `learn-${t}-answered`);
+  // "Hinglish mein samjhao" switches the explanation (Roman script) and back
+  const en = await page.$eval(".slot[aria-hidden=false] .explain", (e) => e.textContent).catch(() => "");
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .lang-chip")?.click());
+  await sleep(150);
+  const hi = await page.$eval(".slot[aria-hidden=false] .explain", (e) => e.textContent).catch(() => "");
+  if (!hi || hi === en) problems.push(`learn-${t}: the Hinglish button didn't change the explanation`);
+  if (t === "keysig") await shot(page, `learn-${t}-hinglish`);
   await ctx.close();
 }
 
@@ -111,6 +120,14 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
     const conf = await page.$(".slot[aria-hidden=false] .teach-rate .recall-note");
     if (!rated || !conf) problems.push(`${t}: no "Got it / Not sure yet" rating`);
     if (t === "teach-raag") await shot(page, `${t}-rated`);
+    const en = await page.$eval(".slot[aria-hidden=false] .facts", (e) => e.textContent);
+    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .lang-chip")?.click());
+    await sleep(150);
+    const hi = await page.$eval(".slot[aria-hidden=false] .facts", (e) => e.textContent);
+    if (hi === en) problems.push(`${t}: the Hinglish button didn't change the facts`);
+    const scrolls = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2; });
+    if (scrolls) problems.push(`${t}: in Hinglish the card needs scrolling`);
+    await shot(page, `${t}-hinglish`);
   }
   const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
@@ -315,6 +332,8 @@ for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"]
     await sleep(500);
     const ok = await page.evaluate(() => [...document.querySelectorAll("button")].some((b) => b.textContent.includes("Export my activity")));
     if (!ok) problems.push("settings: no Export my activity button");
+    const lang = await page.evaluate(() => !!document.querySelector('[role=radiogroup][aria-label="Explanations"]'));
+    if (!lang) problems.push("settings: no Explanations (English / Hinglish) choice");
   }
   await ctx.close();
 }

@@ -13,7 +13,7 @@ export default function Credits() {
       <p>Recordings and paintings come from <a href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Wikimedia Commons</a>: public domain, CC0 or Creative Commons Attribution (CC BY / CC BY-SA), as each file's page states. Many recordings are by <a href="https://musopen.org/" target="_blank" rel="noreferrer">Musopen</a> and the Modena Chamber Orchestra; raag recordings by NCERT (CC BY 3.0) and historical recordings of Ustad Abdul Karim Khan (public domain).</p>
 
       <h2>✨ Spark and "about the music"</h2>
-      <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "Did you know…", the picture of the day, and the first lines of articles about each piece.</p>
+      <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "Did you know…" (today's and the archive), the picture of the day, the first lines of articles (about each piece, each instrument, each unusual article), and the teasers from <a href="https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles" target="_blank" rel="noreferrer">Wikipedia:Unusual articles</a>. Pictures are Wikimedia Commons files with a free licence (public domain, CC0, CC BY, CC BY-SA), each credited in its card's ⓘ. "Guess the year" uses the year given in Commons' <a href="https://commons.wikimedia.org/wiki/Commons:Featured_pictures/Historical" target="_blank" rel="noreferrer">featured pictures of historical events</a>.</p>
 
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
@@ -23,6 +23,15 @@ export default function Credits() {
 
       <h2>👂 Ear training</h2>
       <p>Every sound is synthesised in your browser, and every question is computed from the same music-theory tables (swaras, intervals, thekas, the raags' aroh and avroh from Violin Sheet), so no answer is typed in by hand.</p>
+
+      <h2>😂 Jokes</h2>
+      <p>Written by Claude (Anthropic's AI) for Tarang, and labelled "by Claude" on every card. The "a bit naughty" ones only appear if you choose that in Settings.</p>
+
+      <h2>📜 Poems</h2>
+      <p>Public-domain poems copied line for line from <a href="https://wikisource.org/" target="_blank" rel="noreferrer">Wikisource</a>, never retyped, written or translated by AI. In Hindi: Rahim (रहीम-कवितावली, 1926), Kabir and Raidas (कविता-कौमुदी, 1918; कबीर ग्रंथावली). In English: Dickinson, Shakespeare, Blake, Tagore's Gitanjali (1912), Christina Rossetti, Frost (1916 and 1923 books), Keats, Wordsworth, Shelley, Henley. Each card links to its Wikisource page.</p>
+
+      <h2>🎬 Clips</h2>
+      <p>Performance videos from Wikimedia Commons, each under the free licence on its own page (public domain, CC0, CC BY or CC BY-SA; shown on the card and in ⓘ), streamed from Wikimedia. Plus a short hand-picked list of videos from the artists' and labels' own YouTube channels: nothing is loaded from YouTube until you tap play, then it plays in YouTube's privacy-enhanced mode (youtube-nocookie.com), with no sign-in. YouTube's terms apply to those.</p>
 
       <h2>🎛️ Instruments and Make</h2>
       <p>All sounds are synthesised in your browser (Web Audio); there are no recordings. The tabla synth, taal table and tanpura come from Violin Sheet (MIT). Thekas are the traditional ones.</p>

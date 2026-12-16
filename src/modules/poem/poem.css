@@ -1,0 +1,27 @@
+/* 📜 Poem cards: calm, dark, easy to read; no scrolling for up to ~14 lines at 412×915, smaller
+   steps ("long", "longer") for longer poems. */
+
+.poem { text-align: left; }
+.poem .kicker { margin-bottom: 10px; }
+.poem-title { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; font-weight: 700; }
+.poem-poet { margin: 0 0 16px; color: #cbd5e1; font-size: 0.95rem; }
+.poem-years { color: #94a3b8; }
+
+.poem-text { font-family: Georgia, "Noto Serif", "Times New Roman", serif; font-size: 1.08rem; line-height: 1.5; color: #f1f5f9; }
+.poem-text p { margin: 0 0 0.75em; }
+.poem-text p:last-child { margin-bottom: 0; }
+
+/* Devanagari (Hindi, and Urdu written in Devanagari): a font with the script, taller lines so
+   matras don't touch, a touch larger. */
+.poem.dev .poem-text,
+.poem.dev .poem-title { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", "Nirmala UI", serif; }
+.poem.dev .poem-text { font-size: 1.15rem; line-height: 1.75; }
+
+.poem.long .poem-text { font-size: 0.98rem; line-height: 1.42; }
+.poem.long .poem-text p { margin-bottom: 0.6em; }
+.poem.longer .poem-text { font-size: 0.9rem; line-height: 1.36; }
+.poem.longer .poem-text p { margin-bottom: 0.5em; }
+.poem.dev.long .poem-text { font-size: 1.05rem; line-height: 1.6; }
+.poem.dev.longer .poem-text { font-size: 0.98rem; line-height: 1.5; }
+
+.poem-link { display: inline-block; margin-top: 18px; }

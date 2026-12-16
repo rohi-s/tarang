@@ -12,7 +12,7 @@ export const VERSION = 1;
 
 export const initialState = () => ({
   v: VERSION,
-  settings: { sa: DEFAULT_SA, mood: "mix", muted: true },
+  settings: { sa: DEFAULT_SA, mood: "mix", muted: true, jokes: "clean", hinglish: false },
   likes: {}, // cardId → { kind, at }
   kindLikes: {}, // kind → count (tilts the feed)
   kindSeen: {}, // kind → count
@@ -20,6 +20,7 @@ export const initialState = () => ({
   stats: emptyStats(),
   chess: { rating: CHESS_START, solved: 0 },
   keyboard: { scale: "bilawal", voice: "pluck" },
+  jokes: { rated: {}, kinds: {} }, // 😂 your reactions (modules/joke/pick.js)
 });
 
 /** Bring stored state up to date and drop anything malformed. */
@@ -32,9 +33,11 @@ export function migrate(raw) {
     stats: { ...base.stats, ...(raw.stats || {}) },
     chess: { ...base.chess, ...(raw.chess || {}) },
     keyboard: { ...base.keyboard, ...(raw.keyboard || {}) },
+    jokes: { ...base.jokes, ...(raw.jokes || {}) },
   };
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";
+  if (!["clean", "naughty"].includes(s.settings.jokes)) s.settings.jokes = "clean";
   if (!Array.isArray(s.saves)) s.saves = [];
   s.v = VERSION;
   return s;

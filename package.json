@@ -15,7 +15,10 @@
     "pack:listen": "node scripts/build-listen-pack.mjs",
     "import:signs": "node scripts/import-signs.mjs ../sign-language",
     "activity:pull": "node scripts/pull-activity.mjs",
-    "activity:report": "node scripts/activity-report.mjs"
+    "activity:report": "node scripts/activity-report.mjs",
+    "pack:spark": "node scripts/build-spark-pack.mjs",
+    "pack:clips": "node scripts/build-clips-pack.mjs",
+    "pack:poems": "node scripts/build-poetry-pack.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

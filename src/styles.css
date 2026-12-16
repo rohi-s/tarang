@@ -387,3 +387,30 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .lang-chip { display: block; margin: 8px auto 4px; font-size: 0.82rem; min-height: 32px; padding: 4px 12px; }
 .lang-grid { grid-template-columns: 1fr 1fr; }
 .recall-note.auto { opacity: 0.85; }
+
+/* 😂 Joke */
+.kind-joke { background: radial-gradient(120% 80% at 20% 0%, #a16207 0%, #4a1d4f 55%, #160a22 100%); }
+.kind-poem { background: radial-gradient(120% 80% at 70% 0%, #1e3a5f 0%, #13203a 50%, #0a0f1f 100%); }
+.kind-clip { background: radial-gradient(120% 80% at 80% 0%, #7f1d1d 0%, #3b0d2e 55%, #12081c 100%); }
+.joke { text-align: center; }
+.joke .kicker { margin-bottom: 18px; }
+.joke-setup { font-size: 1.45rem; font-weight: 700; line-height: 1.35; margin: 0 0 22px; }
+.joke-punch { font-size: 1.3rem; line-height: 1.4; margin: 0 0 20px; color: var(--accent); animation: punch-in 0.35s ease-out; }
+@keyframes punch-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.joke-react { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.joke .btn { margin: 0 auto; }
+
+/* ✨ Spark: pack cards */
+.spark-img { display: block; width: 100%; max-height: 30vh; object-fit: contain; border-radius: 12px; margin: 6px 0 10px; background: rgba(0, 0, 0, 0.25); }
+.spark-img.tall { max-height: 38vh; }
+/* quiz cards with a picture: the picture gives up height (down to 90px) so the answer, explanation and
+   memory note always fit on one screen, whatever the phone's height */
+.spark.year, .spark.instrument { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+.spark.year > *, .spark.instrument > * { flex-shrink: 0; }
+.spark.year > .spark-img, .spark.instrument > .spark-img { flex: 0 1 auto; min-height: 90px; }
+.spark.unusual .big { font-style: italic; }
+.spark .reveal { animation: punch-in 0.3s ease-out; }
+.spark .reveal h3 { margin: 4px 0 6px; font-size: 1.15rem; }
+.spark .reveal .body { font-size: 0.95rem; line-height: 1.45; margin: 0 0 10px; }
+.spark.year .prompt { margin: 4px 0 10px; font-size: 1.15rem; }
+.spark.instrument .explain { font-size: 0.9rem; }

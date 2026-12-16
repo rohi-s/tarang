@@ -35,7 +35,16 @@ practise. It works with sound on or fully muted.
 - 🤟 **Sign**: American Sign Language from [ASL Signbank](https://aslsignbank.com) videos: meet a new
   sign, then "what does this sign mean?" a few cards later; the manual alphabet and fingerspelled
   words. Lessons come from [Sign Practice](https://github.com/rohi-s/sign-practice).
-- ✨ **Spark**: "Did you know…" and the picture of the day, from Wikipedia.
+- ✨ **Spark**: real facts and pictures, all from Wikipedia and Wikimedia Commons: "Did you know…"
+  (music, science, dark, history, weird), strange-but-true articles (tap "What is it?"), guess the year
+  of a historical picture, which instrument is this, and the picture of the day.
+- 😂 **Jokes**: written by Claude and labelled so; tap for the punchline, 😂 / 🙂 / 😐 tunes which kinds
+  come. Clean by default; "a bit naughty" in Settings.
+- 📜 **Poems**: short public-domain poems, line for line from Wikisource: Kabir, Rahim, Raidas in Hindi;
+  Dickinson, Shakespeare, Blake, Tagore, Frost and more in English.
+- 🎬 **Clips**: free-licensed performance videos from Wikimedia Commons (sitar, rudra veena, tabla,
+  opera…) and official music videos from the artists' own YouTube channels. Nothing loads until you
+  tap ▶; YouTube plays in its privacy-enhanced mode, with no sign-in.
 
 **Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
 follow it, and notes are spelled for the key (F♯ in D major, not G♭).

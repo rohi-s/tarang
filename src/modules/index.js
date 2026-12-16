@@ -9,6 +9,10 @@ import { pick, pickWeighted } from "../lib/rng.js";
 import { PENTA_RAAGS, randomMelody, thekaCols } from "./make/patterns.js";
 import { makeSign, reviewSign, REVIEW_PREFIXES as SIGN_REVIEWS } from "./sign/gen.js";
 import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js";
+import { pickJoke } from "./joke/pick.js";
+import { makeClip } from "./clip/make.js";
+import { makePoem } from "./poem/make.js";
+import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
 
 export const MODULES = [
   {
@@ -34,12 +38,12 @@ export const MODULES = [
   },
   {
     id: "spark", emoji: "✨", label: "Spark", sound: "none",
-    ready: () => !!packs.spark?.length,
-    make: (rng, ctx) => {
-      const fresh = packs.spark.filter((x) => !ctx.recent.has(x.id));
-      const pool = fresh.length ? fresh : packs.spark;
-      return { item: pick(rng, pool) };
-    },
+    // the built pack (Did you know archive, unusual articles, guess the year, which instrument) and
+    // today's Wikipedia feed; ?variant=hook|unusual|year|instrument|dyk|potd shows one kind
+    ready: () => !!(packs.sparkPack || packs.spark?.length),
+    make: (rng, ctx) => makeSpark(rng, ctx, packs.sparkPack, packs.spark, ctx.variant),
+    reviewPrefixes: SPARK_REVIEWS,
+    review: (rng, ctx, topic) => reviewSpark(rng, topic, packs.sparkPack),
     Card: lazy(() => import("./spark/SparkCard.jsx")),
   },
   {
@@ -90,6 +94,27 @@ export const MODULES = [
     reviewPrefixes: EAR_REVIEWS,
     review: (rng, ctx, topic) => reviewEar(rng, ctx, topic),
     Card: lazy(() => import("./ear/EarCard.jsx")),
+  },
+  {
+    // 😂 jokes written by Claude (labelled on the card); naughty ones only with the setting on
+    id: "joke", emoji: "😂", label: "Joke", sound: "none",
+    ready: () => true,
+    make: (rng, ctx) => pickJoke(rng, { naughty: ctx.naughty, recent: ctx.recent, prefs: ctx.jokes }),
+    Card: lazy(() => import("./joke/JokeCard.jsx")),
+  },
+  {
+    // 📜 short public-domain poems, read from Wikisource (public/packs/poems.json, npm run pack:poems)
+    id: "poem", emoji: "📜", label: "Poem", sound: "none",
+    ready: () => !!packs.poems?.poems?.length,
+    make: (rng, ctx) => makePoem(rng, ctx, packs.poems, ctx.variant),
+    Card: lazy(() => import("./poem/PoemCard.jsx")),
+  },
+  {
+    // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)
+    id: "clip", emoji: "🎬", label: "Clip", sound: "required",
+    ready: () => !!(packs.clips?.commons?.length || packs.clips?.youtube?.length),
+    make: (rng, ctx) => makeClip(rng, ctx, packs.clips, ctx.variant),
+    Card: lazy(() => import("./clip/ClipCard.jsx")),
   },
 ];
 

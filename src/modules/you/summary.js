@@ -15,7 +15,7 @@ export const GROUPS = {
   sa: "Swaras in a key", scale: "Scales", thaat: "Thaats", raag: "Raags", taal: "Taals",
   read: "Reading the staff", move: "Moving Sa",
   "ear-sw": "Swaras by ear", "ear-ks": "Komal or shuddha by ear", "ear-taal": "Taals by ear", "ear-raag": "Raags by ear",
-  "ear-int": "Intervals by ear", "ear-mm": "Major or minor by ear", "ear-phrase": "Phrases by ear",
+  inst: "Instruments", "ear-int": "Intervals by ear", "ear-mm": "Major or minor by ear", "ear-phrase": "Phrases by ear",
 };
 
 /** A topic key in words: "sign:thank-you" → "thank you (sign)", "keym:D" → "B minor". */
@@ -32,6 +32,7 @@ export function topicLabel(topic, asl) {
     case "raag": return `Raag ${RAAGS.find((r) => r.id === v)?.name || v}`;
     case "taal": return TAALS[v]?.name || v;
     case "spelling": return "fingerspelling";
+    case "inst": return v.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     case "ear-sw": return `${SWARA_LONG[SWARA_NAMES.indexOf(v)] || v} by ear`;
     case "ear-ks": return `${v[0].toUpperCase()}${v.slice(1)}: komal or shuddha, by ear`;
     case "ear-taal": return `${TAALS[v]?.name || v} by ear`;

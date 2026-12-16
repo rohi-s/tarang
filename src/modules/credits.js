@@ -16,8 +16,21 @@ export function creditsFor(card) {
     case "spark": {
       const it = d.item || {};
       const out = [];
+      const wiki = (title) => `https://en.m.wikipedia.org/wiki/${encodeURIComponent(String(title).replace(/ /g, "_"))}`;
+      const pic = (img, label = "Picture") => img && out.push({ label, text: `${img.artist || "Unknown author"} · ${img.licence} (Wikimedia Commons)`, href: img.page });
       if (it.type === "potd") out.push({ label: "Picture of the day", text: `${it.artist || "Unknown artist"} · ${it.licence}`, href: it.url });
-      else out.push({ label: "Text", text: "Wikipedia (CC BY-SA 4.0).", href: it.url });
+      else if (it.type === "hook") out.push({ label: "Text", text: "Wikipedia's \"Did you know…\" (CC BY-SA 4.0). The article cites a source for it.", href: wiki(it.title) });
+      else if (it.type === "unusual") {
+        out.push({ label: "Teaser", text: "Wikipedia:Unusual articles, written by Wikipedia editors (CC BY-SA 4.0).", href: "https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles" });
+        out.push({ label: "Text", text: `First lines of Wikipedia's "${it.title}" (CC BY-SA 4.0).`, href: it.url });
+        pic(it.img);
+      } else if (it.type === "year") {
+        pic(it.img);
+        out.push({ label: "Year", text: "As given in Wikimedia Commons' featured pictures of historical events.", href: "https://commons.wikimedia.org/wiki/Commons:Featured_pictures/Historical" });
+      } else if (it.type === "instrument") {
+        pic(it.img);
+        out.push({ label: "Text", text: `First lines of Wikipedia's "${it.name}" (CC BY-SA 4.0).`, href: it.url });
+      } else out.push({ label: "Text", text: "Wikipedia (CC BY-SA 4.0).", href: it.url });
       return out;
     }
     case "listen": {
@@ -35,6 +48,18 @@ export function creditsFor(card) {
         ...(card.kind === "make" && card.data?.variant === "taal" ? [{ label: "Theka", text: "The traditional theka of the taal (taal table from Violin Sheet)." }] : []),
         ...(card.kind === "make" && card.data?.variant === "melody" ? [{ label: "Raag", text: "The raag's swaras, time and mood from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide)." }] : []),
       ];
+    case "joke":
+      return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Tarang. Not from any book or website." }];
+    case "poem": {
+      const p = d.item || {};
+      return [{ label: "Poem", text: `${p.title} · ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""} · public domain. Text exactly as on Wikisource${p.book ? `, from "${p.book}"` : ""}.`, href: p.url }];
+    }
+    case "clip": {
+      const c = d.item || {};
+      return c.from === "youtube"
+        ? [{ label: "Video", text: `"${c.title}" from the ${c.channel} YouTube channel. Plays in YouTube's privacy-enhanced mode (youtube-nocookie.com) only after you tap; no sign-in. YouTube's terms apply.`, href: c.page }]
+        : [{ label: "Video", text: `"${c.title}"${c.artist ? ` by ${c.artist}` : ""}, Wikimedia Commons, ${c.licence}.`, href: c.page }];
+    }
     case "ear":
       return [
         { label: "Sounds", text: "Synthesised in your browser (Web Audio), no recordings. Every question is computed from music-theory tables, so the answer is never typed in by hand. Tanpura and tabla synths from Violin Sheet (MIT)." },

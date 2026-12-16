@@ -4,7 +4,7 @@
 //
 //   npm run build && npm run check:ui [-- out-dir]
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
 const OUT = process.argv[2] || "/tmp/tarang-shots";
@@ -12,7 +12,8 @@ const PORT = 5181;
 const BASE = `http://127.0.0.1:${PORT}/`;
 mkdirSync(OUT, { recursive: true });
 
-const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: ["ignore", "pipe", "inherit"] });
+// DIST=/some/dir serves another build folder (e.g. while something else rebuilds dist/)
+const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort", ...(process.env.DIST ? ["--outDir", process.env.DIST] : [])], { stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve, reject) => {
   server.stdout.on("data", (b) => { if (String(b).includes(String(PORT))) resolve(); });
   server.on("exit", (c) => reject(new Error(`preview exited ${c}`)));
@@ -321,6 +322,120 @@ for (const t of ["teach-ear-swara", "teach-ear-komal", "ear-swara", "ear-komal",
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
   const below = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b && b.scrollHeight > b.clientHeight + 2; });
   if (below) problems.push(`${t}: the card needs scrolling`);
+  await ctx.close();
+}
+
+// 4d2. ✨ Spark pack cards: a hook, an unusual article (reveal), guess the year, which instrument
+for (const v of ["hook", "unusual", "year", "instrument"]) {
+  const t = `spark-${v}`;
+  const { page, ctx } = await open(`?only=spark&variant=${v}`, t);
+  await page.waitForFunction((v) => document.querySelector(`.slot[aria-hidden=false] .spark.${v === "hook" ? "dyk" : v}`), { timeout: 15000 }, v).catch(() => problems.push(`${t}: no ${v} card`));
+  if (v === "year" || v === "instrument") {
+    const loaded = await page.waitForFunction(() => document.querySelector(".slot[aria-hidden=false] img.spark-img")?.complete, { timeout: 15000 }).then(() => true, () => false);
+    if (!loaded) problems.push(`${t}: the picture didn't load`);
+  }
+  await shot(page, t);
+  if (v === "unusual") await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .spark .btn")].find((b) => /What is it/.test(b.textContent))?.click());
+  if (v === "year" || v === "instrument") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+  await sleep(500);
+  if (v === "unusual" && !(await page.$(".slot[aria-hidden=false] .reveal h3"))) problems.push(`${t}: "What is it?" showed nothing`);
+  if ((v === "year" || v === "instrument") && !(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed nothing`);
+  if (v === "instrument" && !(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note`);
+  if (v !== "hook") await shot(page, `${t}-answered`);
+  // real phones show less than 915 px (Chrome's bars, a shorter screen): the answered card must still fit
+  if (v === "year" || v === "instrument") {
+    await page.setViewport({ width: 412, height: 720, deviceScaleFactor: 2 });
+    await sleep(300);
+    const short = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2; });
+    if (short) problems.push(`${t}: on a 720 px tall screen the answered card needs scrolling`);
+    await shot(page, `${t}-answered-720`);
+    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 });
+    await sleep(200);
+  }
+  const scrolls = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2; });
+  if (scrolls) problems.push(`${t}: the card needs scrolling`);
+  await page.click('.slot[aria-hidden=false] button[aria-label="Source and credits"]').catch(() => {});
+  await sleep(200);
+  const links = await page.evaluate(() => [...document.querySelectorAll(".sheet a")].map((a) => a.href).filter((h) => /wiki(pedia|media)\.org/.test(h)).length);
+  if (!links) problems.push(`${t}: the ⓘ sheet links no Wikipedia/Commons source`);
+  await ctx.close();
+}
+
+// 4e. 😂 a joke: setup, tap for the punchline, react; clean by default (no naughty label)
+{
+  const { page, ctx } = await open("?only=joke", "joke");
+  const kind = await activeKind(page);
+  if (kind !== "joke") problems.push(`joke: the card is "${kind}"`);
+  const kicker = await page.$eval(".slot[aria-hidden=false] .joke .kicker", (e) => e.textContent).catch(() => "");
+  if (!/by Claude/.test(kicker)) problems.push(`joke: not labelled "by Claude" (${kicker})`);
+  if (/naughty/.test(kicker)) problems.push("joke: a naughty joke with the Clean setting");
+  await shot(page, "joke");
+  await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .joke .btn")].find((b) => /punchline/.test(b.textContent))?.click());
+  await sleep(500);
+  if (!(await page.$(".slot[aria-hidden=false] .joke-punch"))) problems.push("joke: no punchline after tapping");
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .joke-react .chip-btn")?.click());
+  await sleep(700); // the store writes to localStorage 250 ms after a change
+  const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("tarang.state.v1")).jokes.rated));
+  if (!saved.includes("lol")) problems.push(`joke: the reaction wasn't saved (${saved})`);
+  await shot(page, "joke-revealed");
+  await ctx.close();
+}
+
+// 4e2. 📜 poems: the longest Hindi and English ones (by characters) and a random one still fit with no
+// scrolling, nothing runs off the side, and the card links to its Wikisource page
+{
+  const poems = JSON.parse(readFileSync(new URL("../public/packs/poems.json", import.meta.url))).poems;
+  const longest = (lang) => poems.filter((x) => x.lang === lang).sort((a, b) => b.lines.join("").length - a.lines.join("").length)[0].id;
+  for (const v of [longest("hi"), longest("en"), poems.filter((x) => x.lines.length >= 18)[0]?.id, ""]) {
+    if (v === undefined) continue;
+    const t = `poem${v ? "-" + v : ""}`;
+    const { page, ctx } = await open(`?only=poem${v ? "&variant=" + v : ""}`, t);
+    const kind = await activeKind(page);
+    if (kind !== "poem") problems.push(`${t}: the card is "${kind}"`);
+    const scrolls = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b && b.scrollHeight > b.clientHeight + 2; });
+    if (scrolls) problems.push(`${t}: the card needs scrolling`);
+    const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+    if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
+    const link = await page.$eval(".slot[aria-hidden=false] .poem-link", (a) => a.href).catch(() => "");
+    if (!/wikisource\.org/.test(link)) problems.push(`${t}: no Wikisource link (${link})`);
+    await shot(page, t);
+    await ctx.close();
+  }
+}
+
+// 4f. 🎬 clips: muted it's a "needs sound" card; nothing plays before a tap; a Commons video starts
+// muted (?silent); a YouTube clip never loads in ?silent, and nothing is ever fetched from Google
+for (const v of ["commons", "youtube"]) {
+  const t = `clip-${v}`;
+  const { page, ctx } = await open(`?only=clip&variant=${v}`, t);
+  const google = [];
+  page.on("request", (r) => { if (/youtube|ytimg|google|doubleclick/.test(new URL(r.url()).hostname)) google.push(r.url()); });
+  if (!(await page.$(".slot[aria-hidden=false] .needs-sound"))) problems.push(`${t}: muted, there's no "needs sound" card`);
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .needs-sound .btn")?.click());
+  await page.waitForSelector(".slot[aria-hidden=false] .clip", { timeout: 15000 }).catch(() => problems.push(`${t}: no clip card after Sound on`));
+  if (await page.$(".slot[aria-hidden=false] .clip video, .slot[aria-hidden=false] .clip iframe")) problems.push(`${t}: a player is there before any tap`);
+  if (v === "commons") {
+    const loaded = await page.waitForFunction(() => { const i = document.querySelector(".slot[aria-hidden=false] .clip-cover img"); return i && i.complete && i.naturalWidth > 0; }, { timeout: 20000 }).then(() => true, () => false);
+    if (!loaded) problems.push(`${t}: the poster didn't load`);
+  }
+  await shot(page, t);
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .clip-cover")?.click());
+  await sleep(800);
+  if (v === "commons") {
+    const vid = await page.evaluate(() => { const e = document.querySelector(".slot[aria-hidden=false] .clip video"); return e && { muted: e.muted, volume: e.volume }; });
+    if (!vid) problems.push(`${t}: tapping ▶ made no video`);
+    else if (!vid.muted || vid.volume !== 0) problems.push(`${t}: the video isn't silenced in ?silent (${JSON.stringify(vid)})`);
+  } else if (await page.$(".slot[aria-hidden=false] .clip iframe")) problems.push(`${t}: YouTube loaded in ?silent`);
+  await shot(page, `${t}-tapped`);
+  const scrolls = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b && b.scrollHeight > b.clientHeight + 2; });
+  if (scrolls) problems.push(`${t}: the card needs scrolling`);
+  const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+  if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
+  await page.click('.slot[aria-hidden=false] button[aria-label="Source and credits"]').catch(() => {});
+  await sleep(200);
+  const links = await page.evaluate(() => [...document.querySelectorAll(".sheet a")].map((a) => a.href).filter((h) => /commons\.wikimedia\.org|youtube\.com/.test(h)).length);
+  if (!links) problems.push(`${t}: the ⓘ sheet has no source link`);
+  if (google.length) problems.push(`${t}: fetched from Google: ${google[0]}`);
   await ctx.close();
 }
 

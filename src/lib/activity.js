@@ -27,12 +27,18 @@ export function describeCard(card) {
     case "ear":
       return clean({ ...base, type: d.type, teach: !!d.teach, label: d.label, topics: d.topics || d.followUp?.topics,
         what: short(d.title || d.prompt), gloss: d.gloss });
+    case "joke":
+      return clean({ ...base, id: d.item?.id, type: d.item?.kind, lang: d.item?.lang, naughty: d.item?.naughty });
+    case "poem":
+      return clean({ ...base, id: d.item?.id, lang: d.item?.lang, poet: d.item?.poet });
+    case "clip":
+      return clean({ ...base, id: d.item?.id, type: d.item?.from, cat: d.item?.region || d.item?.cat, title: short(d.item?.title) });
     case "puzzle":
       return clean({ ...base, id: d.row?.[0], rating: d.row?.[3], themes: d.row?.[4] });
     case "listen":
       return clean({ ...base, track: d.track?.id, title: short(d.track?.title), region: d.track?.region, painting: d.painting?.id });
     case "spark":
-      return clean({ ...base, type: d.item?.type, id: short(d.item?.id, 100) });
+      return clean({ ...base, type: d.item?.type, id: short(d.item?.id, 100), cat: d.item?.cat || d.item?.section || d.item?.group, topics: d.topics });
     case "play":
       return clean({ ...base, type: d.instrument });
     case "make":

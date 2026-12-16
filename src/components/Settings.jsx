@@ -99,6 +99,14 @@ export default function Settings({ state }) {
         ))}
       </div>
 
+      <h2>Jokes</h2>
+      <p className="muted">Jokes are written by Claude. "A bit naughty" adds some adult double meanings (nothing explicit), and lets through real Spark facts on adult subjects.</p>
+      <div className="sa-grid lang-grid" role="radiogroup" aria-label="Jokes">
+        {[["clean", "Clean"], ["naughty", "A bit naughty"]].map(([v, label]) => (
+          <button key={v} role="radio" aria-checked={state.settings.jokes === v} className={state.settings.jokes === v ? "on" : ""} onClick={() => dispatch((s) => setSetting(s, "jokes", v))}>{label}</button>
+        ))}
+      </div>
+
       <h2>Your progress</h2>
       <p className="muted">{state.stats.seen} {state.stats.seen === 1 ? "card" : "cards"} seen · {known} music {known === 1 ? "topic" : "topics"} practised · chess puzzles solved: {state.chess?.solved || 0} (puzzle level {state.chess?.rating || 1000}) · {state.saves.length} saved</p>
       <MemoryLine stats={state.stats} />

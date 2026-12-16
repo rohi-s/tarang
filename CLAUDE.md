@@ -78,6 +78,10 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
     `scripts/commons-text.mjs` (hidden QuickStatements copies, Wikidata icons).
   - Spark: Wikipedia feeds (Did you know, picture of the day; births dropped), fetched in the
     browser once a day with `Api-User-Agent`; photos only with a free Commons licence.
+  - Poems: Wikisource, public-domain texts only (author dead 60+ years, India's term, and published
+    before 1930), each card links its page.
+  - Clips: Commons videos (same licence allowlist as Listen); YouTube videos only from the artist's or
+    label's own channel, embedded (YouTube's terms), never downloaded or re-hosted.
   - Noto Music font subset, OFL 1.1 (`src/assets/fonts/`).
 - Not used: AIC images (its IIIF server refuses non-browser clients), Met search API (deprecated).
 - **Never spoof a browser User-Agent or otherwise get around a site's block.** If a source refuses
@@ -91,9 +95,13 @@ npm run dev            # http://127.0.0.1:5180
 npm test               # node --test, pure modules
 npm run build          # dist/ (service worker gets the asset list)
 npm run check:ui [-- /some/dir]   # headless phone-size check + screenshots (after build)
+                       # DIST=/other/dir serves another build folder (e.g. while dist/ is busy)
 npm run pack:chess     # streams the Lichess CSV (needs `zstd`), stops when the bands are full
 npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
 npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
+npm run pack:spark     # DYK archive, unusual articles, dated pictures, instruments (~5 min)
+npm run pack:poems     # public-domain poems from Wikisource (~3 min)
+npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 ```
 
 ## Git
@@ -122,9 +130,20 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
   app counted it ("You took 12 s, so it counts as a guess for now").
 - Staff accidentals (`components/Staff.jsx`): Noto Music at 32px, baseline 4 units under the line or
   space (measured: centres ♭'s bowl, ♯ and ♮). At 24px B♭ read as C♭ and sharps sat low.
-- Wanted: poetry and
-  jokes (any kind, language or trend, can be a bit naughty; still only from sources we may use),
-  music clips (YouTube embeds, **no YouTube/Google sign-in**).
+- **📜 Poems** (built): `npm run pack:poems` (`scripts/build-poetry-pack.mjs`, polite Wikimedia, ~3 min)
+  → `public/packs/poems.json`: short public-domain poems read line for line from each poem's Wikisource
+  page (rendered HTML; never retyped, written or translated). Hindi: Kabir, Rahim, Raidas; English:
+  Dickinson, Shakespeare, Blake, Tagore's Gitanjali, Frost (1916/1923 books), Rossetti, Keats…
+  Commentary under verses (Kabir Granthavali) is skipped. **No Ghalib**: the only typed Devanagari
+  text is Sardar Jafri's 1958 edition (Jafri d. 2000), so it's left out (`--with-ghalib` exists if a
+  clearly PD edition turns up). Must fit one screen (`poemSize` shrinks long ones). `?variant=<id|hi|en>`.
+- **🎬 Clips** (built, user chose "both"): `npm run pack:clips` (`scripts/build-clips-pack.mjs`) →
+  `public/packs/clips.json`: free-licensed performance videos from Commons (licence read from each
+  file's page, allowlist; 30 s–10 min; 240p fallback on slow networks) + a hand-picked list of videos
+  from artists'/labels' own YouTube channels, each checked with oEmbed (title/channel as returned).
+  Sound "required". **Nothing loads before a tap**: no YouTube thumbnail; the tap inserts a
+  youtube-nocookie embed (no sign-in), removed on swipe/mute/stop. `?silent` never loads YouTube and
+  plays Commons videos muted. `?only=clip&variant=commons|youtube|india|<id>`.
 - **Local activity log** (user's ask, built): `src/lib/activity.js` (pure, tested) + `src/activity/tracker.js`.
   One record per card/page view in IndexedDB `tarang-activity` (store `views`, kept 400 days): kind,
   type, topics, ms on screen (app in front only), idleMs, acts (answers with time, likes, saves, ⓘ,
@@ -154,10 +173,17 @@ npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
   cards into a session, only when there's something to say; growth only (learned ✓ this week, by
   family, remembered once, due, still tricky, puzzle level change from `chess.history`).
   `?only=you` shows it. Personalise as much as possible.
-- Dropped "born on this day" Spark cards (boring, not interactive). Keep the picture of the day, and
-  widen Spark into random **real** facts and pictures: weird/horror/disturbing facts, science,
-  historical images, music facts, instrument details. Facts stay sourced (never AI-written); make
-  them interactive where honest (e.g. guess the year of a dated photo, which instrument is this).
-- Jokes: Claude may write jokes (labelled "by Claude"), besides jokes from sources we may use.
-  A setting picks **clean / a bit naughty**.
+- **✨ Spark widened** (built): `npm run pack:spark` (`scripts/build-spark-pack.mjs`, polite Wikimedia)
+  → `public/packs/spark.json`: DYK archive hooks (last 6 months, sorted music/science/dark/history/
+  weird by keywords), Wikipedia:Unusual articles (teaser → "What is it?" → article's first sentences),
+  "guess the year" (Commons featured historical pictures, year from the gallery; decade options),
+  "which instrument" (lead picture + extract; memory topic `inst:` with reviews). Dark facts stay as
+  text; no pictures of bodies/executions; sexual violence, suicide, genocide left out entirely.
+  Adult (not grim) items are flagged and shown only with the "a bit naughty" setting. Free Commons
+  licences only; utm_* stripped from thumbnail links. `?only=spark&variant=hook|unusual|year|instrument`.
+  "Born on this day" stays dropped (dull).
+- **😂 Jokes** (built): `src/data/jokes.js`, written by Claude, labelled "by Claude" on every card;
+  English + Hinglish; kinds music/chess/desi/tech/science/dark/life; naughty = innuendo, never explicit,
+  never about a group. Settings → Jokes: Clean (default) / A bit naughty. Tap for the punchline;
+  😂/🙂/😐 tilt the kinds (`state.jokes`, `modules/joke/pick.js`).
 - Offline improvements: later.

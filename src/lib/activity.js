@@ -25,6 +25,7 @@ export function describeCard(card) {
     case "learn":
     case "sign":
     case "ear":
+    case "violin":
       return clean({ ...base, type: d.type, teach: !!d.teach, label: d.label, topics: d.topics || d.followUp?.topics,
         what: short(d.title || d.prompt), gloss: d.gloss });
     case "joke":

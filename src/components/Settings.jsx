@@ -99,6 +99,14 @@ export default function Settings({ state }) {
         ))}
       </div>
 
+      <h2>Violin tuning</h2>
+      <p className="muted">For the 🎻 fingerboard cards. Indian tuning follows your Sa (Pa Sa Pa Sa: A D A D when Sa is D).</p>
+      <div className="sa-grid lang-grid" role="radiogroup" aria-label="Violin tuning">
+        {[["western", "Western · G D A E"], ["indian", "Indian · Pa Sa Pa Sa"]].map(([v, label]) => (
+          <button key={v} role="radio" aria-checked={state.settings.tuning === v} className={state.settings.tuning === v ? "on" : ""} onClick={() => dispatch((s) => setSetting(s, "tuning", v))}>{label}</button>
+        ))}
+      </div>
+
       <h2>Jokes</h2>
       <p className="muted">Jokes are written by Claude. "A bit naughty" adds some adult double meanings (nothing explicit), and lets through real Spark facts on adult subjects.</p>
       <div className="sa-grid lang-grid" role="radiogroup" aria-label="Jokes">

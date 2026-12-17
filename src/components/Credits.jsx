@@ -24,6 +24,9 @@ export default function Credits() {
       <h2>👂 Ear training</h2>
       <p>Every sound is synthesised in your browser, and every question is computed from the same music-theory tables (swaras, intervals, thekas, the raags' aroh and avroh from Violin Sheet), so no answer is typed in by hand.</p>
 
+      <h2>🎻 Violin</h2>
+      <p>The fingerboard cards are computed, not typed in: first-position fingering (Western G D A E or Indian Pa Sa Pa Sa tuning) from Violin Sheet, and every swara and note name from the same theory tables as Learn. The notes are synthesised in your browser.</p>
+
       <h2>😂 Jokes</h2>
       <p>Written by Claude (Anthropic's AI) for Tarang, and labelled "by Claude" on every card. The "a bit naughty" ones only appear if you choose that in Settings.</p>
 

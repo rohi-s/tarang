@@ -439,6 +439,34 @@ for (const v of ["commons", "youtube"]) {
   await ctx.close();
 }
 
+// 4g. 🎻 violin: board fits (also at 720 px), no answer before a tap, explanation + memory note after
+for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-key"]) {
+  const t = `violin-${v}`;
+  const { page, ctx } = await open(`?only=violin&variant=${v}`, t);
+  if (v === "vn-hear") { await page.click('button[aria-label="Sound on"]').catch(() => {}); await sleep(1500); }
+  await page.waitForSelector(".slot[aria-hidden=false] .violin svg.fb", { timeout: 10000 }).catch(() => problems.push(`${t}: no fingerboard`));
+  if (await page.$(".slot[aria-hidden=false] .fb-mark.right, .slot[aria-hidden=false] .opt.right")) problems.push(`${t}: an answer shows before tapping`);
+  await shot(page, t);
+  if (!v.startsWith("teach")) {
+    if (v === "vn-name") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    else await page.evaluate(() => document.querySelectorAll(".slot[aria-hidden=false] .fb-cell")[9]?.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await sleep(500);
+    if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: no explanation after answering`);
+    if (v !== "vn-name" && !(await page.$(".slot[aria-hidden=false] .fb-mark.right"))) problems.push(`${t}: the right spot isn't shown`);
+    if (!(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note`);
+    await shot(page, `${t}-answered`);
+  } else if (!(await page.$(".slot[aria-hidden=false] .fb-mark.show"))) problems.push(`${t}: no spots shown`);
+  for (const h of [915, 720]) {
+    await page.setViewport({ width: 412, height: h, deviceScaleFactor: 2 }); await sleep(250);
+    const s = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2; });
+    if (s) problems.push(`${t}: needs scrolling at ${h} px`);
+    const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
+    if (ox) problems.push(`${t}: ${ox} elements run off the screen at ${h} px`);
+  }
+  if (v === "teach-vn-key") await shot(page, `${t}-720`);
+  await ctx.close();
+}
+
 // 5. pages
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {
   const { page, ctx } = await open(hash, name);

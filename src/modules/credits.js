@@ -50,6 +50,8 @@ export function creditsFor(card) {
       ];
     case "joke":
       return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Tarang. Not from any book or website." }];
+    case "violin":
+      return [{ label: "Fingering", text: "First-position fingering for Western (G D A E) or Indian (Pa Sa Pa Sa) tuning, from Violin Sheet (MIT). Every note and swara is computed from the same theory tables as Learn; notes are synthesised in your browser." }];
     case "poem": {
       const p = d.item || {};
       return [{ label: "Poem", text: `${p.title} · ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""} · public domain. Text exactly as on Wikisource${p.book ? `, from "${p.book}"` : ""}.`, href: p.url }];

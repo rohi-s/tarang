@@ -12,6 +12,7 @@ import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js
 import { pickJoke } from "./joke/pick.js";
 import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
+import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
 
 export const MODULES = [
@@ -101,6 +102,15 @@ export const MODULES = [
     ready: () => true,
     make: (rng, ctx) => pickJoke(rng, { naughty: ctx.naughty, recent: ctx.recent, prefs: ctx.jokes }),
     Card: lazy(() => import("./joke/JokeCard.jsx")),
+  },
+  {
+    // 🎻 where each swara sits on the violin fingerboard (first position), in many keys
+    id: "violin", emoji: "🎻", label: "Violin", sound: "optional",
+    ready: () => true,
+    make: (rng, ctx) => makeViolin(rng, ctx, ctx.variant),
+    reviewPrefixes: VIOLIN_REVIEWS,
+    review: (rng, ctx, topic) => reviewViolin(rng, ctx, topic),
+    Card: lazy(() => import("./violin/ViolinCard.jsx")),
   },
   {
     // 📜 short public-domain poems, read from Wikisource (public/packs/poems.json, npm run pack:poems)

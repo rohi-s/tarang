@@ -12,7 +12,7 @@ export const VERSION = 1;
 
 export const initialState = () => ({
   v: VERSION,
-  settings: { sa: DEFAULT_SA, mood: "mix", muted: true, jokes: "clean", hinglish: false },
+  settings: { sa: DEFAULT_SA, mood: "mix", muted: true, jokes: "clean", hinglish: false, tuning: "western" },
   likes: {}, // cardId → { kind, at }
   kindLikes: {}, // kind → count (tilts the feed)
   kindSeen: {}, // kind → count
@@ -38,6 +38,7 @@ export function migrate(raw) {
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";
   if (!["clean", "naughty"].includes(s.settings.jokes)) s.settings.jokes = "clean";
+  if (!["western", "indian"].includes(s.settings.tuning)) s.settings.tuning = "western";
   if (!Array.isArray(s.saves)) s.saves = [];
   s.v = VERSION;
   return s;
@@ -84,6 +85,8 @@ export function seeCard(state, card, rng = Math.random, now = Date.now()) {
   // (only the first time it's seen)
   const f = card.data?.followUp;
   if (f?.topics) stats = meet(stats, f.topics, now);
+  // a teach card that shows several things at once (the spots on a violin string) meets them all
+  if (card.data?.meets?.length) stats = meet(stats, card.data.meets, now);
   if (f?.qkey && !card.check && !stats.missed.some((m) => m.card.data?.qkey === f.qkey)) {
     stats = queueMissed(stats, { kind: card.kind, data: f, check: true }, rng);
   }

@@ -6,6 +6,7 @@ import { RAAGS } from "../../data/raags.js";
 import { TAALS } from "../../data/taals.js";
 import { thaatById, pretty, RELATIVE_MINOR, SWARA_NAMES, SWARA_LONG } from "../../lib/music.js";
 import { INTERVALS } from "../ear/gen.js";
+import { midiName } from "../violin/fingering.js";
 
 const DAY = 86400000;
 export const YOU_EVERY = 20 * 3600000;
@@ -16,6 +17,7 @@ export const GROUPS = {
   read: "Reading the staff", move: "Moving Sa",
   "ear-sw": "Swaras by ear", "ear-ks": "Komal or shuddha by ear", "ear-taal": "Taals by ear", "ear-raag": "Raags by ear",
   inst: "Instruments", "ear-int": "Intervals by ear", "ear-mm": "Major or minor by ear", "ear-phrase": "Phrases by ear",
+  vn: "Violin fingerboard", vnkey: "Keys on the violin",
 };
 
 /** A topic key in words: "sign:thank-you" → "thank you (sign)", "keym:D" → "B minor". */
@@ -32,6 +34,8 @@ export function topicLabel(topic, asl) {
     case "raag": return `Raag ${RAAGS.find((r) => r.id === v)?.name || v}`;
     case "taal": return TAALS[v]?.name || v;
     case "spelling": return "fingerspelling";
+    case "vn": { const m = +topic.split(":")[2]; return Number.isFinite(m) ? `${pretty(midiName(m).replace(/-?\d+$/, ""))}${Math.floor(m / 12) - 1} on the violin` : "a violin note"; }
+    case "vnkey": return `${pretty(v)} major on the violin`;
     case "inst": return v.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     case "ear-sw": return `${SWARA_LONG[SWARA_NAMES.indexOf(v)] || v} by ear`;
     case "ear-ks": return `${v[0].toUpperCase()}${v.slice(1)}: komal or shuddha, by ear`;

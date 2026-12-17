@@ -186,4 +186,14 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   English + Hinglish; kinds music/chess/desi/tech/science/dark/life; naughty = innuendo, never explicit,
   never about a group. Settings → Jokes: Clean (default) / A bit naughty. Tap for the punchline;
   😂/🙂/😐 tilt the kinds (`state.jokes`, `modules/joke/pick.js`).
+- **🎻 Violin fingerboard** (built, step 6; `src/modules/violin/`, tested): where each swara sits in
+  **first position**, in many keys (Sa changes per question, so scales are learned on the fingerboard;
+  keys open like Learn: C G D A F first). Settings → Violin tuning: **Western G D A E (user's, default)**
+  or Indian Pa Sa Pa Sa (follows Sa). Fingering copied/trimmed from Violin Sheet `lib/fingering.js`.
+  Types: vn-find (tap the spot; Western name shown as a hint until the key is mastered), vn-hear
+  (Sa then a note; sound), vn-name (a lit spot: which swara?), teach-vn-string (your Sa, one string),
+  teach-vn-key (a new key's scale). A note sits on 1–2 spots (4th finger = next open string): both are
+  right. Memory topic per pitch `vn:<w|i+Sa>:<midi>` (reviews), keys `vnkey:`; komal/tivra join after
+  12 spots are mastered. Teach cards meet everything they show (`data.meets`, handled in `seeCard`).
+  **Later (user's ask): third position too** (`FIRST_POS_SEMIS` in fingering.js is the one limit).
 - Offline improvements: later.

@@ -40,6 +40,8 @@ practise. It works with sound on or fully muted.
   of a historical picture, which instrument is this, and the picture of the day.
 - 😂 **Jokes**: written by Claude and labelled so; tap for the punchline, 😂 / 🙂 / 😐 tunes which kinds
   come. Clean by default; "a bit naughty" in Settings.
+- 🎻 **Violin**: where is Ga on the fingerboard? Tap the spot, hear a note and find it, or name a lit
+  spot, in first position and in many keys (so each scale's shape sticks). Western or Indian tuning.
 - 📜 **Poems**: short public-domain poems, line for line from Wikisource: Kabir, Rahim, Raidas in Hindi;
   Dickinson, Shakespeare, Blake, Tagore, Frost and more in English.
 - 🎬 **Clips**: free-licensed performance videos from Wikimedia Commons (sitar, rudra veena, tabla,

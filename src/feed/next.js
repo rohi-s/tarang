@@ -29,7 +29,7 @@ export function nextCard(state, sofar, session, now = Date.now()) {
   }
   const history = sofar.map((c) => c.kind).filter((k) => k !== "break" && k !== "you");
   const recent = new Set(sofar.slice(-40).flatMap((c) => [c.data?.row?.[0], c.data?.item?.id, c.data?.track?.id, c.data?.painting?.id, c.data?.qkey, c.data?.followUp?.qkey]).filter(Boolean));
-  const ctx = { sa: settings.sa, stats, muted: settings.muted, chessRating: chess?.rating, recent, jokes: state.jokes, naughty: settings.jokes === "naughty" };
+  const ctx = { sa: settings.sa, stats, muted: settings.muted, chessRating: chess?.rating, recent, jokes: state.jokes, naughty: settings.jokes === "naughty", tuning: settings.tuning };
 
   // ?only=puzzle shows one kind, ?learn=scale one question type (checks and screenshots)
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();

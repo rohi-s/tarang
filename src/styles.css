@@ -414,3 +414,4 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .spark .reveal .body { font-size: 0.95rem; line-height: 1.45; margin: 0 0 10px; }
 .spark.year .prompt { margin: 4px 0 10px; font-size: 1.15rem; }
 .spark.instrument .explain { font-size: 0.9rem; }
+.kind-violin { background: radial-gradient(120% 80% at 30% 0%, #8a4b1c 0%, #4a2216 52%, #1a0c0a 100%); }

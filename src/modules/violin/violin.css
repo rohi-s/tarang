@@ -1,0 +1,33 @@
+/* 🎻 Violin cards: the fingerboard gives up height (down to 170px) so the prompt, the answer, the
+   explanation and the memory note always fit on one screen, whatever the phone's height. */
+.violin { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+.violin > * { flex-shrink: 0; }
+.violin .prompt { margin: 0 0 8px; }
+.violin .facts { margin: 4px 0 8px; }
+.violin .explain { margin-top: 10px; }
+.violin .opts { margin-top: 8px; }
+.violin .vn-row { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 8px 0 0; }
+.violin .vn-row .btn.ghost { margin: 0; display: inline-flex; }
+.violin .vn-row .lang-chip { margin: 0; }
+
+.fb { flex: 0 1 auto; display: block; width: 100%; height: 46vh; min-height: 170px; max-height: 420px; margin: 4px auto 0; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fb-wood { fill: #1c130e; stroke: rgba(255, 220, 170, 0.12); }
+.fb-step { stroke: rgba(255, 235, 200, 0.07); stroke-width: 1; }
+.fb-tape { stroke: rgba(255, 240, 215, 0.55); stroke-width: 3; stroke-dasharray: 1 0; opacity: 0.55; }
+.fb-nut { fill: #efe3c8; }
+.fb-string { stroke: #d9c9a6; stroke-linecap: round; }
+.fb-name { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.fb-open { fill: var(--muted); font-size: 9px; }
+.fb-cell { fill: transparent; cursor: pointer; outline: none; }
+.fb-cell:active, .fb-cell:focus-visible { fill: rgba(245, 185, 66, 0.18); }
+.fb-mark { pointer-events: none; animation: punch-in 0.25s ease-out; }
+.fb-mark rect { stroke-width: 2; }
+.fb-mark text { font-weight: 700; fill: #fff; }
+.fb-mark.right rect { fill: #166534; stroke: var(--good); }
+.fb-mark.wrong rect { fill: #881337; stroke: var(--bad); }
+.fb-mark.lit rect { fill: var(--accent); stroke: #fff3d0; }
+.fb-mark.lit text { fill: #1a1205; }
+.fb-mark.show rect { fill: #3b2a14; stroke: var(--accent); }
+.fb-finger circle { fill: #f8f1e0; }
+.fb-finger text { fill: #1a1205 !important; font-weight: 800; }
+.violin .vn-western { color: var(--muted); font-size: 0.85em; font-weight: 600; margin-left: 4px; }

@@ -10,6 +10,7 @@ import { makeMines, minesStart, minesDone, minesHint, mineClash, minesProgress }
 import { makePicture, picturesStart, picturesDone, picturesHint, pictureClash, picturesProgress } from "./pictures.js";
 import { makeCages, cagesStart, cagesDone, cagesHint, cageClash, cagesProgress } from "./cages.js";
 import { makeBridges, bridgesStart, bridgesDone, bridgesHint, bridgeClash, bridgesProgress } from "./bridges.js";
+import { makeBowls, bowlsStart, bowlsDone, bowlsHint, bowlsProgress } from "./bowls.js";
 import { levelOf, leftBoards } from "./progress.js";
 
 const none = () => null;
@@ -22,6 +23,7 @@ export const GAMES = {
   pictures: { label: "Pictures", make: makePicture, start: picturesStart, done: picturesDone, hint: picturesHint, clash: pictureClash, progress: picturesProgress },
   cages: { label: "Cages", make: makeCages, start: cagesStart, done: cagesDone, hint: cagesHint, clash: cageClash, progress: cagesProgress },
   bridges: { label: "Bridges", make: makeBridges, start: bridgesStart, done: bridgesDone, hint: bridgesHint, clash: bridgeClash, progress: bridgesProgress },
+  bowls: { label: "Jal tarang", make: makeBowls, start: bowlsStart, done: bowlsDone, hint: bowlsHint, clash: none, progress: bowlsProgress },
 };
 export const TYPES = Object.keys(GAMES);
 

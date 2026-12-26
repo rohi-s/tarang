@@ -1,3 +1,5 @@
+import { journey, whenItSetOut } from "./space/make.js";
+
 // What each card is made from, with licences, for the ⓘ sheet. Pure (no React).
 export function creditsFor(card) {
   const d = card.data || {};
@@ -56,6 +58,14 @@ export function creditsFor(card) {
       const p = d.item || {};
       return [{ label: "Poem", text: `${p.title} · ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""} · public domain. Text exactly as on Wikisource${p.book ? `, from "${p.book}"` : ""}.`, href: p.url }];
     }
+    case "space": {
+      const p = d.item || {};
+      return [
+        { label: "Picture", text: `${p.credit} · CC BY 4.0`, href: p.page },
+        { label: "Text", text: `${p.site}, CC BY 4.0, shortened. Distance and position from the same page; distances to far things are known only roughly.`, href: p.page },
+        { label: "On Earth", text: `Dates from Wikipedia: ${passed(p.ly).join(", ")}. The month is worked out from the position in the sky.` },
+      ];
+    }
     case "clip": {
       const c = d.item || {};
       return c.from === "youtube"
@@ -83,3 +93,6 @@ export function creditsFor(card) {
       return [];
   }
 }
+
+/** The Wikipedia articles behind the events on a space card. */
+const passed = (ly = 1) => [...new Set([whenItSetOut(ly), ...journey(ly)].filter(Boolean).map((e) => e.src))];

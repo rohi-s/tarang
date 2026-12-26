@@ -17,6 +17,8 @@ import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js
 import { pickJoke } from "./joke/pick.js";
 import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
+import { makeTale } from "./tale/make.js";
+import { makeSong, reviewSong, REVIEW_PREFIXES as SONG_REVIEWS } from "./song/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeSpace } from "./space/make.js";
 import { makeGame } from "./game/make.js";
@@ -148,10 +150,30 @@ export const MODULES = [
     // 📜 short public-domain poems, read from Wikisource (public/packs/poems.json, npm run pack:poems)
     id: "poem", emoji: "📜", label: "Poem", sound: "none",
     about: "Hindi and English",
-    variants: [["hi", "Hindi"], ["en", "English"]],
+    variants: [["hi", "Hindi"], ["en", "English"], ["kabir", "Kabir"], ["rahim", "Rahim"], ["tulsi", "Tulsidas"], ["mira", "Mirabai"], ["shakespeare", "Shakespeare"], ["dickinson", "Emily Dickinson"]],
     ready: () => !!packs.poems?.poems?.length,
     make: (rng, ctx) => makePoem(rng, ctx, packs.poems, ctx.variant),
     Card: lazy(() => import("./poem/PoemCard.jsx")),
+  },
+  {
+    // 🎞️ the raag inside a film song (public/packs/songs.json, npm run pack:songs); ?variant=guess|shelf|<raag>|guess-<raag>|<song>
+    id: "song", emoji: "🎞️", label: "Song", sound: "optional",
+    about: "Film songs and their raags",
+    variants: [["guess", "Which raag is it", /guess/], ["shelf", "Three songs of a raag", /song/]],
+    ready: () => !!packs.songs?.songs?.length,
+    make: (rng, ctx) => makeSong(rng, ctx, packs.songs, ctx.variant),
+    reviewPrefixes: SONG_REVIEWS,
+    review: (rng, ctx, topic) => reviewSong(rng, topic, packs.songs),
+    Card: lazy(() => import("./song/SongCard.jsx")),
+  },
+  {
+    // 🌙 fables and tales told in two or three taps (public/packs/tales.json, npm run pack:tales)
+    id: "tale", emoji: "🌙", label: "Tale", sound: "none",
+    about: "Fables, the ending last",
+    variants: [["aesop", "Aesop"], ["tolstoy", "Tolstoy"], ["gibran", "Gibran"], ["nasreddin", "Mulla Nasruddin"]],
+    ready: () => !!packs.tales?.tales?.length,
+    make: (rng, ctx) => makeTale(rng, ctx, packs.tales, ctx.variant),
+    Card: lazy(() => import("./tale/TaleCard.jsx")),
   },
   {
     // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)

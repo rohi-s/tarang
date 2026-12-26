@@ -1,0 +1,44 @@
+/* 🌙 A tale: a flat sky over dark ground. Day while it begins, dusk while it goes on, night and a moon for the ending;
+   only your tap moves the light. Each book has its own country. */
+
+.kind-tale { isolation: isolate; --muted: #d9d2c3; }
+.kind-tale .card-body { padding: 0; }
+.kind-tale .card-bar { background: none; }
+
+.tale { --day: #1d6680; --dusk: #83403a; --night: #161a38; --ground: #12302c; --foot: 58px; --bar: calc(70px + env(safe-area-inset-bottom)); height: 100%; max-width: none !important; display: flex; flex-direction: column; box-sizing: border-box; color: #f8f0de; font-family: "Goudy Bookletter 1911", Georgia, serif; }
+.tale.from-tolstoy { --day: #2f6a55; --dusk: #7d4a1f; --night: #1a2136; --ground: #1f2a1c; }
+.tale.from-gibran { --day: #7b5230; --dusk: #6d2f4a; --night: #1d1638; --ground: #2b1a16; }
+.tale.from-nasreddin { --day: #98491f; --dusk: #6e2940; --night: #14213f; --ground: #37200f; }
+
+/* the sky fills the card behind everything; the ground is a low hill under the button and the bottom bar */
+.tale::before { content: ""; position: absolute; inset: 0; z-index: -3; background: var(--day); transition: background-color 0.6s; }
+.tale.dusk::before { background: var(--dusk); }
+.tale.night::before { background: var(--night); }
+.tale::after { content: ""; position: absolute; left: -30%; right: -10%; bottom: -120px; height: calc(var(--bar) + var(--foot) + 132px); z-index: -1; border-radius: 50% 50% 0 0 / 44px 44px 0 0; background: var(--ground); }
+.tale-light { position: absolute; z-index: -2; right: 13%; bottom: calc(var(--bar) + var(--foot) + 24px); width: 74px; height: 74px; border-radius: 50%; background: #f6c453; transition: bottom 0.6s, right 0.6s, background-color 0.6s; }
+.tale.dusk .tale-light { bottom: calc(var(--bar) + var(--foot) - 30px); background: #f2925a; }
+.tale.night .tale-light { right: 66%; background: #f4ecd4; }
+
+.tale > * { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.tale > .tale-light { width: 74px; margin: 0; }
+.tale h2 { flex: none; margin-top: 0; margin-bottom: 0; padding: 18px 24px 16px; font-weight: 400; font-size: 1.62rem; line-height: 1.18; text-wrap: balance; color: #f3d9a0; }
+.tale-text { flex: 1; min-height: 0; padding: 0 24px; line-height: 1.4; margin-bottom: 106px; }
+.tale-text p { margin: 0 0 0.45em; text-wrap: pretty; }
+.tale-text > div { display: grid; }
+.tale-text > div > div { grid-area: 1 / 1; visibility: hidden; }
+.tale-text > div > .on { visibility: visible; animation: tale-in 0.35s ease both; }
+.tale-text .tale-moral { margin-top: 0.7em; color: #f3d9a0; }
+.tale-text .tale-by { margin: 0.9em 0 0; font-size: 1rem; line-height: 1.3; color: #d9d2c3; }
+@keyframes tale-in { from { opacity: 0; } to { opacity: 1; } }
+
+.tale-foot { flex: none; height: var(--foot); padding: 0 24px; display: flex; align-items: center; }
+.tale-foot button { min-height: 48px; padding: 0; border: 0; background: none; color: #f3d9a0; font: 1.4rem/1.2 "Goudy Bookletter 1911", Georgia, serif; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+@media (max-height: 800px) {
+  .tale h2 { padding: 12px 22px 11px; font-size: 1.45rem; }
+  .tale-foot { padding: 0 22px; }
+  .tale-text { padding: 0 22px; margin-bottom: 84px; }
+  .tale > .tale-light { width: 58px; height: 58px; bottom: calc(var(--bar) + var(--foot) + 18px); }
+  .tale.dusk > .tale-light { bottom: calc(var(--bar) + var(--foot) - 24px); }
+}
+@media (prefers-reduced-motion: reduce) { .tale::before, .tale-light { transition: none; } .tale-text > div > .on { animation: none; } }

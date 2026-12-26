@@ -41,7 +41,7 @@ self.addEventListener("install", (e) => {
     caches.open(CACHE)
       .then(async (c) => {
         await c.addAll(["./", "manifest.webmanifest"].map(scoped)).catch(() => {});
-        await Promise.all([...BUILD_ASSETS, ...PIECES, "packs/chess.json", "packs/listen.json", "packs/asl.json"].map(scoped)
+        await Promise.all([...BUILD_ASSETS, ...PIECES, "packs/chess.json", "packs/listen.json", "packs/asl.json", "packs/poems.json", "packs/songs.json", "packs/tales.json"].map(scoped)
           .map((u) => c.match(u).then((hit) => hit || fetch(u).then((res) => res.ok && store(CACHE, u, res))).catch(() => {})));
       })
       .then(() => self.skipWaiting())

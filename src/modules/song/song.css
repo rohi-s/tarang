@@ -1,0 +1,94 @@
+/* 🎞️ A raag inside a film song. The question is a gramophone record half out of its paper sleeve, with the song on its label;
+   a raag's shelf is three records at the edge of the screen. Nothing turns unless the raag is playing. */
+
+.kind-song { background: #14234a; isolation: isolate; }
+.kind-song .card-body { padding: 0; }
+.kind-song p, .kind-song h2 { margin: 0; }
+.kind-song [lang="hi"] { font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", "Mangal", serif; }
+
+/* the record: a black disc with grooves, a flat label is laid over it */
+.song-disc { display: block; border-radius: 50%; background: radial-gradient(circle closest-side, #0d0b0a 0 45%, transparent 45.3% 69%, #0d0b0a 69.3% 70%, transparent 70.3% 96%, #0d0b0a 96.3%), repeating-radial-gradient(circle closest-side, #0d0b0a 0 1.6%, #1e1a17 1.9% 2.2%); }
+.song-disc > i { display: block; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 28deg, transparent 0 4%, rgba(255, 255, 255, 0.13) 8%, transparent 13% 50%, rgba(255, 255, 255, 0.1) 57%, transparent 63%); }
+.song-disc.turning > i { animation: song-turn 1.8s linear infinite; }
+@keyframes song-turn { to { transform: rotate(1turn); } }
+
+/* ---------------------------------------------------------------- the question */
+.kind-song:has(.song-guess) { background: #c8ad7b; --ink: #1d140b; --muted: #3a2a16; --glass: rgba(29, 20, 11, 0.12); --glass-strong: rgba(29, 20, 11, 0.24); }
+.kind-song:has(.song-guess) .card-bar { background: none; }
+
+.song-guess { --bar: calc(var(--top-h) + env(safe-area-inset-top)); --label: min(66vw, 270px); --disc: calc(var(--label) * 2.3); --mid: calc(var(--bar) + var(--label) / 2 + 20px); box-sizing: border-box; height: 100%; max-width: none !important; padding-top: calc(var(--mid) + var(--disc) / 2 - var(--bar)); display: flex; flex-direction: column; color: var(--ink); }
+.song-guess::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--bar); background: #1d140b; } /* the shelf behind the sleeve, so that the top bar stays readable */
+.song-guess .song-disc, .song-label { position: absolute; left: 50%; top: var(--mid); transform: translate(-50%, -50%); transition: width 0.35s ease, height 0.35s ease, top 0.35s ease, font-size 0.35s ease; }
+.song-guess .song-disc { width: var(--disc); height: var(--disc); }
+.song-label { width: var(--label); height: var(--label); border-radius: 50%; background: var(--label-colour); color: #f6ead0; text-align: center; font-size: var(--label); }
+.song-label p { position: absolute; left: 50%; transform: translateX(-50%); }
+.song-title { bottom: 56%; width: 74%; font-size: calc(var(--k) * 1em); line-height: 1.36; text-wrap: balance; }
+.song-hole { position: absolute; left: 50%; top: 50%; width: 5%; height: 5%; border-radius: 50%; transform: translate(-50%, -50%); background: #c8ad7b; }
+.song-film { top: 57.5%; width: 82%; font: max(0.066em, 12.5px)/1.25 "Goudy Bookletter 1911", Georgia, serif; text-wrap: balance; }
+.song-singers { top: 76%; width: 62%; font: max(0.052em, 12px)/1.25 "Goudy Bookletter 1911", Georgia, serif; color: #e6d4b0; text-wrap: balance; }
+
+.song-ask, .song-answer { width: 100%; max-width: 460px; margin: auto; padding: 0 20px 4px; box-sizing: border-box; }
+.song-again { font-size: 0.95rem; color: var(--muted); }
+.song-question { font-size: 1.2rem; line-height: 1.3; text-wrap: balance; }
+.song-options { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-top: 12px; }
+.song-options button { min-height: 64px; padding: 6px 0; border: 0; border-top: 1.5px solid #1d140b; background: none; color: #1d140b; font: 1.42rem/1.15 "Goudy Bookletter 1911", Georgia, serif; text-align: left; }
+.song-options button:active { background: rgba(29, 20, 11, 0.1); }
+
+/* once answered the record steps back and the raag comes forward */
+.song-guess.done { --label: min(52vw, 214px); --mid: calc(var(--bar) + var(--label) / 2 + 8px); }
+.song-guess.done .song-singers { display: none; }
+.song-answer { animation: song-in 0.3s ease 0.1s both; }
+.song-answer h2, .song-shelf h2 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; font-weight: 400; line-height: 1.3; }
+.song-answer h2 > span { font-size: 2.3rem; }
+.song-answer .recall { align-items: flex-start; text-align: left; margin-top: 6px; }
+.song-answer h2 small { font: 1.3rem/1.2 "Goudy Bookletter 1911", Georgia, serif; }
+.song-alike { font-size: 0.98rem; line-height: 1.45; text-wrap: balance; }
+.song-alike span { display: inline-block; white-space: pre; font-size: 1.06rem; }
+.song-do { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; margin-top: 6px; }
+.song-find { display: inline-flex; align-items: center; min-height: 46px; color: #1d140b; text-underline-offset: 3px; }
+.song-hear { min-height: 46px; padding: 0 18px; border: 0; border-radius: 4px; background: #1d140b; color: #f6ead0; font-size: 1rem; font-weight: 600; }
+.song-muted { font-size: 0.92rem; color: var(--muted); }
+@keyframes song-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* the notes stand as high as they sound */
+.song-contour { position: relative; height: 92px; margin: 4px 0 8px; }
+.song-contour span { position: absolute; bottom: calc(var(--h) * (100% - 26px)); transform: translateX(-50%); font: 600 1.2rem/26px system-ui, "Noto Sans", sans-serif; }
+.song-contour span.on { font-size: 1.7rem; }
+
+/* ---------------------------------------------------------------- a raag and three songs */
+.kind-song:has(.song-shelf) { --muted: #cdc3d2; }
+.song-shelf { height: 100%; max-width: none !important; display: flex; flex-direction: column; justify-content: space-evenly; box-sizing: border-box; padding: 0 20px 4px; color: #f3ecdf; }
+.song-shelf::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hour); }
+.song-shelf > * { width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; flex: none; }
+.song-shelf h2 > span { font-size: 3.4rem; line-height: 1.25; }
+.song-shelf h2 small { font: 1.6rem/1.2 "Goudy Bookletter 1911", Georgia, serif; }
+.song-shelf .song-mood { margin-top: 2px; font-size: 1rem; line-height: 1.4; color: #d9cfd6; }
+.song-shelf .song-hear { background: #f3ecdf; color: #1d140b; }
+.song-shelf .song-contour { height: 104px; margin: 0 0 12px; }
+.song-shelf ul { list-style: none; margin: 0; padding: 0; }
+.song-shelf li a { position: relative; display: flex; align-items: center; min-height: 82px; box-sizing: border-box; padding: 4px 0 4px 48px; color: inherit; text-decoration: none; }
+.song-shelf li .song-disc { position: absolute; left: -62px; top: calc(50% - 40px); width: 80px; height: 80px; box-shadow: none; }
+.song-shelf li .song-disc::after { content: ""; position: absolute; inset: 29%; border-radius: 50%; background: radial-gradient(circle closest-side, #0d0b0a 0 12%, var(--label-colour) 14%); }
+.song-shelf li b { display: block; font-weight: 400; font-size: 1.36rem; line-height: 1.35; }
+.song-shelf li small { display: block; font-size: 0.95rem; line-height: 1.35; color: #d9cfd6; text-wrap: pretty; }
+.song-hint { margin-top: 6px !important; font-size: 0.92rem; color: #cdc3d2; }
+.song-shelf .teach-rate { margin-top: 0; justify-content: flex-start; }
+
+@media (max-height: 800px) {
+  .song-guess { --mid: calc(var(--bar) + var(--label) / 2 + 12px); }
+  .song-guess.done { --label: 122px; }
+  .song-hear { padding: 0 14px; }
+  .song-find, .song-hear { min-height: 44px; }
+  .song-options button { min-height: 52px; }
+  .song-contour { height: 78px; margin: 2px 0 6px; }
+  .song-answer h2 > span { font-size: 2rem; }
+  .song-shelf .song-contour { height: 84px; margin-bottom: 6px; }
+  .song-shelf li a { min-height: 70px; }
+  .song-shelf li .song-disc { width: 68px; height: 68px; left: -56px; top: calc(50% - 34px); }
+  .song-shelf h2 > span { font-size: 2.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .song-guess .song-disc, .song-label { transition: none; }
+  .song-answer { animation: none; }
+  .song-disc.turning > i { animation: none; }
+}

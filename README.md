@@ -50,8 +50,11 @@ practise. It works with sound on or fully muted.
   come. Clean by default; "a bit naughty" in Settings.
 - 🎻 **Violin**: where is Ga on the fingerboard? Tap the spot, hear a note and find it, or name a lit
   spot, in first position and in many keys (so each scale's shape sticks). Western or Indian tuning.
-- 📜 **Poems**: short public-domain poems, line for line from Wikisource: Kabir, Rahim, Raidas in Hindi;
-  Dickinson, Shakespeare, Blake, Tagore, Frost and more in English.
+- 📜 **Poems**: about 500 short public-domain poems, line for line from Wikisource. Kabir, Rahim, Tulsidas,
+  Surdas, Mirabai, Bihari and more in Hindi, with the meaning behind a tap; Shakespeare, Dickinson, Tagore,
+  Yeats, Whitman and more in English.
+- 🎞️ **Songs**: a film song you know, and the raag inside it. Guess it, see its aroh and avroh, hear them.
+- 🌙 **Tales**: a fable in under a minute, the ending last (Aesop, Tolstoy, Gibran, Mulla Nasruddin).
 - 🎬 **Clips**: free-licensed performance videos from Wikimedia Commons (sitar, rudra veena, tabla,
   opera…) and raags, bhajans, old film songs, violin and more from the artists', festivals' and labels' own
   YouTube channels. Nothing loads until you tap ▶; YouTube plays in its privacy-enhanced mode, with no sign-in.

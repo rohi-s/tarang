@@ -89,6 +89,8 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
     browser once a day with `Api-User-Agent`; photos only with a free Commons licence.
   - Poems: Wikisource, public-domain texts only (author dead 60+ years, India's term, and published
     before 1930), each card links its page.
+  - Songs: Wikipedia's lists of film songs based on ragas, CC BY-SA 4.0. Never lyrics, never recordings.
+  - Tales: Project Gutenberg, public-domain books, their own words.
   - Clips: Commons videos (same licence allowlist as Listen); YouTube videos only from the artist's or
     label's own channel, embedded (YouTube's terms), never downloaded or re-hosted.
   - Noto Music font subset, OFL 1.1 (`src/assets/fonts/`).
@@ -111,7 +113,7 @@ npm run pack:chess     # streams the Lichess CSV (needs `zstd`), stops when the 
 npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
 npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 npm run pack:spark     # DYK archive, unusual articles, dated pictures, instruments (~5 min)
-npm run pack:poems     # public-domain poems from Wikisource (~3 min)
+npm run pack:poems     # public-domain poems from Wikisource; pack:songs film songs and raags; pack:tales fables from Gutenberg
 npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 ```
 
@@ -141,13 +143,16 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   app counted it ("You took 12 s, so it counts as a guess for now").
 - Staff accidentals (`components/Staff.jsx`): Noto Music at 32px, baseline 4 units under the line or
   space (measured: centres ♭'s bowl, ♯ and ♮). At 24px B♭ read as C♭ and sharps sat low.
-- **📜 Poems** (built): `npm run pack:poems` (`scripts/build-poetry-pack.mjs`, polite Wikimedia, ~3 min)
-  → `public/packs/poems.json`: short public-domain poems read line for line from each poem's Wikisource
-  page (rendered HTML; never retyped, written or translated). Hindi: Kabir, Rahim, Raidas; English:
-  Dickinson, Shakespeare, Blake, Tagore's Gitanjali, Frost (1916/1923 books), Rossetti, Keats…
-  Commentary under verses (Kabir Granthavali) is skipped. **No Ghalib**: the only typed Devanagari
-  text is Sardar Jafri's 1958 edition (Jafri d. 2000), so it's left out (`--with-ghalib` exists if a
-  clearly PD edition turns up). Must fit one screen (`poemSize` shrinks long ones). `?variant=<id|hi|en>`.
+- **📜 Poems** (`src/modules/poem/`, tested): `npm run pack:poems` → `public/packs/poems.json`, 498 poems (240 Hindi, 258
+  English) read line for line from Wikisource, never retyped. Which Hindi verses, and their meaning in simple Hindi
+  (Claude's words, and the card says so), are in `scripts/hindi-picks.mjs`. `layVerse` in `poem/make.js` finds the largest
+  letters that fit and halves a doha's lines at the metre's pause. **No Ghalib**: the only typed Devanagari text is Sardar
+  Jafri's edition of 1958 (Jafri d. 2000). `?variant=<id|hi|en|poet>`.
+- **🎞️ Songs** (`src/modules/song/`, tested): `npm run pack:songs` → `songs.json`, 167 film songs in 33 raags, picked in
+  `scripts/song-picks.mjs` (what was left out, and why, stands at its top). Never add lyrics. Raags close to each other are
+  never offered as wrong answers (`NEAR`). `?variant=guess|shelf|<raag>|guess-<raag>|<song id>`.
+- **🌙 Tales** (`src/modules/tale/`, tested): `npm run pack:tales` → `tales.json`, 116 tales, picked and divided into pages in
+  `scripts/tale-picks.mjs`; the words are the book's. `?variant=aesop|tolstoy|gibran|nasreddin|<id>`.
 - **🎬 Clips** (built, user chose "both"): `npm run pack:clips` (`scripts/build-clips-pack.mjs`) →
   `public/packs/clips.json`: free-licensed performance videos from Commons (licence read from each
   file's page, allowlist; 30 s–10 min; 240p fallback on slow networks) + a hand-picked list of videos

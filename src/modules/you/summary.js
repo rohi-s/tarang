@@ -17,7 +17,7 @@ export const GROUPS = {
   read: "Reading the staff", move: "Moving Sa",
   "ear-sw": "Swaras by ear", "ear-ks": "Komal or shuddha by ear", "ear-taal": "Taals by ear", "ear-raag": "Raags by ear",
   inst: "Instruments", "ear-int": "Intervals by ear", "ear-mm": "Major or minor by ear", "ear-phrase": "Phrases by ear",
-  vn: "Violin fingerboard", vnkey: "Keys on the violin",
+  vn: "Violin fingerboard", vnkey: "Keys on the violin", song: "Raags in film songs",
 };
 
 /** A topic key in words: "sign:thank-you" → "thank you (sign)", "keym:D" → "B minor". */
@@ -35,6 +35,7 @@ export function topicLabel(topic, asl) {
     case "taal": return TAALS[v]?.name || v;
     case "spelling": return "fingerspelling";
     case "vn": { const m = +topic.split(":")[2]; return Number.isFinite(m) ? `${pretty(midiName(m).replace(/-?\d+$/, ""))}${Math.floor(m / 12) - 1} on the violin` : "a violin note"; }
+    case "song": return `the raag of ${v.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`;
     case "vnkey": return `${pretty(v)} major on the violin`;
     case "inst": return v.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     case "ear-sw": return `${SWARA_LONG[SWARA_NAMES.indexOf(v)] || v} by ear`;

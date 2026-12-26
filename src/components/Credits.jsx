@@ -37,7 +37,14 @@ export default function Credits() {
       <p>Written by Claude (Anthropic's AI) for Tarang, and labelled "by Claude" on every card. The "a bit naughty" ones only appear if you choose that in Settings.</p>
 
       <h2>📜 Poems</h2>
-      <p>Public-domain poems copied line for line from <a href="https://wikisource.org/" target="_blank" rel="noreferrer">Wikisource</a>, never retyped, written or translated by AI. In Hindi: Rahim (रहीम-कवितावली, 1926), Kabir and Raidas (कविता-कौमुदी, 1918; कबीर ग्रंथावली). In English: Dickinson, Shakespeare, Blake, Tagore's Gitanjali (1912), Christina Rossetti, Frost (1916 and 1923 books), Keats, Wordsworth, Shelley, Henley. Each card links to its Wikisource page.</p>
+      <p>Public-domain poems, line for line from <a href="https://wikisource.org/" target="_blank" rel="noreferrer">Wikisource</a>, with slips of the transcription put right from the scanned page. Hindi: Kabir, Rahim, Tulsidas, Surdas, Mirabai, Vrind, Bihari, Raidas, Nanak and others, from कविता-कौमुदी (1918), रहीम-कवितावली (1926), भ्रमरगीत-सार (1926) and कबीर वचनावली. English: Tagore's Gitanjali (1912) and his Songs of Kabir, Dickinson, Shakespeare, Teasdale, Frost, Stevenson, Blake, Yeats, Whitman and others. Each card links to its page.</p>
+      <p>The meanings in simple Hindi were written by Claude (Anthropic's AI) for Tarang and say so on the card. They aren't from the books.</p>
+
+      <h2>🎞️ Songs</h2>
+      <p>Which film song is in which raag, with its film, composer and singers, comes from Wikipedia's lists of film songs based on ragas (CC BY-SA 4.0); each card's ⓘ names the list. The notes of the raag are played by the app itself. There are no recordings and no lyrics here: a song's link opens a search on YouTube.</p>
+
+      <h2>🌙 Tales</h2>
+      <p>Public-domain books from <a href="https://www.gutenberg.org/" target="_blank" rel="noreferrer">Project Gutenberg</a>, in their own words: Æsop's Fables in V. S. Vernon Jones's English (1912), Tolstoy's Fables for Children translated by Leo Wiener (1904), Kahlil Gibran's The Madman (1918), and Mulla Nasruddin from The Turkish Jester, translated by George Borrow (1884).</p>
 
       <h2>🎬 Clips</h2>
       <p>Performance videos from Wikimedia Commons, each under the free licence on its own page (public domain, CC0, CC BY or CC BY-SA; shown on the card and in ⓘ), streamed from Wikimedia. Plus a short hand-picked list of videos from the artists' and labels' own YouTube channels: nothing is loaded from YouTube until you tap play, then it plays in YouTube's privacy-enhanced mode (youtube-nocookie.com), with no sign-in. YouTube's terms apply to those.</p>
@@ -51,7 +58,7 @@ export default function Credits() {
       <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
 
       <h2>Fonts</h2>
-      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque (SIL Open Font License 1.1).</p>
+      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque, Hindi verse in Tiro Devanagari Hindi, English verse and tales in Goudy Bookletter 1911 (all SIL Open Font License 1.1).</p>
     </div>
   );
 }

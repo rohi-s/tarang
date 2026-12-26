@@ -3,7 +3,7 @@ import { SWARA_NAMES, swaraToWestern, saMidi, midiToHz, pretty } from "../../lib
 import { getCtx, out, playPluck, playVoice, isMuted } from "../../audio/engine.js";
 import { useTanpura } from "../../audio/useTanpura.js";
 import { scaleSet, LOWER, UPPER } from "./scales.js";
-import { SaSelect, ScaleSelect, TanpuraButton, SoundOn, setKb } from "./controls.jsx";
+import { SaSelect, ScaleSelect, TanpuraButton, Stage, setKb } from "./controls.jsx";
 
 /** 🥁 Sargam keyboard over a tanpura. Notes outside the chosen scale are dimmed and silent. */
 export default function Keyboard({ state, active }) {
@@ -15,9 +15,10 @@ export default function Keyboard({ state, active }) {
   const tanpura = useTanpura({ sa, active, muted });
 
   const hit = (semi, oct) => {
-    if (isMuted() || !inScale.has(semi)) return;
+    if (!inScale.has(semi)) return;
     const hz = midiToHz(saMidi(sa) + semi + 12 * oct);
-    if (kb.voice === "bow") playVoice(out(), hz, getCtx().currentTime + 0.01, 0.9, 0.2);
+    if (isMuted()) { /* only the light */ }
+    else if (kb.voice === "bow") playVoice(out(), hz, getCtx().currentTime + 0.01, 0.9, 0.2);
     else playPluck(hz, { vel: 0.55 });
     const id = `${semi}:${oct}`;
     setLit(id);
@@ -37,9 +38,8 @@ export default function Keyboard({ state, active }) {
   };
 
   return (
-    <div className="play">
-      <h2 className="prompt">Sargam keyboard</h2>
-      <div className="controls" data-nolike="">
+    <Stage title="Sargam keyboard" muted={muted} hint="Dimmed swaras aren't in this scale, so whatever you play fits. Upper rows: taar saptak."
+      controls={<>
         <SaSelect sa={sa} />
         <ScaleSelect value={kb.scale} />
         <label>Sound
@@ -49,8 +49,8 @@ export default function Keyboard({ state, active }) {
           </select>
         </label>
         <TanpuraButton tanpura={tanpura} muted={muted} />
-      </div>
-      <div className="keys" data-nolike="">
+      </>}>
+      <div className="keys">
         {[1, 0].map((oct) => (
           <div key={oct} className="octave">
             <div className="krow">{UPPER.map((k) => key(k, oct))}</div>
@@ -58,11 +58,6 @@ export default function Keyboard({ state, active }) {
           </div>
         ))}
       </div>
-      {muted ? (
-        <SoundOn />
-      ) : (
-        <p className="hint">Dimmed swaras aren't in this scale, so whatever you play fits. Upper rows: taar saptak.</p>
-      )}
-    </div>
+    </Stage>
   );
 }

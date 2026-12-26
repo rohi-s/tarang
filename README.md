@@ -25,9 +25,10 @@ practise. It works with sound on or fully muted.
 - 🎧 **Listen**: a public-domain recording over a painting, with a line on why it matters. Muted, it
   becomes a "Look" card.
 - 🥁 **Play**: a sargam keyboard with a Sa picker, a thaat/scale picker (notes outside the scale are
-  dimmed so whatever you tap sounds right), and a tanpura that follows your Sa. Also a kalimba, tabla
-  pads with a soft play-along, and a glide instrument you play by sliding a finger.
-- 🎛️ **Make**: change a taal's theka matra by matra and hear it loop, or make a little tune in a
+  dimmed so whatever you tap sounds right), and a tanpura that follows your Sa. Also a kalimba, a
+  pair of tabla where each stroke is played in its real place (with a soft theka that shows its strokes),
+  and a glide instrument you play by sliding a finger.
+- 🎛️ **Make**: change a taal's theka matra by matra, see which hand plays what, and hear it loop, or make a little tune in a
   pentatonic raag over the tanpura.
 - 👂 **Ear**: ear training over a tanpura: hear Sa then a swara and name it, komal or shuddha,
   tap out a short phrase, name a taal from its theka or a raag from its aroh and avroh, intervals,

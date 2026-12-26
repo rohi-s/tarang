@@ -1,4 +1,4 @@
-import React, { Suspense, useRef, useState } from "react";
+import React, { Component, Suspense, useRef, useState } from "react";
 import { dispatch } from "../store.js";
 import { isLiked, isSaved, toggleLike, likeOnce, toggleSave, setSetting } from "../lib/state.js";
 import { moduleById } from "../modules/index.js";
@@ -7,6 +7,14 @@ import { T } from "../strings.js";
 import { act } from "../activity/tracker.js";
 
 const INTERACTIVE = "button, a, input, select, label, [data-nolike]";
+
+/** A card that breaks while it is shown says so in its place; the rest of the feed goes on. */
+class Guard extends Component {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  componentDidCatch(e) { console.error("a card broke:", e); }
+  render() { return this.state.broken ? <p className="hint">{T.broken}</p> : this.props.children; }
+}
 
 /** One full-screen card: the module's content plus like / save / source, and double-tap to like. */
 export default function CardShell({ card, state, active, onNext, onKind, standalone = false }) {
@@ -35,7 +43,7 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
   };
 
   // a sound-only card while muted: say what it is, and offer to turn sound on
-  const locked = mod?.sound === "required" && state.settings.muted;
+  const locked = mod?.sound === "required" && !mod.openMuted && state.settings.muted;
   const Card = mod?.Card;
   const Chip = onKind ? "button" : "span"; // in the feed it opens "only this" at its kind
   return (
@@ -52,7 +60,7 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
               <button className="btn" onClick={() => { act("soundOn"); dispatch((s) => setSetting(s, "muted", false)); }}>{T.turnSoundOn}</button>
               <p className="hint">{T.needsSoundMore}</p>
             </div>
-          ) : Card ? <Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /> : null}
+          ) : Card ? <Guard><Card card={card} state={state} active={active} onNext={onNext} standalone={standalone} /></Guard> : null}
         </Suspense>
       </div>
       {canAct && (

@@ -36,7 +36,7 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
   (≥3 right and ≥75%); then harder tiers open. Missed questions come back 6–10 cards later.
 - Feed: one random mix of every kind (music, puzzles, signs, art…) unless the user picks one; mood weights (Sharp/Chill/Mix) × like factor, 10% floor per kind, never 3 of a kind in a row,
   muted: sound-only kinds still appear (half as often) as a "this needs sound, 🔊 Turn sound on" card
-  so the user knows they exist (user's ask), a gentle break card at 20 min then every 25. No streaks, no badges.
+  so the user knows they exist (user's ask; Play and Make open as they are), a gentle break card at 20 min then every 25. No streaks, no badges.
 - React 19 + Vite 7, plain CSS, hash routes, `base: "./"` so the same build works at `/tarang/` on
   GitHub Pages. Hosted at https://rohi-s.github.io/tarang/ (public repo rohi-s/tarang, MIT);
   `.github/workflows/pages.yml` runs the tests, builds and deploys on every push to main.
@@ -47,13 +47,18 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
   or a Sign card type. `?silent` holds the audio engine's output at zero even after "Sound on"
   (check-ui always adds it; use it for device tests too).
 - **Teach, not only test** (user's ask): Learn mixes in 💡 teach cards (key, swaras, scale, thaat,
-  raag, taal: `src/modules/learn/teach.js`), ~45% early then ~30%. Each has a `followUp` quiz that
+  raag, taal: `src/modules/learn/teach.js`; a raag is drawn as a way up and down, `RaagPath`, a taal as a
+  circle, `TaalWheel`, and what sounds lights up), ~45% early then ~30%. Each has a `followUp` quiz that
   `readCard` queues as a "quick check" 6–10 cards later. Sign cards work the same way.
 - **Swiped past is not read** (user's ask): a teach card counts only once it stayed on screen for `readMs`
   (3 to 9 s by its length, app in front) or something on it was tapped. `seeCard` only counts views;
   `readCard` meets the topics and queues the quick check. Never ask about a card that was only seen.
   `forgetUnread` cleaned progress from before this once (`stats.onlyRead`); answers were all kept.
-- Instruments (Play): sargam keyboard, kalimba, tabla pads, glide. Make: a taal grid (theka, edit
+- Instruments (Play): sargam keyboard, kalimba, tabla, glide, each in all the room of the card (`Stage` in
+  `play/controls.jsx`). `openMuted` in the module entry: muted, Play and Make show themselves, light up
+  silently, and "Turn sound on" answers the first touch. The tabla are two drums from above; which stroke
+  belongs to which part and hand is in `play/strokes.js`, which also colours the taal grid (left, right,
+  both hands). Play along lights the parts and the bol that sound. Make: a taal grid (theka, edit
   matras) and a pentatonic raag melody grid. All synthesised; tabla synth/taal table from Violin
   Sheet. Timing uses the lookahead sequencer in `src/lib/sequencer.js`.
 - **🤟 Sign (ASL)** from the user's Sign Practice (`~/sign-language`, rohi-s/sign-practice):

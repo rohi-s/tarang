@@ -5,6 +5,7 @@
 // reaches make() as ctx.variant, and the third says which missed questions may come back under it.
 //
 // sound: "none" (silent) · "optional" (works muted) · "variant" (has a silent version) · "required"
+// openMuted: a "required" one that shows itself while muted, with its own "Turn sound on"
 import { lazy } from "react";
 import { makeLearn, reviewLearn, REVIEW_PREFIXES as LEARN_REVIEWS } from "./learn/gen.js";
 import { packs } from "../packs.js";
@@ -76,7 +77,7 @@ export const MODULES = [
     Card: lazy(() => import("./listen/ListenCard.jsx")),
   },
   {
-    id: "play", emoji: "🥁", label: "Play", sound: "required",
+    id: "play", emoji: "🥁", label: "Play", sound: "required", openMuted: true,
     about: "Small instruments to play",
     variants: [["sargam-keyboard", "Keyboard"], ["kalimba", "Kalimba"], ["tabla", "Tabla"], ["glide", "Glide"]],
     ready: () => true,
@@ -84,7 +85,7 @@ export const MODULES = [
     Card: lazy(() => import("./play/PlayCard.jsx")),
   },
   {
-    id: "make", emoji: "🎛️", label: "Make", sound: "required",
+    id: "make", emoji: "🎛️", label: "Make", sound: "required", openMuted: true,
     about: "Your own beat or melody",
     variants: [["taal", "Beats"], ["melody", "Melodies"]],
     ready: () => true,

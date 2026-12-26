@@ -416,7 +416,8 @@ export function makeLearn(rng, ctx, only) {
   const teachOnly = only && TEACHERS.some((t) => t.id === only);
   const teach = teachOnly || (!only && rng() < teachShare(ctx.stats));
   const all = teach ? TEACHERS : GENERATORS;
-  const pool = only ? all.filter((g) => g.id === only) : all;
+  const chosen = only ? all.filter((g) => g.id === only) : all;
+  const pool = chosen.length ? chosen : all; // a type nobody knows: any question
   for (let tries = 0; tries < 12; tries++) {
     const g = pickWeighted(rng, pool, (x) => x.weight);
     const data = g.gen(rng, ctx);

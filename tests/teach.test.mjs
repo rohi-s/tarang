@@ -8,6 +8,8 @@ import { initialState, seeCard, readCard, answer } from "../src/lib/state.js";
 import { makeRng } from "../src/lib/rng.js";
 import { RAAGS } from "../src/data/raags.js";
 import { TAALS } from "../src/data/taals.js";
+import { pathOf, swaraByName } from "../src/modules/learn/path.js";
+import { parseSwara } from "../src/lib/music.js";
 
 const BAD = /undefined|NaN|null|\[object/;
 const ctxFor = (sa) => ({ sa, stats: emptyStats(), muted: true, recent: new Set() });
@@ -97,4 +99,16 @@ test("learn cards teach more at the start, and ?learn=teach-raag forces a teach 
   for (let k = 0; k < 1000; k++) if (makeLearn(rng, ctxFor("D")).teach) teach++;
   assert.ok(teach > 350 && teach < 550, `teach share ${teach / 1000}`);
   assert.equal(makeLearn(rng, ctxFor("D"), "teach-raag").type, "teach-raag");
+});
+
+test("a raag's path: every note at its height, the vadi and samvadi found, the top drawn once", () => {
+  for (const r of RAAGS) {
+    const p = pathOf(r);
+    const count = (s) => s.split(/\s+/).filter((t) => parseSwara(t)).length;
+    assert.equal(p.steps.length, count(r.aroh) + count(r.avroh) - p.joined, r.id);
+    assert.ok(p.steps.every((s) => s.h >= p.low && s.h <= p.high));
+    if (r.vadi) assert.ok(swaraByName(r.vadi) >= 0 && swaraByName(r.samvadi) >= 0 && swaraByName(r.vadi) !== swaraByName(r.samvadi), r.id);
+    assert.ok(p.steps.some((s) => s.role === "vadi"), `${r.id}: its vadi is not on the way`);
+  }
+  assert.deepEqual(pathOf(RAAGS.find((r) => r.id === "bageshri")).steps.slice(0, 3).map((s) => s.h), [0, -2, -3]);
 });

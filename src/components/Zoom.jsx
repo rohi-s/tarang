@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { home, clamp, scaled, maxScale, stepIn, pinch } from "../lib/zoom.js";
+import { home, clamp, scaled, maxScale, stepIn, pinch, fileFor } from "../lib/zoom.js";
 import "./zoom.css";
 
 const TWICE_MS = 320; // a second tap within this makes a double tap
@@ -27,7 +27,7 @@ export default function Zoom({ src, big, alt = "", credit, onClose, from: opened
   const closeBtn = useRef(null);
   const files = useRef([].concat(big || []));
   const [scale, setScale] = useState(1);
-  const [sharp, setSharp] = useState(null); // { src, i } of the best file that has arrived
+  const [sharp, setSharp] = useState(null); // { src, i, px } of the best file that has arrived
   const [leaving, setLeaving] = useState(false);
   const s = useRef({ whole: null, r: null, W: 0, H: 0, px: 0, pointers: new Map(), pinch: null, tap: null, asked: -1, gone: false });
   const close = useRef(onClose);
@@ -111,7 +111,7 @@ export default function Zoom({ src, big, alt = "", credit, onClose, from: opened
   }, []);
 
   // the larger files, each when it's needed
-  const step = scale <= 1 ? -1 : scale > 2.6 ? files.current.length - 1 : 0;
+  const step = fileFor(scale, (s.current.whole?.w || 0) * scale, window.devicePixelRatio || 1, sharp);
   useEffect(() => {
     const st = s.current;
     if (step < 0 || step <= st.asked || !files.current[step]) return;
@@ -119,7 +119,7 @@ export default function Zoom({ src, big, alt = "", credit, onClose, from: opened
     const img = new Image();
     img.onload = () => {
       st.px = Math.max(st.px, img.naturalWidth);
-      setSharp((now) => (now && now.i > step ? now : { src: img.src, i: step }));
+      setSharp((now) => (now && now.i > step ? now : { src: img.src, i: step, px: img.naturalWidth }));
     };
     img.onerror = () => { st.asked = -1; };
     img.src = files.current[step];

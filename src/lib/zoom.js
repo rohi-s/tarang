@@ -20,6 +20,17 @@ export const scaled = (r, k, px, py) => ({ x: px - (px - r.x) * k, y: py - (py -
 /** How far in one can go with a file of `px` pixels across: about one of its pixels to one of the page; 4 to 10 times. */
 export const maxScale = (whole, px) => Math.max(4, Math.min(10, px / whole.w));
 
+/**
+ * Which of the larger files to have now: none while the picture is whole (-1), the first as soon as somebody goes in, and
+ * the next (often several times the download) only when the one that's there would be stretched to twice its size or has
+ * nothing more to show. shown: the picture's width on the page; ratio: the screen's pixels to one of the page; have:
+ * { i, px } of the best file that has arrived.
+ */
+export function fileFor(scale, shown, ratio, have) {
+  if (scale <= 1) return -1;
+  return have && shown > have.px * Math.min(0.9, 2 / Math.min(ratio, 2.5)) ? have.i + 1 : have?.i ?? 0;
+}
+
 /** A step in, for a tap at (px, py): `k` times as large, or what it takes to fill the room (up to 3.2 times). */
 export function stepIn(whole, W, H, px, py, k, max) {
   const fill = Math.max(W / whole.w, H / whole.h);

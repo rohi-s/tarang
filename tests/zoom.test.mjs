@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { home, clamp, scaled, maxScale, stepIn, pinch } from "../src/lib/zoom.js";
+import { home, clamp, scaled, maxScale, stepIn, pinch, fileFor } from "../src/lib/zoom.js";
 
 const W = 400, H = 800;
 
@@ -42,4 +42,14 @@ test("pinch: fingers twice as far apart, a picture twice as large, and it moves 
   assert.equal(r.x, 210 - 400);
   assert.ok(pinch(whole, whole, 8, { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 0 }, { x: 900, y: 0 }).w <= 400 * 8 * 1.15 + 1);
   assert.ok(pinch(whole, whole, 8, { x: 0, y: 0 }, { x: 300, y: 0 }, { x: 0, y: 0 }, { x: 3, y: 0 }).w >= 400 * 0.6 - 1);
+});
+
+test("fileFor: nothing until somebody goes in, the largest only right up close", () => {
+  const first = { i: 0, px: 1920 };
+  assert.equal(fileFor(1, 412, 2.6, null), -1);
+  assert.equal(fileFor(2.8, 1156, 2.6, null), 0);
+  assert.equal(fileFor(2.8, 1156, 2.6, first), 0); // a tap: the first is enough
+  assert.equal(fileFor(4.6, 1900, 2.6, first), 1);
+  assert.equal(fileFor(4.6, 1900, 1, first), 1); // also on a coarse screen, or one couldn't go on
+  assert.equal(fileFor(9, 3800, 2.6, { i: 1, px: 3840 }), 2); // there is none: nothing is asked for
 });

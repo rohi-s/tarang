@@ -71,7 +71,7 @@ export function queueMissed(stats, card, rng = Math.random) {
 }
 
 /** A missed card that is due now, or null. */
-export const dueMissed = (stats) => stats.missed.find((m) => m.due <= stats.seen) || null;
+export const dueMissed = (stats, fits = () => true) => stats.missed.find((m) => m.due <= stats.seen && fits(m.card)) || null;
 
 /** Remove a missed card once it has been shown again. */
 export const dropMissed = (stats, qkey) => ({ ...stats, missed: stats.missed.filter((m) => m.card.data?.qkey !== qkey) });

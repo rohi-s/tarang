@@ -164,11 +164,12 @@ export function genEarTaal(rng, ctx) {
 
 // ---------------- phrase dictation ----------------
 export function genEarPhrase(rng, ctx) {
-  const pool = swaraPool(ctx.stats);
-  const len = pool.length > 4 ? 4 : 3;
-  const notes = [0];
+  // the ear training screen gives its own swaras and length, or the phrase to ask again (practice.js)
+  const pool = ctx.pool || swaraPool(ctx.stats);
+  const len = ctx.len || (pool.length > 4 ? 4 : 3);
+  const notes = ctx.force?.phrase ? [...ctx.force.phrase] : [0];
   let at = 0; // index into pool
-  for (let k = 1; k < len; k++) {
+  for (let k = notes.length; k < len; k++) {
     const step = pick(rng, [-2, -1, 1, 1, 2]);
     at = Math.max(0, Math.min(pool.length - 1, at + step));
     if (pool[at] === notes[notes.length - 1]) at = Math.min(pool.length - 1, at + 1);

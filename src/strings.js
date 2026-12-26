@@ -2,6 +2,7 @@
 export const T = {
   appName: "Tarang",
   moods: { sharp: "🧠 Sharp", chill: "😌 Chill", mix: "🎲 Mix" },
+  moodAbout: { sharp: "More to learn and solve", chill: "More music, pictures, jokes", mix: "All of it, evenly" },
   mute: "Sound off", unmute: "Sound on",
   like: "Like", saved: "Saved", save: "Save", source: "Source and credits",
   menuSaved: "🔖 Saved", menuSettings: "⚙️ Settings", menuCredits: "📜 Credits and licences",

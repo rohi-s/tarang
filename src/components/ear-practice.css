@@ -1,0 +1,80 @@
+/* The ear training screen: a brass string on bottle green, and the ivory keys of a harmonium. */
+.ep {
+  --ground: #0e1b19; --ivory: #f3ecdc; --ink: #1b2422; --brass: #d8b36a; --soft: #a9b8b1; --deep: #22403a; --yes: #8ad7a6; --no: #f2937c;
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(120px, 1fr) auto auto auto auto; gap: 10px;
+  max-width: 560px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom)); background: var(--ground); color: var(--ivory);
+}
+.page:has(> .ep) { background: #0e1b19; overflow: hidden; }
+.ep button, .ep-back { -webkit-tap-highlight-color: transparent; }
+.ep button:focus-visible, .ep-back:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+.ep-top { display: flex; align-items: center; min-width: 0; }
+.ep-back { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.ep-back svg { width: 24px; height: 24px; fill: none; stroke: var(--ivory); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ep-kinds { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-right: 16px; }
+.ep-kinds::-webkit-scrollbar { display: none; }
+.ep-kinds button { flex: none; border: 0; background: none; color: var(--soft); min-height: 48px; padding: 0 12px; font-size: 1rem; border-bottom: 3px solid transparent; }
+.ep-kinds button.on { color: var(--ivory); font-weight: 650; border-bottom-color: var(--brass); }
+
+.ep-say { padding: 0 20px; display: flex; flex-direction: column; justify-content: center; text-align: center; min-height: 0; }
+.ep-say h1 { font-size: clamp(1.6rem, 7.4vw, 2.2rem); line-height: 1.15; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; text-wrap: balance; }
+.ep-say p { margin: 0 auto; color: var(--soft); max-width: 34ch; min-height: 2.9em; line-height: 1.45; text-wrap: pretty; }
+.ep-say p span { display: block; }
+.ep-phrase { list-style: none; display: flex; justify-content: center; gap: 6px; margin: 14px 0 0; padding: 0; }
+.ep-phrase li { width: 44px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 3px solid var(--deep); font-weight: 650; line-height: 1.1; }
+.ep-phrase li.in { border-color: var(--brass); }
+.ep-phrase li.right { border-color: var(--yes); color: var(--yes); }
+.ep-phrase li.wrong { border-color: var(--no); color: var(--no); }
+.ep-phrase small { color: var(--ivory); font-size: 0.8rem; }
+
+.ep-string { display: block; width: 100%; padding: 0 8px; }
+.ep-string > line { stroke: var(--brass); stroke-width: 2; }
+.ep-string .end line { stroke: var(--brass); stroke-width: 2; stroke-linecap: round; }
+.ep-string text { fill: var(--soft); font-size: 13px; text-anchor: middle; }
+.ep-string .spot { fill: var(--ground); stroke: var(--brass); stroke-width: 1.4; }
+.ep-string .note { fill: var(--brass); }
+.ep-string .note.now { fill: var(--ivory); }
+.ep-string .right circle { fill: var(--yes); }
+.ep-string .right text { fill: var(--yes); font-size: 15px; font-weight: 650; }
+.ep-string .wrong circle { fill: var(--ground); stroke: var(--no); stroke-width: 2.4; }
+.ep-string .wrong text { fill: var(--no); }
+.ep-string .target { fill: none; stroke: var(--deep); stroke-width: 4; }
+.ep-string .held { fill: none; stroke: var(--yes); stroke-width: 4; }
+.ep-string .live { fill: var(--ivory); }
+.ep-string .live.in { fill: var(--yes); }
+
+.ep-act { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 52px; padding: 0 16px; }
+.ep-act button, .ep-foot button { border: 0; border-radius: 10px; min-height: 48px; padding: 0 16px; background: var(--deep); color: var(--ivory); }
+.ep-act .ep-main { background: var(--brass); color: var(--ink); font-weight: 700; padding: 0 24px; }
+.ep-act button:disabled { opacity: 0.4; }
+
+.ep-pad { padding: 4px 10px 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.ep-row { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 0 4px; }
+.ep-row + .ep-row { margin-top: 5px; }
+.ep-key {
+  position: relative; border: 0; border-radius: 5px 5px 9px 9px; height: clamp(76px, 12dvh, 104px); padding: 0 0 12px; background: var(--ivory); color: var(--ink); overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; line-height: 1.15; transition: transform 0.08s;
+}
+.ep-key.alt { height: clamp(62px, 9.5dvh, 84px); background: var(--deep); color: var(--ivory); }
+.ep-key b { font-size: 1.1rem; }
+.ep-key small { font-size: 0.68rem; opacity: 0.85; }
+.ep-key .w { font-size: 0.74rem; opacity: 0.7; }
+.ep-key:active { transform: translateY(2px); }
+.ep-key:disabled { opacity: 0.22; }
+.ep-key.right, .ep-key.glow { background: var(--yes); color: #0d2417; opacity: 1; }
+.ep-key.wrong { background: var(--no); color: #35100a; opacity: 1; }
+.ep-key.chosen { background: var(--brass); color: var(--ink); }
+.known-bar { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; border-radius: 2px; background: currentColor; opacity: 0.55; transform-origin: left; }
+
+.ep-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; min-height: 60px; }
+.ep-options button { border: 0; border-radius: 10px; min-height: 60px; background: var(--ivory); color: var(--ink); font-weight: 650; padding: 6px 8px; }
+.ep-options.many button { min-height: 48px; }
+.ep-options .right { background: var(--yes); }
+.ep-options .wrong { background: var(--no); }
+.ep-options .dim { opacity: 0.35; }
+
+.ep-foot { display: flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 48px; color: var(--soft); }
+.ep-foot span { flex: 1; font-variant-numeric: tabular-nums; }
+.ep-foot button { background: none; color: var(--soft); padding: 0 10px; }
+.ep-foot button[aria-pressed="true"] { color: var(--ivory); }
+@media (prefers-reduced-motion: reduce) { .ep-key { transition: none; } }

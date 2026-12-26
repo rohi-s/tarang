@@ -1,6 +1,9 @@
 // Card-kind modules. Each declares its kind, whether it needs sound, when it's ready, and how to make
 // a card's data. A new subject is a new entry here: the feed engine never changes.
 //
+// about, variants: for "only this" (components/Choose.jsx). A variant is [id, label, which card types it covers]; the id
+// reaches make() as ctx.variant, and the third says which missed questions may come back under it.
+//
 // sound: "none" (silent) · "optional" (works muted) · "variant" (has a silent version) · "required"
 import { lazy } from "react";
 import { makeLearn, reviewLearn, REVIEW_PREFIXES as LEARN_REVIEWS } from "./learn/gen.js";
@@ -19,8 +22,13 @@ import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spar
 export const MODULES = [
   {
     id: "learn", emoji: "🎻", label: "Learn", sound: "optional",
+    about: "Keys, scales, thaats and raags",
+    variants: [
+      ["swara-western", "Swara names", /western/], ["keysig", "Key signatures", /^key/], ["scale", "Scales", /^scale/], ["thaat", "Thaats", /^thaat/],
+      ["raag", "Raags", /^raag/], ["taal", "Taals", /^taal/], ["staff-note", "Reading notes", /^staff/], ["transpose", "Transposing", /^transpose/],
+    ],
     ready: () => true,
-    make: (rng, ctx) => makeLearn(rng, ctx, ctx.only),
+    make: (rng, ctx) => makeLearn(rng, ctx, ctx.variant),
     // a topic due for a review (lib/memory.js) comes back as a quiz on exactly that topic
     reviewPrefixes: LEARN_REVIEWS,
     review: (rng, ctx, topic) => reviewLearn(rng, ctx, topic),
@@ -28,6 +36,7 @@ export const MODULES = [
   },
   {
     id: "puzzle", emoji: "🧩", label: "Puzzle", sound: "none",
+    about: "Chess at your level",
     ready: () => !!packs.chess?.puzzles?.length,
     make: (rng, ctx) => {
       const all = packs.chess.puzzles;
@@ -40,6 +49,8 @@ export const MODULES = [
   },
   {
     id: "spark", emoji: "✨", label: "Spark", sound: "none",
+    about: "Odd facts, guess the year",
+    variants: [["hook", "Did you know"], ["unusual", "Unusual things"], ["year", "Guess the year"], ["instrument", "Which instrument"]],
     // the built pack (Did you know archive, unusual articles, guess the year, which instrument) and
     // today's Wikipedia feed; ?variant=hook|unusual|year|instrument|dyk|potd shows one kind
     ready: () => !!(packs.sparkPack || packs.spark?.length),
@@ -50,6 +61,7 @@ export const MODULES = [
   },
   {
     id: "listen", emoji: "🎧", label: "Listen", sound: "variant",
+    about: "Music with a painting",
     ready: () => !!packs.listen?.tracks?.length,
     make: (rng, ctx) => {
       const { tracks, paintings } = packs.listen;
@@ -62,12 +74,16 @@ export const MODULES = [
   },
   {
     id: "play", emoji: "🥁", label: "Play", sound: "required",
+    about: "Small instruments to play",
+    variants: [["sargam-keyboard", "Keyboard"], ["kalimba", "Kalimba"], ["tabla", "Tabla"], ["glide", "Glide"]],
     ready: () => true,
     make: (rng, ctx) => (PLAY_INSTRUMENTS.find((x) => x.id === ctx.variant) || pickWeighted(rng, PLAY_INSTRUMENTS, (x) => x.weight)).make(),
     Card: lazy(() => import("./play/PlayCard.jsx")),
   },
   {
     id: "make", emoji: "🎛️", label: "Make", sound: "required",
+    about: "Your own beat or melody",
+    variants: [["taal", "Beats"], ["melody", "Melodies"]],
     ready: () => true,
     make: (rng, ctx) => {
       if (ctx.variant ? ctx.variant === "melody" : rng() < 0.5) {
@@ -81,8 +97,15 @@ export const MODULES = [
   },
   {
     id: "sign", emoji: "🤟", label: "Sign", sound: "none",
+    about: "Signs, letters, spelling",
+    variants: [["signs", "Signs", /sign$|watch/], ["letters", "Letters", /letter/]],
     ready: () => !!packs.asl?.signs?.length,
-    make: (rng, ctx) => makeSign(rng, ctx, packs.asl, ctx.variant),
+    make: (rng, ctx) => {
+      const [teach, quiz] = { signs: ["teach-sign", "sign-watch"], letters: ["teach-letter", "sign-letter"] }[ctx.variant] || [];
+      if (!teach) return makeSign(rng, ctx, packs.asl, ctx.variant);
+      const order = rng() < 0.4 ? [teach, quiz] : [quiz, teach];
+      return makeSign(rng, ctx, packs.asl, order[0]) || makeSign(rng, ctx, packs.asl, order[1]);
+    },
     reviewPrefixes: SIGN_REVIEWS,
     review: (rng, ctx, topic) => reviewSign(rng, packs.asl, topic),
     Card: lazy(() => import("./sign/SignCard.jsx")),
@@ -90,6 +113,8 @@ export const MODULES = [
   {
     // 👂 ear training: synthesised, so it needs sound (muted, it shows as "this needs sound")
     id: "ear", emoji: "👂", label: "Ear", sound: "required",
+    about: "Swaras, phrases, raags, taals",
+    long: "Ear training", page: "ear", // has a screen of its own: components/EarPractice.jsx
     ready: () => true,
     make: (rng, ctx) => makeEar(rng, ctx, ctx.variant),
     reviewPrefixes: EAR_REVIEWS,
@@ -99,6 +124,7 @@ export const MODULES = [
   {
     // 😂 jokes written by Claude (labelled on the card); naughty ones only with the setting on
     id: "joke", emoji: "😂", label: "Joke", sound: "none",
+    about: "Short ones",
     ready: () => true,
     make: (rng, ctx) => pickJoke(rng, { naughty: ctx.naughty, recent: ctx.recent, met: ctx.met, prefs: ctx.jokes }),
     Card: lazy(() => import("./joke/JokeCard.jsx")),
@@ -106,6 +132,8 @@ export const MODULES = [
   {
     // 🎻 where each swara sits on the violin fingerboard (first position), in many keys
     id: "violin", emoji: "🎻", label: "Violin", sound: "optional",
+    about: "Swaras on the fingerboard",
+    variants: [["vn-find", "Find the place", /find/], ["vn-name", "Name the note", /name/], ["vn-hear", "By ear", /hear/]],
     ready: () => true,
     make: (rng, ctx) => makeViolin(rng, ctx, ctx.variant),
     reviewPrefixes: VIOLIN_REVIEWS,
@@ -115,6 +143,8 @@ export const MODULES = [
   {
     // 📜 short public-domain poems, read from Wikisource (public/packs/poems.json, npm run pack:poems)
     id: "poem", emoji: "📜", label: "Poem", sound: "none",
+    about: "Hindi and English",
+    variants: [["hi", "Hindi"], ["en", "English"]],
     ready: () => !!packs.poems?.poems?.length,
     make: (rng, ctx) => makePoem(rng, ctx, packs.poems, ctx.variant),
     Card: lazy(() => import("./poem/PoemCard.jsx")),
@@ -122,6 +152,8 @@ export const MODULES = [
   {
     // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)
     id: "clip", emoji: "🎬", label: "Clip", sound: "required",
+    about: "Performances on video",
+    variants: [["india", "India"], ["world", "The world"], ["live", "Live"], ["classical", "Classical"], ["pop", "Pop"], ["rock", "Rock"], ["desi", "Hindi songs"]],
     ready: () => !!(packs.clips?.commons?.length || packs.clips?.youtube?.length),
     make: (rng, ctx) => makeClip(rng, ctx, packs.clips, ctx.variant),
     Card: lazy(() => import("./clip/ClipCard.jsx")),
@@ -140,4 +172,11 @@ const TAAL_BPM = { keherwa: 90, dadra: 100, teentaal: 110, rupak: 90, jhaptaal: 
 export const BREAK = { id: "break", emoji: "🌿", label: "Break", Card: lazy(() => import("./BreakCard.jsx")) };
 // 🌱 "What you've learned": made by the feed itself at most once a day (see feed/next.js)
 export const YOU = { id: "you", emoji: "🌱", label: "You", Card: lazy(() => import("./you/YouCard.jsx")) };
+/** Does this card belong to what was chosen with "only this"? */
+export function belongs({ kind, variant }, card) {
+  if (card.kind !== kind) return false;
+  if (!variant) return true;
+  const [, , types] = MODULES.find((m) => m.id === kind)?.variants?.find(([id]) => id === variant) || [];
+  return !!types?.test(card.data?.type || "");
+}
 export const moduleById = (id) => (id === "break" ? BREAK : id === "you" ? YOU : MODULES.find((m) => m.id === id));

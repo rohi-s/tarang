@@ -135,6 +135,54 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   await ctx.close();
 }
 
+// "What to show" at the top, and the ear training screen (muted here: the microphone exercise needs a running audio
+// engine, which this Firefox doesn't have; its pitch part is tested in tests/pitch.test.mjs)
+{
+  const { page, ctx } = await open("", "choose");
+  const tap = (sel, text) => page.evaluate((s, t) => { const b = [...document.querySelectorAll(s)].find((x) => x.textContent.includes(t)); b?.click(); return !!b; }, sel, text);
+  const top = () => page.$eval(".now-what", (e) => e.textContent);
+  await tap(".now-what", "");
+  await sleep(300);
+  await shot(page, "choose");
+  if (!(await tap(".ch-kind", "Learn"))) problems.push("choose: no Learn");
+  await sleep(200);
+  if (!(await tap(".ch-parts button", "Key signatures"))) problems.push("choose: Learn doesn't show its parts");
+  await sleep(500);
+  if (!/key signatures/i.test(await top())) problems.push(`choose: the top says "${await top()}"`);
+  for (let i = 0; i < 5; i++) {
+    const chip = await page.$eval(".slot[aria-hidden=false] .chip", (e) => e.textContent);
+    if (!/Key signatures/.test(chip)) problems.push(`choose: only key signatures, and got "${chip}"`);
+    await swipe(page);
+  }
+  await tap(".now-all", "");
+  await sleep(200);
+  if (!/Mix/.test(await top())) problems.push("choose: ✕ doesn't bring the mix back");
+  await tap(".now-what", "");
+  await sleep(200);
+  await tap(".ch-kind", "Ear training");
+  await sleep(700);
+  await shot(page, "ear-page");
+  const wide = () => page.evaluate(() => [...document.querySelectorAll(".ep *")].filter((e) => !e.closest(".ep-kinds") && e.getBoundingClientRect().right > innerWidth + 1).length);
+  await tap(".ep-main", "");
+  await sleep(600);
+  if (!/^New: /.test(await page.$eval(".ep-say h1", (e) => e.textContent))) problems.push("ear page: the first swara isn't shown first");
+  for (let i = 0; i < 4 && (await page.$(".ep-key.glow")); i++) { // up to three are new at first
+    await page.evaluate(() => document.querySelector(".ep-key.glow")?.click());
+    await sleep(900);
+  }
+  await page.evaluate(() => document.querySelector(".ep-key:not(:disabled):not([aria-label^=Sa])")?.click());
+  await sleep(300);
+  await shot(page, "ear-page-answered");
+  if (!/1 right/.test(await page.$eval(".ep-foot span", (e) => e.textContent))) problems.push("ear page: an answer wasn't counted");
+  for (const name of ["Phrases", "Komal", "Play or sing", "Intervals", "Major", "Raags", "Taals"]) {
+    await tap(".ep-kinds button", name);
+    await sleep(350);
+    if (await wide()) problems.push(`ear page, ${name}: runs off the screen`);
+    if (!(await page.$(".ep-say h1"))) problems.push(`ear page, ${name}: nothing there`);
+  }
+  await ctx.close();
+}
+
 // 3. chess: "Show me", then make the shown move
 {
   const { page, ctx } = await open("?only=puzzle", "puzzle");

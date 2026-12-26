@@ -1,0 +1,27 @@
+/* "What to show": the sheet behind the button at the top. */
+.sheet.ch { max-height: 86dvh; padding-top: 6px; outline: none; overscroll-behavior: contain; }
+.sheet.ch h3 { margin: 16px 2px 8px; font-size: 1rem; font-weight: 600; color: var(--muted); }
+.ch button { border: 0; text-align: left; color: var(--ink); background: none; }
+.ch small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+.ch-moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ch-moods button { background: var(--glass); border-radius: 12px; padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.ch-moods [aria-checked="true"], .ch-parts [aria-current] { background: var(--ink); color: #14121f; }
+.ch-moods [aria-checked="true"] small { color: #4a4660; }
+.ch-kinds { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; column-gap: 6px; }
+.ch-kind { display: grid; grid-template-columns: 32px 1fr; align-content: center; column-gap: 6px; min-height: 58px; padding: 6px 8px; border-radius: 12px; }
+.ch-kind > span { grid-row: 1 / 3; align-self: center; font-size: 1.35rem; }
+.ch-kind b, .ch-kind small { grid-column: 2; }
+.ch-kind.open, .ch-kind[aria-current] { background: var(--glass-strong); }
+.ch-kind.wide { grid-column: 1 / -1; background: #143029; min-height: 66px; padding: 8px 14px; margin-bottom: 4px; }
+.ch-kind.wide small { color: #a9b8b1; }
+.ch-parts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 12px; }
+.ch-parts button { background: var(--glass); border-radius: 999px; min-height: 44px; padding: 0 15px; }
+
+/* the button itself */
+.now { flex: 1; min-width: 0; display: flex; gap: 6px; }
+.now button { border: 0; background: var(--glass); height: 40px; border-radius: 999px; }
+.now-what { min-width: 0; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.now-what span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-what svg { width: 12px; height: 8px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.now-all { width: 40px; flex: none; }
+button.chip { border: 0; background: none; text-align: left; min-height: 46px; padding: 0 4px; }

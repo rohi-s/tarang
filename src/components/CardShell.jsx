@@ -9,7 +9,7 @@ import { act } from "../activity/tracker.js";
 const INTERACTIVE = "button, a, input, select, label, [data-nolike]";
 
 /** One full-screen card: the module's content plus like / save / source, and double-tap to like. */
-export default function CardShell({ card, state, active, onNext, standalone = false }) {
+export default function CardShell({ card, state, active, onNext, onKind, standalone = false }) {
   const mod = moduleById(card.kind);
   const [hearts, setHearts] = useState([]);
   const [sheet, setSheet] = useState(false);
@@ -37,6 +37,7 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
   // a sound-only card while muted: say what it is, and offer to turn sound on
   const locked = mod?.sound === "required" && state.settings.muted;
   const Card = mod?.Card;
+  const Chip = onKind ? "button" : "span"; // in the feed it opens "only this" at its kind
   return (
     <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}
       onPointerDown={(e) => { if (active && e.target.closest(".card-body")) act("touches"); }}
@@ -56,7 +57,7 @@ export default function CardShell({ card, state, active, onNext, standalone = fa
       </div>
       {canAct && (
         <footer className="card-bar">
-          <span className="chip">{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : card.check ? " · quick check" : card.review ? " · review" : ""}</span>
+          <Chip className="chip" {...(onKind ? { onClick: () => onKind(card.kind), "aria-label": `${mod.label}: only this?` } : {})}>{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : card.check ? " · quick check" : card.review ? " · review" : ""}</Chip>
           <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => { act(liked ? "unlike" : "like"); dispatch((s) => toggleLike(s, card)); }}>{liked ? "❤️" : "🤍"}</button>
           <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => { act(saved ? "unsave" : "save"); dispatch((s) => toggleSave(s, card)); }}>{saved ? "🔖" : "📑"}</button>
           <button className="act" aria-label={T.source} onClick={() => { act("info"); setSheet(true); }}>ⓘ</button>

@@ -3,7 +3,7 @@ import { dispatch, getState } from "../store.js";
 import { seeCard, readCard, readMs, teaches } from "../lib/state.js";
 import { bumpMissed } from "../lib/mastery.js";
 import { stopAll } from "../audio/engine.js";
-import { nextCard } from "../feed/next.js";
+import { nextCard, onlyOf } from "../feed/next.js";
 import { onPacks } from "../packs.js";
 import CardShell from "./CardShell.jsx";
 import { showCard } from "../activity/tracker.js";
@@ -11,7 +11,7 @@ import { showCard } from "../activity/tracker.js";
 const AHEAD = 2; // cards made ahead of the one on screen (few, so new packs mix in quickly)
 const IDLE_RESET = 10 * 60000; // a new session after 10 minutes away
 
-export default function Feed({ state, paused }) {
+export default function Feed({ state, paused, onKind }) {
   const session = useRef({ start: Date.now(), breaks: 0, hiddenAt: 0 });
   const [cards, setCards] = useState(() => {
     const out = [];
@@ -48,6 +48,21 @@ export default function Feed({ state, paused }) {
     if (muted !== prevMuted.current) { prevMuted.current = muted; refresh(); }
   }, [muted, refresh]);
 
+  // another choice at the top: "only this" (or back to everything) starts with the card on screen, a mood with the next
+  const only = JSON.stringify(onlyOf(state.settings));
+  const chosen = useRef({ only, mood: state.settings.mood });
+  useEffect(() => {
+    const before = chosen.current;
+    chosen.current = { only, mood: state.settings.mood };
+    if (before.only !== only) {
+      setCards((cs) => {
+        const out = cs.slice(0, active);
+        for (let i = 0; i <= AHEAD; i++) out.push(nextCard(getState(), out, session.current));
+        return out;
+      });
+    } else if (before.mood !== state.settings.mood) refresh();
+  }, [only, state.settings.mood]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onScroll = () => {
     const el = box.current;
     // the real card height (on a phone it's fractional, e.g. 853.33 px, while clientHeight rounds)
@@ -68,7 +83,7 @@ export default function Feed({ state, paused }) {
         return n;
       });
     }
-  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, cards[active]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // read, and not only on screen: it stayed there long enough with the app in front, or you tapped something
   // on it. Until then nothing is asked about it (user's ask: a card swiped past fast was not read)
@@ -112,7 +127,7 @@ export default function Feed({ state, paused }) {
     <main className="feed" ref={box} onScroll={onScroll} aria-label="Feed">
       {cards.map((c, i) => (
         <section key={c.id} className="slot" aria-hidden={i !== active} onClickCapture={() => { if (i === active) markRead(c); }}>
-          {Math.abs(i - active) <= 1 ? <CardShell card={c} state={state} active={i === active && !paused} onNext={next} /> : null}
+          {Math.abs(i - active) <= 1 ? <CardShell card={c} state={state} active={i === active && !paused} onNext={next} onKind={onKind} /> : null}
         </section>
       ))}
     </main>

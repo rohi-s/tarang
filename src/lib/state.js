@@ -13,7 +13,7 @@ export const VERSION = 1;
 
 export const initialState = () => ({
   v: VERSION,
-  settings: { sa: DEFAULT_SA, mood: "mix", muted: true, jokes: "clean", hinglish: false, tuning: "western" },
+  settings: { sa: DEFAULT_SA, mood: "mix", muted: true, jokes: "clean", hinglish: false, tuning: "western", only: null },
   likes: {}, // cardId → { kind, at }
   kindLikes: {}, // kind → count (tilts the feed)
   kindSeen: {}, // kind → count
@@ -22,6 +22,7 @@ export const initialState = () => ({
   stats: emptyStats(),
   chess: { rating: CHESS_START, solved: 0 },
   keyboard: { scale: "bilawal", voice: "pluck" },
+  ear: { ex: "swara", swaras: null, drone: true }, // 👂 the ear training screen: exercise, chosen swaras (null: as learned)
   jokes: { rated: {}, kinds: {} }, // 😂 your reactions (modules/joke/pick.js)
 });
 
@@ -36,6 +37,7 @@ export function migrate(raw) {
     chess: { ...base.chess, ...(raw.chess || {}) },
     keyboard: { ...base.keyboard, ...(raw.keyboard || {}) },
     jokes: { ...base.jokes, ...(raw.jokes || {}) },
+    ear: { ...base.ear, ...(raw.ear || {}) },
   };
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";
@@ -151,6 +153,13 @@ export function answer(state, card, correct, rng = Math.random, { ms = 0, now = 
     else if (card.again || card.check) stats = dropMissed(stats, card.data.qkey);
   }
   return { ...state, stats };
+}
+
+/** An answer on a practice screen: what you know changes, but nothing is queued for the feed. */
+export function practised(state, topics, correct, { ms = 0, now = Date.now() } = {}) {
+  if (!topics?.length) return state;
+  const stats = recordAnswer(state.stats, topics, correct, now);
+  return { ...state, stats: recall(stats, topics, { correct, sure: correct && ms < SURE_MS }, now) };
 }
 
 /** "Knew it" / "Was a guess" after a right answer: re-rate it (and queue or clear its re-check). */

@@ -1,0 +1,39 @@
+/* Pictures: counted cross stitch. Cream cloth on a rani pink sari, one indigo thread while you work, all the threads at the end. */
+.kind-game:has(.gm-pictures) { background: #8c1a55; }
+.gm.gm-pictures { --ink: #fff4ec; --soft: #f7cfdc; --key: #b23a78; --key-ink: #fff; --hot: #ffd98a; --sw: #f3dcc8; --sw-ink: #2c3a7d; }
+.gm-pictures .gm-rule { margin-bottom: 8px; }
+.gm-pictures .gm-say { margin: 10px 0 8px; }
+
+.gm-board.pc-board { width: min(100% + 20px, 58dvh * var(--W) / var(--H)); aspect-ratio: var(--W) / var(--H); justify-self: center; margin: 0 -10px; -webkit-touch-callout: none; }
+.pc-board svg { overflow: visible; }
+.pc-num { font: 600 54px/1 system-ui, "Noto Sans", sans-serif; fill: #fff4ec; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.pc-num.row { text-anchor: end; }
+.pc-num.set { opacity: 0.45; font-weight: 400; }
+.pc-num.on { fill: #ffd98a; opacity: 1; }
+.pc-cloth { transform-origin: 0 0; }
+.pc-grid { stroke: #cdbf9f; stroke-width: 2.5; fill: none; }
+.pc-grid.five { stroke: #9b8a64; stroke-width: 5; }
+.pc-aim { fill: #ffd98a; opacity: 0.45; }
+.pc-look { fill: none; stroke: #ffb400; stroke-width: 12; }
+.pc-bad { fill: #f0533a; fill-opacity: 0.16; stroke: #d1321c; stroke-width: 7; stroke-dasharray: 22 12; }
+.pc-stitch { stroke: #2c3a7d; fill: #2c3a7d; }
+.pc-stitch rect { stroke: none; fill-opacity: 0.3; }
+.pc-stitch path, .pc-ghost path, .pc-icon path { fill: none; stroke-width: 29; stroke-linecap: round; }
+.pc-knot { fill: #8d7a50; } .pc-knot.by { fill: #b5a57f; }
+.pc-ghost { stroke: #2c3a7d; fill: #8d7a50; opacity: 0.55; } .pc-ghost.less path { stroke: #efe5cf; }
+.pc-count circle { fill: #2c3a7d; } .pc-count text { fill: #fff; font: 700 78px/1 system-ui, sans-serif; text-anchor: middle; }
+.pc-board .pc-cells { right: 0; bottom: 0; }
+.pc-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.pc-icon path { stroke: currentColor; } .pc-icon circle { fill: currentColor; }
+.gm-pictures .gm-switch { color: #f3dcc8; }
+
+.won .pc-stitch rect { fill-opacity: 0.8; }
+.fresh .pc-cloth { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.1s; }
+.fresh .pc-ground { transition: fill 1.2s ease 0.4s; }
+.fresh .pc-stitch { transition: stroke 0.45s ease calc(0.35s + var(--late)), fill 0.45s ease calc(0.35s + var(--late)); }
+.gm-pictures.won .gm-rule { font-size: 1.7rem; font-weight: 600; line-height: 1.2; text-align: center; }
+
+@media (max-height: 780px) {
+  .gm-pictures .gm-rule { font-size: 1rem; }
+  .gm-pictures .gm-say { margin: 6px 0 4px; font-size: 0.9rem; }
+}

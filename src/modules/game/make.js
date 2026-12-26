@@ -7,6 +7,7 @@ import { makeLine, lineStart, lineDone, lineHint } from "./line.js";
 import { makeSudoku, sudokuStart, sudokuDone, sudokuHint, sudokuClash } from "./sudoku.js";
 import { makeSuns, sunsStart, sunsDone, sunsHint, sunClash } from "./suns.js";
 import { makeMines, minesStart, minesDone, minesHint, mineClash, minesProgress } from "./mines.js";
+import { makePicture, picturesStart, picturesDone, picturesHint, pictureClash, picturesProgress } from "./pictures.js";
 import { levelOf, leftBoards } from "./progress.js";
 
 const none = () => null;
@@ -16,6 +17,7 @@ export const GAMES = {
   sudoku: { label: "Sudoku", make: makeSudoku, start: sudokuStart, done: sudokuDone, hint: sudokuHint, clash: sudokuClash },
   suns: { label: "Suns and moons", make: makeSuns, start: sunsStart, done: sunsDone, hint: sunsHint, clash: sunClash },
   mines: { label: "Mines", make: makeMines, start: minesStart, done: minesDone, hint: minesHint, clash: mineClash, progress: minesProgress },
+  pictures: { label: "Pictures", make: makePicture, start: picturesStart, done: picturesDone, hint: picturesHint, clash: pictureClash, progress: picturesProgress },
 };
 export const TYPES = Object.keys(GAMES);
 
@@ -24,8 +26,15 @@ export function newGame(type, level, seed) {
 }
 const seedOf = (rng) => randInt(rng, 2 ** 31);
 
-/** Another board of one type, at the level you're at. */
-export const anotherGame = (rng, type, game) => newGame(type, levelOf(game, type), seedOf(rng));
+/** Another board of one type, at the level you're at. A picture you have had comes back only when you have had them all. */
+export function anotherGame(rng, type, game, recent = []) {
+  const level = levelOf(game, type);
+  let item = newGame(type, level, seedOf(rng));
+  if (!item.board.name) return item;
+  const had = new Set([...(game?.seen || []), ...(game?.boards || []).map((b) => b.item.board?.name), ...[...recent].map((id) => String(id).split("-")).filter(([t]) => t === type).map(([, l, s]) => newGame(type, Number(l), parseInt(s, 36)).board.name)]);
+  for (let k = 0; k < 540 && had.has(item.board.name); k++) item = newGame(type, Math.max(1, Math.min(5, level + [0, -1, 1, -2, 2, -3, 3, -4, 4][Math.floor(k / 60)])), seedOf(rng));
+  return item;
+}
 
 /**
  * The next card. ctx: { games: state.game, recent: ids of the cards just before }.
@@ -34,12 +43,12 @@ export const anotherGame = (rng, type, game) => newGame(type, levelOf(game, type
 export function makeGame(rng, ctx = {}, variant, now = Date.now()) {
   const [want, lv] = String(variant || "").split("-");
   const wrap = (item, more) => ({ item, label: GAMES[item.type].label, ...more });
-  if (GAMES[want]) return wrap(newGame(want, Number(lv) || levelOf(ctx.games, want), seedOf(rng)));
+  if (GAMES[want]) return wrap(lv ? newGame(want, Number(lv), seedOf(rng)) : anotherGame(rng, want, ctx.games, ctx.recent));
   // a board you left half done comes back, sometimes, for a few days
   const left = leftBoards(ctx.games, ctx.recent, now);
   if (left.length && rng() < 0.5) return wrap(pick(rng, left).item, { back: true });
   // not one of the two kinds you had last
   const last = [...(ctx.recent || [])].map((id) => String(id).split("-")[0]).filter((t) => GAMES[t]).slice(-2);
   const type = pick(rng, TYPES.filter((t) => !last.includes(t)));
-  return wrap(anotherGame(rng, type, ctx.games));
+  return wrap(anotherGame(rng, type, ctx.games, ctx.recent));
 }

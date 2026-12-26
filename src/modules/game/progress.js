@@ -28,6 +28,7 @@ export function finishBoard(state, item, cells, hints = 0, now = Date.now()) {
   const again = boardOf(state, item.id)?.done;
   const s = keepBoard(state, item, cells, hints, now);
   s.game.boards[0].done = true;
+  if (item.board?.name) s.game.seen = [...(s.game.seen || []).filter((n) => n !== item.board.name), item.board.name]; // pictures: not the same one soon
   if (again) return s;
   return { ...s, game: { ...s.game, level: { ...s.game.level, [item.type]: nextLevel(s.game.level[item.type], hints) } } };
 }

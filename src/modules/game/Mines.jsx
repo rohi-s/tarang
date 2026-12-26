@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OPEN, MARK, fieldOf, near, minesTap, minesLeft } from "./mines.js";
 import { contour, loopsPath } from "./contour.js";
 import { stonePath } from "./shapes.js";
+import Switch from "./Switch.jsx";
 import "./mines.css";
 
 const HOLD = 320; // ms
@@ -144,10 +145,10 @@ export default function Mines({ board, cells, done, look, news, bad, last, onPla
           ))}
         </div>
       </div>
-      <div className="mn-mode" role="group" aria-label="What a tap does">
-        <button aria-pressed={!mode} onClick={() => setMode(false)} aria-label="Tap opens"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="16" width="68" height="68" rx="14" className="mn-hole" /><text x="50" y="50" dy="0.35em">1</text></svg></button>
-        <button aria-pressed={mode} onClick={() => setMode(true)} aria-label={`Tap marks mines, ${left} left`}><svg viewBox="14 8 72 80" aria-hidden="true"><Buoy /></svg><span>{left}</span></button>
-      </div>
+      <Switch value={mode} onChange={setMode} options={[
+        { value: false, label: "Tap opens", icon: <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="16" width="68" height="68" rx="14" className="mn-hole" /><text x="50" y="50" dy="0.35em">1</text></svg> },
+        { value: true, label: `Tap marks mines, ${left} left`, icon: <><svg viewBox="14 8 72 80" aria-hidden="true"><Buoy /></svg><span>{left}</span></> },
+      ]} />
     </>
   );
 }

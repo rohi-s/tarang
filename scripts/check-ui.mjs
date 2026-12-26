@@ -274,7 +274,7 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
     "sign:hello": learned, "raag:yaman": { ...learned, level: 1, days: [day(now - D)], learnedAt: undefined, due: now - 1000 },
     "key:D": { level: 0, met: now - D, last: now - D, due: now - 1000, days: [], lapses: 2 },
   };
-  const seed = { stats: { memory, topics: {}, missed: [], seen: 0 }, chess: { rating: 1080, solved: 4, history: [{ t: now - D, r: 1040 }, { t: now - 1000, r: 1080 }] } };
+  const seed = { stats: { memory, topics: {}, missed: [], seen: 0, onlyRead: true }, chess: { rating: 1080, solved: 4, history: [{ t: now - D, r: 1040 }, { t: now - 1000, r: 1080 }] } };
   let { page, ctx } = await open("?only=you", "you", seed);
   await page.waitForSelector(".slot[aria-hidden=false] .you", { timeout: 10000 }).catch(() => problems.push("you: no 🌱 card"));
   const head = await page.$eval(".slot[aria-hidden=false] .you .prompt", (e) => e.textContent).catch(() => "");

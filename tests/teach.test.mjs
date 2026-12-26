@@ -4,7 +4,7 @@ import { TEACHERS, genTaal, raagCheck, teachShare } from "../src/modules/learn/t
 import { makeLearn } from "../src/modules/learn/gen.js";
 import { SA_CHOICES } from "../src/lib/music.js";
 import { emptyStats, dueMissed } from "../src/lib/mastery.js";
-import { initialState, seeCard, answer } from "../src/lib/state.js";
+import { initialState, seeCard, readCard, answer } from "../src/lib/state.js";
 import { makeRng } from "../src/lib/rng.js";
 import { RAAGS } from "../src/data/raags.js";
 import { TAALS } from "../src/data/taals.js";
@@ -73,13 +73,13 @@ test("raag checks are right and their wrong options differ", () => {
   }
 });
 
-test("seeing a teach card queues its quick check once; answering it right clears it", () => {
+test("reading a teach card queues its quick check once; answering it right clears it", () => {
   const rng = makeRng(9);
   const teach = { id: "c1", kind: "learn", data: TEACHERS[0].gen(rng, ctxFor("D")) };
-  let s = seeCard(initialState(), teach, () => 0);
+  let s = readCard(initialState(), teach, () => 0);
   assert.equal(s.stats.missed.length, 1);
   assert.equal(s.stats.missed[0].card.check, true);
-  s = seeCard(s, teach, () => 0); // seen again (e.g. from Saved): not queued twice
+  s = readCard(s, teach, () => 0); // read again (e.g. from Saved): not queued twice
   assert.equal(s.stats.missed.length, 1);
   for (let i = 0; i < 12; i++) s = seeCard(s, { id: `x${i}`, kind: "puzzle", data: {} });
   const due = dueMissed(s.stats);

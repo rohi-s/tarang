@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { meet, recall, rerate, entryOf, status, dueReviews, recallNote, weekSummary, isLearned, dayOf, INTERVAL_DAYS } from "../src/lib/memory.js";
 import { emptyStats } from "../src/lib/mastery.js";
-import { initialState, seeCard, answer, rateRecall, rateTeach } from "../src/lib/state.js";
+import { initialState, migrate, seeCard, readCard, readMs, answer, rateRecall, rateTeach } from "../src/lib/state.js";
 
 const H = 3600000, D = 24 * H;
 const T0 = new Date(2026, 11, 14, 10, 0).getTime(); // a morning, local time
@@ -103,7 +103,7 @@ test("week summary counts by family, learned this week, and tricky topics", () =
 test("state: teach card meets its follow-up topics; slow right answers come back; ratings move checks", () => {
   const follow = { type: "sign-watch", qkey: "sg:hello", topics: [sign] };
   const teach = { id: "t", kind: "sign", data: { teach: true, followUp: follow } };
-  let st = seeCard(initialState(), teach, () => 0, T0);
+  let st = readCard(seeCard(initialState(), teach, T0), teach, () => 0, T0);
   assert.equal(entryOf(st.stats, sign).level, 0);
   const due0 = st.stats.missed[0].due;
   st = rateTeach(st, teach, false);
@@ -117,6 +117,48 @@ test("state: teach card meets its follow-up topics; slow right answers come back
   st = rateRecall(st, check, true, () => 0, T0 + 61000);
   assert.equal(entryOf(st.stats, sign).level, 1);
   assert.ok(!st.stats.missed.some((m) => m.card.data.qkey === "sg:hello"));
+});
+
+test("a teach card you swiped past was not read: nothing is met, and nothing is asked about it", () => {
+  const follow = { type: "sign-watch", qkey: "sg:hello", topics: [sign] };
+  const teach = { id: "t", kind: "sign", data: { teach: true, title: "New sign: hello", body: ["One.", "Two."], followUp: follow, meets: ["sign:bye"] } };
+  let st = initialState();
+  for (let i = 0; i < 20; i++) st = seeCard(st, { ...teach, id: `t${i}` }, T0);
+  assert.equal(st.stats.seen, 20);
+  assert.equal(entryOf(st.stats, sign), null);
+  assert.deepEqual(st.stats.missed, []);
+  assert.deepEqual(dueReviews(st.stats, T0 + 30 * D), []);
+  const read = readCard(st, teach, () => 0, T0);
+  assert.equal(entryOf(read.stats, sign).level, 0);
+  assert.equal(entryOf(read.stats, "sign:bye").level, 0);
+  assert.equal(read.stats.missed.length, 1);
+  assert.equal(readCard(read, teach, () => 0, T0).stats.missed.length, 1, "read again: asked once");
+  // "Not sure yet" before the time is up is an answer to having read it
+  assert.equal(rateTeach(st, teach, false).stats.missed[0].due, 24);
+  // a card that teaches nothing changes nothing
+  assert.equal(readCard(st, { id: "p", kind: "puzzle", data: {} }), st);
+  assert.equal(readMs(teach), 3000);
+  assert.equal(readMs({ data: { title: "x", body: [Array(40).fill("word").join(" ")] } }), 1500 + 41 * 120);
+  assert.equal(readMs({ data: { body: [Array(400).fill("word").join(" ")] } }), 9000);
+});
+
+test("once, old progress forgets what was only on screen and keeps every answer", () => {
+  const met = { level: 0, met: T0, last: T0, due: T0 + H, days: [], lapses: 0 };
+  const old = {
+    stats: {
+      topics: { "key:D": { right: 0, wrong: 1, last: T0 } }, seen: 9,
+      memory: { "sign:a": met, "key:D": met, "sign:b": { ...met, level: 2, days: ["2026-12-01", "2026-12-02"] } },
+      missed: [{ due: 1, card: { check: true, data: { qkey: "a", topics: ["sign:a"] } } }, { due: 2, card: { again: true, data: { qkey: "d", topics: ["key:D"] } } }],
+    },
+  };
+  const s = migrate(old);
+  assert.deepEqual(Object.keys(s.stats.memory).sort(), ["key:D", "sign:b"]);
+  assert.deepEqual(s.stats.missed.map((m) => m.card.data.qkey), ["d"]);
+  assert.equal(s.stats.seen, 9);
+  // only once: what is met from now on was read, and stays
+  const next = migrate({ stats: { ...s.stats, memory: { ...s.stats.memory, "sign:c": met } } });
+  assert.ok(next.stats.memory["sign:c"]);
+  assert.equal(migrate(null).stats.onlyRead, true);
 });
 
 test("before you rate a right answer, the note says how it was counted (nothing looks pre-tapped)", async () => {

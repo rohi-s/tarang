@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { dispatch, getState } from "../store.js";
-import { seeCard } from "../lib/state.js";
+import { seeCard, readCard, readMs, teaches } from "../lib/state.js";
 import { bumpMissed } from "../lib/mastery.js";
 import { stopAll } from "../audio/engine.js";
 import { nextCard } from "../feed/next.js";
@@ -21,6 +21,7 @@ export default function Feed({ state, paused }) {
   const [active, setActive] = useState(0);
   const box = useRef(null);
   const seen = useRef(new Set());
+  const read = useRef(new Set());
 
   // keep AHEAD cards ready below the current one
   const topUp = useCallback((idx) => {
@@ -69,6 +70,26 @@ export default function Feed({ state, paused }) {
     }
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // read, and not only on screen: it stayed there long enough with the app in front, or you tapped something
+  // on it. Until then nothing is asked about it (user's ask: a card swiped past fast was not read)
+  const markRead = useCallback((card) => {
+    if (!teaches(card) || read.current.has(card.id)) return;
+    read.current.add(card.id);
+    dispatch((s) => readCard(s, card));
+  }, []);
+  const onScreen = cards[active];
+  useEffect(() => {
+    if (paused || !teaches(onScreen) || read.current.has(onScreen.id)) return undefined;
+    let t = 0;
+    const run = () => {
+      clearTimeout(t);
+      if (document.visibilityState === "visible") t = setTimeout(() => markRead(onScreen), readMs(onScreen));
+    };
+    run();
+    document.addEventListener("visibilitychange", run);
+    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", run); };
+  }, [onScreen?.id, paused, markRead]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const f = () => {
       const s = session.current;
@@ -90,7 +111,7 @@ export default function Feed({ state, paused }) {
   return (
     <main className="feed" ref={box} onScroll={onScroll} aria-label="Feed">
       {cards.map((c, i) => (
-        <section key={c.id} className="slot" aria-hidden={i !== active}>
+        <section key={c.id} className="slot" aria-hidden={i !== active} onClickCapture={() => { if (i === active) markRead(c); }}>
           {Math.abs(i - active) <= 1 ? <CardShell card={c} state={state} active={i === active && !paused} onNext={next} /> : null}
         </section>
       ))}

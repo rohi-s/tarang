@@ -40,8 +40,23 @@ export function migrate(raw) {
   if (!["clean", "naughty"].includes(s.settings.jokes)) s.settings.jokes = "clean";
   if (!["western", "indian"].includes(s.settings.tuning)) s.settings.tuning = "western";
   if (!Array.isArray(s.saves)) s.saves = [];
+  if (raw.stats && !raw.stats.onlyRead) s.stats = forgetUnread(s.stats);
   s.v = VERSION;
   return s;
+}
+
+/**
+ * Once, for progress from before readCard: until then every card that touched the screen counted as met, also
+ * at full swiping speed. What was never answered is forgotten, so it is shown again and not asked about.
+ */
+export function forgetUnread(stats) {
+  const answered = (t) => !!stats.topics?.[t];
+  return {
+    ...stats,
+    onlyRead: true,
+    memory: Object.fromEntries(Object.entries(stats.memory || {}).filter(([t, e]) => answered(t) || e.level > 0 || e.days?.length || e.lapses)),
+    missed: (stats.missed || []).filter((m) => !m.card?.check || (m.card.data?.topics || []).some(answered)),
+  };
 }
 
 export function setSetting(state, key, value) {
@@ -78,11 +93,28 @@ export function updateSaved(state, cardId, patch) {
   return { ...state, saves: state.saves.map((s) => (s.card.id === cardId ? { ...s, card: { ...s.card, data: { ...s.card.data, ...patch } } } : s)) };
 }
 
-/** A card came on screen. */
-export function seeCard(state, card, rng = Math.random, now = Date.now()) {
+/** A card came on screen. That says nothing about whether it was read: see readCard. */
+export function seeCard(state, card, now = Date.now()) {
   let stats = countSeen(state.stats);
-  // a teach card: its topics are met (not learned), and its quick check comes back a few cards later
-  // (only the first time it's seen)
+  if (card.kind === "you") stats = { ...stats, youAt: now };
+  return {
+    ...state,
+    kindSeen: { ...state.kindSeen, [card.kind]: (state.kindSeen[card.kind] || 0) + 1 },
+    stats,
+  };
+}
+
+/** Does this card teach something that is asked about later? */
+export const teaches = (card) => !!(card?.data?.followUp || card?.data?.meets?.length);
+
+/**
+ * A teach card was read: it stayed on screen long enough (readMs), or something on it was tapped. Only
+ * then are its topics met and its quick check queued. A card you swiped past is as if it never came: it
+ * can come again, and nothing is asked about it.
+ */
+export function readCard(state, card, rng = Math.random, now = Date.now()) {
+  let stats = state.stats;
+  // its topics are met (not learned), and its quick check comes back a few cards later (only the first time)
   const f = card.data?.followUp;
   if (f?.topics) stats = meet(stats, f.topics, now);
   // a teach card that shows several things at once (the spots on a violin string) meets them all
@@ -90,12 +122,14 @@ export function seeCard(state, card, rng = Math.random, now = Date.now()) {
   if (f?.qkey && !card.check && !stats.missed.some((m) => m.card.data?.qkey === f.qkey)) {
     stats = queueMissed(stats, { kind: card.kind, data: f, check: true }, rng);
   }
-  if (card.kind === "you") stats = { ...stats, youAt: now };
-  return {
-    ...state,
-    kindSeen: { ...state.kindSeen, [card.kind]: (state.kindSeen[card.kind] || 0) + 1 },
-    stats,
-  };
+  return stats === state.stats ? state : { ...state, stats };
+}
+
+/** How long a teach card must stay on screen to count as read: a quick look at each word, 3 to 9 s. */
+export function readMs(card) {
+  const d = card?.data || {};
+  const words = [d.title].concat(d.body || []).filter((s) => typeof s === "string").join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(3000, Math.min(9000, 1500 + words * 120));
 }
 
 /**
@@ -128,10 +162,11 @@ export function rateRecall(state, card, sure, rng = Math.random, now = Date.now(
   return { ...state, stats };
 }
 
-/** "Got it" / "Not sure yet" on a teach card: its quick check comes later or sooner. */
-export function rateTeach(state, card, sure) {
+/** "Got it" / "Not sure yet" on a teach card: it was read, and its quick check comes later or sooner. */
+export function rateTeach(before, card, sure) {
   const key = card.data?.followUp?.qkey;
-  if (!key) return state;
+  if (!key) return before;
+  const state = readCard(before, card);
   const s = state.stats;
   return { ...state, stats: { ...s, missed: s.missed.map((m) => (m.card.data?.qkey === key ? { ...m, due: s.seen + (sure ? 9 : 4) } : m)) } };
 }

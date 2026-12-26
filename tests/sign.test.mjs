@@ -4,7 +4,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { makeSign, met, videoPath } from "../src/modules/sign/gen.js";
 import { emptyStats, recordAnswer } from "../src/lib/mastery.js";
-import { initialState, seeCard } from "../src/lib/state.js";
+import { initialState, readCard } from "../src/lib/state.js";
 import { makeRng } from "../src/lib/rng.js";
 
 const asl = JSON.parse(readFileSync(new URL("../public/packs/asl.json", import.meta.url)));
@@ -40,7 +40,7 @@ test("seeing teach cards makes signs 'met'; watch questions then come from them,
   for (let i = 0; i < 6; i++) {
     const d = makeSign(rng, { stats: state.stats, recent }, asl, "teach-sign");
     recent.add(d.followUp.qkey);
-    state = seeCard(state, { id: `t${i}`, kind: "sign", data: d });
+    state = readCard(state, { id: `t${i}`, kind: "sign", data: d });
   }
   const metIds = asl.signs.filter((s) => met(state.stats, `sign:${s.id}`)).map((s) => s.sb);
   assert.equal(metIds.length, 6);

@@ -5,7 +5,8 @@
 
 import { keyTier } from "./music.js";
 
-export const emptyStats = () => ({ topics: {}, missed: [], seen: 0, memory: {} });
+// onlyRead: "met" means read, not swiped past (see readCard in state.js)
+export const emptyStats = () => ({ topics: {}, missed: [], seen: 0, memory: {}, onlyRead: true });
 
 /** Record an answer for one or more topic keys (e.g. "key:Bb", "sa:G", "thaat:kafi"). */
 export function recordAnswer(stats, topics, correct, now = Date.now()) {

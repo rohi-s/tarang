@@ -467,6 +467,49 @@ for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-k
   await ctx.close();
 }
 
+// 4h. look and place: the picture loads, a touch goes into the painting and out again, both maps take an answer
+{
+  const paintings = JSON.parse(readFileSync(new URL("../public/packs/look.json", import.meta.url))).paintings;
+  const places = JSON.parse(readFileSync(new URL("../public/packs/places.json", import.meta.url))).places;
+  const longest = (list) => [...list].sort((a, b) => b.text.length - a.text.length)[0].id;
+  const fits = async (page, t) => {
+    for (const [w, h] of [[360, 740], [412, 915]]) {
+      await page.setViewport({ width: w, height: h, deviceScaleFactor: 2 }); await sleep(300);
+      const bad = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll("h2, p, button, img")].some((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }); });
+      if (bad) problems.push(`${t}: doesn't fit ${w}×${h}`);
+    }
+  };
+  const loads = (page, t, sel) => page.waitForFunction((s) => { const i = document.querySelector(`.slot[aria-hidden=false] ${s}`); return i?.complete && i.naturalWidth > 0; }, { timeout: 25000 }, sel).catch(() => problems.push(`${t}: the picture didn't load`));
+  for (const v of [longest(paintings), "india"]) {
+    const t = `look-${v}`;
+    const { page, ctx } = await open(`?only=look&variant=${v}`, t);
+    await loads(page, t, ".lk-pic img");
+    await fits(page, t);
+    await shot(page, t);
+    await page.click(".slot[aria-hidden=false] .lk-pic");
+    await sleep(700);
+    if (!(await page.$(".zoom .zoom-credit"))) problems.push(`${t}: a touch doesn't open the painting`);
+    await shot(page, `${t}-zoom`);
+    await page.click(".zoom-close").catch(() => {});
+    await sleep(700);
+    if (await page.$(".zoom")) problems.push(`${t}: the close button doesn't close it`);
+    await ctx.close();
+  }
+  for (const map of ["world", "india"]) {
+    const t = `place-${map}`;
+    const { page, ctx } = await open(`?only=place&variant=${longest(places.filter((p) => p.map === map))}`, t);
+    await loads(page, t, ".pl-photo img");
+    await fits(page, t);
+    if (await page.$(".slot[aria-hidden=false] .pl-told")) problems.push(`${t}: the answer shows before a tap`);
+    await shot(page, t);
+    for (let i = 0; i < (map === "world" ? 2 : 1); i++) { await page.click(".slot[aria-hidden=false] .pl-map"); await sleep(900); }
+    if (!(await page.$(".slot[aria-hidden=false] .pl-told .pl-where b"))) problems.push(`${t}: no distance after answering`);
+    await fits(page, t);
+    await shot(page, `${t}-answered`);
+    await ctx.close();
+  }
+}
+
 // 5. pages
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {
   const { page, ctx } = await open(hash, name);

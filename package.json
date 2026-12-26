@@ -18,7 +18,9 @@
     "activity:report": "node scripts/activity-report.mjs",
     "pack:spark": "node scripts/build-spark-pack.mjs",
     "pack:clips": "node scripts/build-clips-pack.mjs",
-    "pack:poems": "node scripts/build-poetry-pack.mjs"
+    "pack:poems": "node scripts/build-poetry-pack.mjs",
+    "pack:look": "node scripts/build-look-pack.mjs",
+    "pack:places": "node scripts/build-places-pack.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

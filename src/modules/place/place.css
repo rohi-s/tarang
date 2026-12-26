@@ -1,0 +1,60 @@
+/* A page from a school atlas: the photograph as its plate, the map in printed colours, the words on the same paper. */
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url("../../assets/fonts/alegreya-sans-medium.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 800; src: url("../../assets/fonts/alegreya-sans-extrabold.woff2") format("woff2"); font-display: swap; }
+
+.kind-place { background: #14282e; --paper: #f5ecd7; --ink: #1f2b2d; --sea: #a9cbd4; --red: #b5301c; }
+.kind-place .card-body > .place { max-width: none; }
+.kind-place .card-bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(66px + env(safe-area-inset-bottom)); background: #14282e; }
+.kind-place .chip { color: #c4d3d4; }
+.place {
+  position: absolute; inset: 0 0 calc(66px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink); font-family: "Alegreya Sans", "Noto Sans", system-ui, sans-serif; font-weight: 500;
+}
+
+.pl-photo { flex: 1 1 0; min-height: 0; background: #0d1b1f; color: #dfe8e8; display: grid; place-items: center; overflow: hidden; }
+.pl-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-photo p { margin: 56px 24px 0; text-align: center; }
+
+.pl-ask { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 18px; }
+.pl-ask h2 { margin: 0; font-size: 1.38rem; font-weight: 800; line-height: 1.15; }
+.pl-ask p { margin: 1px 0 0; font-size: 1.04rem; line-height: 1.25; color: #4a5a5b; }
+.pl-btn { flex: none; min-height: 44px; padding: 0 14px; border: 1.5px solid #8b9691; border-radius: 6px; background: transparent; color: var(--ink); font-size: 1.04rem; font-weight: 500; }
+.pl-btn:active { background: rgba(31, 43, 45, 0.1); }
+
+.pl-map { flex: none; height: 228px; background: var(--sea); overflow: hidden; cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.on-india .pl-map { height: min(318px, 40dvh); }
+.pl-map svg { display: block; }
+.pl-land { transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.3, 1); }
+.pl-land path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.pl-land .land { fill: #f3e6c4; stroke: #6f8783; stroke-width: 0.9px; }
+.pl-land .near { fill: #d5d9c8; }
+.pl-land .lines { fill: none; stroke: #c3ad82; stroke-width: 0.9px; }
+.pl-marks .gap { stroke: var(--ink); stroke-width: 1.8px; stroke-dasharray: 2 5; stroke-linecap: round; }
+.pl-marks .guess { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4px; }
+.pl-marks .true { fill: var(--red); }
+.pl-marks .true-halo { fill: none; stroke: var(--red); stroke-width: 2px; }
+
+.shown .pl-map, .shown.on-india .pl-map { height: clamp(150px, 26dvh, 230px); cursor: default; }
+.pl-told { flex: none; padding: 12px 18px 14px; }
+.pl-told > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.pl-told h2 { margin-top: 0; margin-bottom: 0; font-size: 1.7rem; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.pl-where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin-top: 3px; margin-bottom: 7px; font-size: 1.08rem; line-height: 1.3; color: #4a5a5b; }
+.pl-where b { font-weight: 800; color: var(--red); }
+.pl-where b.good { color: #1c6244; }
+.pl-text { margin-top: 0; margin-bottom: 0; font-size: 1.1rem; line-height: 1.36; text-wrap: pretty; }
+
+@media (max-height: 780px) {
+  .pl-map { height: 196px; }
+  .on-india .pl-map { height: 250px; }
+  .shown .pl-map, .shown.on-india .pl-map { height: 148px; }
+  .pl-ask { padding: 7px 12px 7px 14px; }
+  .pl-ask h2 { font-size: 1.22rem; }
+  .pl-ask p, .pl-btn { font-size: 0.98rem; }
+  .pl-told { padding: 9px 14px 10px; }
+  .pl-told h2 { font-size: 1.42rem; }
+  .pl-where { font-size: 1rem; margin-bottom: 4px; }
+  .pl-text { font-size: 1.01rem; line-height: 1.3; }
+}
+/* a screen wider than the drawing: the map keeps to the middle */
+@media (min-width: 700px) { .on-india .pl-map { width: 620px; align-self: center; } }
+@media (prefers-reduced-motion: reduce) { .pl-land { transition: none; } }

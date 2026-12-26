@@ -2,13 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeRng } from "../src/lib/rng.js";
 import { GAMES, TYPES, newGame, makeGame } from "../src/modules/game/make.js";
-import { levelOf, nextLevel, keepBoard, finishBoard, boardOf, leftBoards, START_LEVEL } from "../src/modules/game/progress.js";
+import { levelOf, nextLevel, keepBoard, finishBoard, boardOf, leftBoards, points, START_LEVEL } from "../src/modules/game/progress.js";
 import { crownTap, crownClash, ruledOut, CROWN, DOT, STONES } from "../src/modules/game/crowns.js";
 import { drawTo, openSides, randomPath } from "../src/modules/game/line.js";
 import { sunClash, sunTap } from "../src/modules/game/suns.js";
-import { sudokuClash, sudokuPut, boxOf } from "../src/modules/game/sudoku.js";
+import { sudokuClash, sudokuPut, boxOf, sudokuSolve, sudokuStep, candidates, pencil, tidy, geo, bits, wrongAt } from "../src/modules/game/sudoku.js";
+import { BOARDS } from "../src/modules/game/sudoku-boards.js";
 import { outline, stonePath, threadPath } from "../src/modules/game/shapes.js";
-import { initialState, migrate } from "../src/lib/state.js";
+import { initialState, migrate, togglePin } from "../src/lib/state.js";
 import { creditsFor } from "../src/modules/credits.js";
 
 const SEEDS = 60; // per level, five levels of each: 300 boards of every kind
@@ -226,7 +227,7 @@ test("one line: goes on, goes back, stops at walls and at a number whose turn it
 });
 
 test("suns and sudoku: broken rules are named", () => {
-  const p = { given: Array(36).fill(0), signs: [[0, 6, 1]] };
+  const p = { n: 6, given: Array(36).fill(0), signs: [[0, 6, 1]] };
   const c = Array(36).fill(0);
   c[1] = c[2] = c[3] = 1;
   assert.match(sunClash(p, c).why, /Three suns/);
@@ -289,7 +290,7 @@ test("a board is kept as you left it, and counts once when it is finished", () =
 });
 
 test("state from before the games gets the default, and nonsense is repaired", () => {
-  assert.deepEqual(migrate({ settings: {} }).game, { level: {}, boards: [], nagari: false });
+  assert.deepEqual(migrate({ settings: {} }).game, { level: {}, boards: [], nagari: false, sudoku: { level: 1, check: true, best: {}, done: {} } });
   assert.deepEqual(migrate({ game: { boards: "x" } }).game.boards, []);
 });
 
@@ -303,8 +304,8 @@ test("cards: every kind comes, never the same twice running, and an unfinished b
     seen.push(d.item.type);
     assert.equal(d.label, GAMES[d.item.type].label);
   }
-  assert.deepEqual(new Set(seen), new Set(TYPES));
-  assert.ok(seen.every((t, i) => !i || t !== seen[i - 1]));
+  assert.deepEqual(new Set(seen), new Set([...TYPES, "sudoku9"]), "sudoku in both sizes");
+  assert.ok(seen.map((t) => t.replace("9", "")).every((t, i, l) => !i || t !== l[i - 1]));
   assert.equal(makeGame(rng, {}, "line-4").item.level, 4);
   const item = newGame("line", 2, 4);
   const s = keepBoard(initialState(), item, [1, 2], 0);
@@ -318,4 +319,100 @@ test("credits say how a board is made", () => {
     assert.equal(c.length, 2);
     assert.ok(!c.some((x) => /undefined/.test(x.text)));
   }
+});
+
+// ---------------- sudoku, nine by nine ----------------
+
+/** Every answer of a 9 by 9 board, at most two: plain search with masks, nothing from sudoku.js. */
+function nines(given) {
+  const rows = Array(9).fill(0), cols = Array(9).fill(0), boxes = Array(9).fill(0), cells = [...given], found = [];
+  const box = (i) => Math.floor(i / 27) * 3 + Math.floor((i % 9) / 3);
+  const flip = (i, d) => { const m = 1 << d; rows[Math.floor(i / 9)] ^= m; cols[i % 9] ^= m; boxes[box(i)] ^= m; };
+  given.forEach((d, i) => { if (d) flip(i, d); });
+  const go = () => {
+    let at = -1, free = null;
+    for (let i = 0; i < 81; i++) if (!cells[i]) {
+      const used = rows[Math.floor(i / 9)] | cols[i % 9] | boxes[box(i)], can = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !((used >> d) & 1));
+      if (!free || can.length < free.length) { at = i; free = can; if (can.length < 2) break; }
+    }
+    if (at < 0) { found.push([...cells]); return; }
+    for (const d of free) { cells[at] = d; flip(at, d); go(); flip(at, d); cells[at] = 0; if (found.length > 1) return; }
+  };
+  go();
+  return found;
+}
+const nine = [1, 2, 3, 4].flatMap((l) => Array.from({ length: 25 }, (_, s) => newGame("sudoku9", l, s * 104729 + l * 31)));
+
+test("full sudoku: exactly one answer, on every board in the list and on boards made from them", () => {
+  assert.ok(BOARDS.length === 4 && BOARDS.every((l) => l.length >= 30 && new Set(l).size === l.length));
+  for (const b of BOARDS.flat()) assert.equal(nines([...b].map(Number)).length, 1, b);
+  for (const { id, board } of nine) assert.deepEqual(nines(board.given), [board.solution], id);
+});
+
+test("full sudoku: as hard as it says, by the hardest step it needs", () => {
+  for (const { level, board: { given } } of nine) {
+    const { hardest, done } = sudokuSolve(given);
+    assert.ok(done && { 1: hardest <= 2, 2: hardest === 3, 3: hardest === 4 || hardest === 5, 4: hardest === 6 }[level], `level ${level}: ${hardest}`);
+    if (level > 1) assert.ok(!sudokuSolve(given, { 2: 2, 3: 3, 4: 5 }[level]).done, "and not without it");
+  }
+});
+
+test("full sudoku: \"Step\" alone finishes every board, and never says anything untrue", () => {
+  for (const { id, board } of nine) {
+    let cells = [...board.given], out = Array(81).fill(0), told = 0;
+    for (let n = 0; n < 200 && !cells.every(Boolean); n++) {
+      const h = GAMES.sudoku9.hint(board, cells, out);
+      assert.ok(h, `${id}: stuck`);
+      assert.ok(h.why && h.look.length);
+      if (h.off) { told++; for (const [i, m] of h.off) { assert.ok(!((m >> board.solution[i]) & 1), `${id}: rules out the right number`); assert.ok(m & ~out[i]); out[i] |= m; } }
+      else assert.equal(h.value, board.solution[h.at]);
+      cells = h.cells;
+    }
+    assert.deepEqual(cells, board.solution);
+    assert.ok(told > 0 || !id.startsWith("sudoku9-4"));
+  }
+});
+
+test("a wrong number: the step takes it away first", () => {
+  const { board } = nine[30], i = board.given.indexOf(0), bad = board.solution[i] % 9 + 1;
+  const cells = sudokuPut(board, board.given, i, bad);
+  assert.deepEqual(wrongAt(board, cells), [i]);
+  const h = GAMES.sudoku9.hint(board, cells);
+  assert.ok(h.cells[i] === 0 && h.at === i && h.value === bad);
+});
+
+test("pencil marks: on, off, and gone where a number makes them impossible", () => {
+  let notes = Array(81).fill(0);
+  for (const d of [2, 5, 9]) notes = pencil(notes, 10, d);
+  notes = pencil(pencil(notes, 13, 5), 80, 5);
+  assert.deepEqual(bits(notes[10]), [2, 5, 9]);
+  assert.deepEqual(bits(pencil(notes, 10, 5)[10]), [2, 9]);
+  const after = tidy(9, notes, 16, 5); // row 2, column 8
+  assert.deepEqual([bits(after[10]), bits(after[13]), bits(after[80])], [[2, 9], [], [5]]);
+  assert.equal(geo(9).peers[0].length, 20);
+  assert.equal(candidates(Array(81).fill(0))[0], 1022);
+  assert.equal(sudokuStep(Array(81).fill(0)), null);
+});
+
+test("points: less for a wrong number and for a step shown, kept as the best of its level, once for a board", () => {
+  const item = nine[60]; // hard
+  assert.deepEqual([points(item), points(item, { wrong: { "3:4": 1 } }), points(item, { hints: 2 }), points(item, { hints: 90 })], [300, 270, 270, 0]);
+  let s = finishBoard(initialState(), item, item.board.solution, 0, 5, { wrong: { "3:4": 1, "3:5": 1 } });
+  assert.deepEqual([s.game.sudoku.best, s.game.sudoku.done, s.game.level], [{ 3: 240 }, { 3: 1 }, {}]);
+  s = finishBoard(s, item, item.board.solution, 0, 6);
+  assert.deepEqual([s.game.sudoku.best[3], s.game.sudoku.done[3]], [240, 1]);
+  assert.equal(finishBoard(s, nine[61], nine[61].board.solution).game.sudoku.best[3], 300);
+});
+
+test("a pinned board stays as it was left, however many come after it, and is not dealt again by chance", () => {
+  const item = nine[80], card = { id: "c1", kind: "game", data: { item } }, notes = pencil(Array(81).fill(0), 4, 7);
+  let s = togglePin(initialState(), card);
+  s = keepBoard(s, item, item.board.given, 1, 10, { notes, wrong: { "1:2": 1 } });
+  for (let k = 0; k < 40; k++) s = keepBoard(s, newGame("suns", 1, k), [k]);
+  assert.equal(s.game.boards.length, 13, "twelve, and the pinned one");
+  const b = boardOf(s, item.id);
+  assert.deepEqual([b.notes[4], b.wrong, b.hints], [1 << 7, { "1:2": 1 }, 1]);
+  assert.deepEqual(boardOf(keepBoard(s, item, item.board.given, 2), item.id).notes, notes, "a move without pencil marks leaves them alone");
+  const rng = makeRng(8);
+  for (let k = 0; k < 60; k++) assert.notEqual(makeGame(rng, { games: { ...s.game, boards: [b] }, pins: s.pins }, null, 20).item.id, item.id);
 });

@@ -681,6 +681,50 @@ for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-k
 }
 });
 
+// 4g. 🔢 the full sudoku: fits, gives reasons, stays as it was left when opened from the shelf at the edge
+await section("🔢 the full sudoku and the shelf", async () => {
+  const S = ".slot[aria-hidden=false] ";
+  const { page, ctx } = await open("?only=game&variant=sudoku9-3", "sudoku9");
+  const say = (what) => problems.push(`sudoku9: ${what}`);
+  const press = (label) => page.evaluate((s, l) => { const b = [...document.querySelectorAll(`${s}.sd-keys button`)].find((x) => x.textContent.trim() === l); b?.click(); return !!b; }, S, label);
+  const click = (sel, i = 0) => page.evaluate((s, k) => document.querySelectorAll(s)[k]?.click(), S + sel, i);
+  const faces = () => page.evaluate((s) => [...document.querySelectorAll(`${s}.sd-face`)].map((x) => x.textContent || ".").join("|"), S);
+  const fits = async (when) => {
+    for (const [width, height] of [[412, 915], [360, 740]]) {
+      await page.setViewport({ width, height, deviceScaleFactor: 2 }); await sleep(250);
+      const bad = await page.evaluate((s) => { const b = document.querySelector(`${s}.card-body`); return b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll("h2, p, button, .gm-board")].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight); }); }, S);
+      if (bad) say(`doesn't fit ${width}×${height} ${when}`);
+    }
+    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 }); await sleep(200);
+  };
+  if ((await page.$$(`${S}.sd-tile`)).length !== 81) say("not 81 tiles");
+  await fits("at first");
+  // two pencil marks and a step, then away and back through the shelf: all still there
+  await click(".sd-tile.mine", 3); await press("Pencil"); await sleep(80);
+  for (const k of [1, 6]) { await click(".sd-pad button", k); await sleep(80); }
+  await press("Pencil"); await sleep(80); await press("Step"); await sleep(300);
+  if (!(await page.$eval(`${S}.gm-say`, (e) => e.textContent.trim()))) say("a step without a reason");
+  await fits("with a step shown");
+  await shot(page, "sudoku9");
+  const before = await faces();
+  await click('.act[aria-label^="Pin"]'); await sleep(500);
+  await page.reload({ waitUntil: "load" });
+  await page.waitForSelector(".sh-handle", { timeout: 8000 }).catch(() => say("no shelf after pinning")); await sleep(900);
+  await page.focus(".sh-handle"); await page.keyboard.press("Enter"); await sleep(400);
+  if (!(await page.$(".sh-room .now"))) say("the shelf doesn't open by key");
+  await shot(page, "shelf");
+  await page.keyboard.press("Enter"); await sleep(1400);
+  if (await page.$(".sh-room")) say("the shelf stays open after choosing");
+  if ((await faces()) !== before) say("not as it was left, after opening it from the shelf");
+  // steps alone finish it; then it can be unpinned, and an empty shelf is gone
+  for (let i = 0; i < 160 && !(await page.$(`${S}.sd-after`)); i++) { await press("Step"); await sleep(25); }
+  if (!(await page.$(`${S}.sd-unpin`))) say("steps alone don't finish it, or no Unpin at the end");
+  await sleep(2500); await fits("at the end"); await shot(page, "sudoku9-done");
+  await click(".sd-unpin"); await sleep(400);
+  if (await page.$(".sh-handle")) say("the shelf is still there with nothing on it");
+  await ctx.close();
+});
+
 // 4h. ✏️ games: "Show me a step" says why, and steps alone finish the board; illusions: nothing given away
 // before the answer, then the finding, a slider and the article. Both fit from 915 px down to 360×740
 await section("✏️ puzzles and 👁️ illusions", async () => {

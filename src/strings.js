@@ -4,7 +4,7 @@ export const T = {
   moods: { sharp: "🧠 Sharp", chill: "😌 Chill", mix: "🎲 Mix" },
   moodAbout: { sharp: "More to learn and solve", chill: "More music, pictures, jokes", mix: "All of it, evenly" },
   mute: "Sound off", unmute: "Sound on",
-  like: "Like", saved: "Saved", save: "Save", source: "Source and credits",
+  like: "Like", pin: "Pin to the edge", unpin: "Unpin", saved: "Saved", save: "Save", source: "Source and credits",
   menuSaved: "🔖 Saved", menuSettings: "⚙️ Settings", menuCredits: "📜 Credits and licences",
   swipe: "Swipe up",
   back: "← Back",

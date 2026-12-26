@@ -80,36 +80,6 @@
 @keyframes open-x { from { transform: scaleX(0); } }
 @keyframes open-y { from { transform: scaleY(0); } }
 
-/* ---------- sudoku: white glaze, cobalt numbers ---------- */
-.sd-board { display: grid; gap: 3px; grid-template-columns: repeat(3, 1fr) 6px repeat(3, 1fr); grid-template-rows: repeat(2, 1fr) 6px repeat(2, 1fr) 6px repeat(2, 1fr); perspective: 900px; }
-.sd-board > .sd-defs { position: absolute; width: 0; height: 0; }
-.sd-tile { position: relative; border: 0; padding: 0; background: none; min-width: 0; min-height: 0; touch-action: pan-y; transform-style: preserve-3d; font-family: Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
-.sd-face, .sd-back { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 5px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-.sd-face { background: #fbfaf5; box-shadow: inset 0 -3px 0 #d5dcE8; font-size: clamp(1.5rem, 7.6vw, 2.1rem); line-height: 1; color: #0c6f78; }
-.given .sd-face { color: #14306f; font-weight: 700; }
-.same .sd-face { background: #cfe2f4; }
-.look .sd-face { background: #dff0ea; }
-.sel .sd-face { background: #ffd95e; box-shadow: inset 0 -3px 0 #d9ac22; }
-.bad .sd-face { background: #ffe0d2; color: #a8280f; box-shadow: inset 0 0 0 3px #cf4a26; }
-.sd-back { transform: rotateY(180deg); }
-.sd-back svg { width: 100%; height: 100%; display: block; }
-.sd-tile { transition: none; }
-.turned .sd-tile { transform: rotateY(180deg); }
-.turned.fresh .sd-tile { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) var(--late); }
-.fl-ground { fill: #fbfaf5; }
-.fl-petal { fill: #1f4fae; }
-.fl-heart { fill: #8fd0d8; }
-.fl-leaf { fill: #1f8f95; }
-.fl-inner { fill: #fbfaf5; }
-.fl-eye { fill: #f2bf3a; }
-.fl-seed { fill: #14306f; }
-.fl-bud { fill: #f2bf3a; }
-.sd-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 0 0 10px; }
-.sd-pad button { min-height: 52px; border: 0; padding: 0; border-radius: 6px; background: #fbfaf5; color: #14306f; box-shadow: inset 0 -3px 0 #b9c6e0; font: 700 1.5rem/1 Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
-.sd-pad button:active { background: #ffd95e; }
-.sd-pad button.full { opacity: 0.4; }
-.gm-keys .sd-script { flex: 0 0 54px; background: none; color: var(--soft); font: 500 1.05rem/1 Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
-
 /* ---------- suns and moons: dusk, until you decide ---------- */
 .su-board { display: grid; grid-template-columns: repeat(6, 1fr); }
 .su-sq { position: relative; border: 0; padding: 0; margin: 2.5px; border-radius: 9px; min-width: 0; min-height: 0; touch-action: pan-y; }
@@ -138,9 +108,7 @@
   .gm-rule { font-size: 1.02rem; margin-bottom: 10px; }
   .gm-say { font-size: 0.94rem; margin: 8px 0 6px; }
   .gm-keys button { min-height: 46px; }
-  .sd-pad button { min-height: 46px; }
-  .sd-pad { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fresh *, .fresh .sd-tile { animation: none !important; transition: none !important; }
+  .fresh * { animation: none !important; transition: none !important; }
 }

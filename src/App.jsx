@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState, Suspense, lazy } from "react";
+import React, { useCallback, useEffect, useRef, useState, Suspense, lazy } from "react";
 import { useStore, dispatch } from "./store.js";
 import { setSetting } from "./lib/state.js";
 import { setMuted, stopAll } from "./audio/engine.js";
 import { loadPacks } from "./packs.js";
 import { T } from "./strings.js";
 import Feed from "./components/Feed.jsx";
+import Shelf from "./components/Shelf.jsx";
 import Choose, { nowShowing } from "./components/Choose.jsx";
 import { showPage } from "./activity/tracker.js";
 
@@ -20,6 +21,7 @@ export default function App() {
   const [r, setR] = useState(route);
   const [menu, setMenu] = useState(false);
   const [choose, setChoose] = useState(null); // { kind } while "what to show" is open
+  const goTo = useRef(null); // brings a card into the feed (Feed.jsx)
   const page = r[0] || "";
 
   useEffect(() => { loadPacks(); }, []);
@@ -58,7 +60,8 @@ export default function App() {
           </nav>
         )}
       </header>
-      <Feed state={state} paused={overlay} onKind={onKind} />
+      <Feed state={state} paused={overlay} onKind={onKind} goTo={goTo} />
+      {!overlay && <Shelf state={state} onOpen={(card) => goTo.current?.(card)} />}
       {choose && <Choose state={state} kind={choose.kind} onClose={() => setChoose(null)} />}
       {overlay && (
         <div className="page">

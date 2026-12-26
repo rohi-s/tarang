@@ -11,7 +11,7 @@ import { showCard } from "../activity/tracker.js";
 const AHEAD = 2; // cards made ahead of the one on screen (few, so new packs mix in quickly)
 const IDLE_RESET = 10 * 60000; // a new session after 10 minutes away
 
-export default function Feed({ state, paused, onKind }) {
+export default function Feed({ state, paused, onKind, goTo }) {
   const session = useRef({ start: Date.now(), breaks: 0, hiddenAt: 0 });
   const [cards, setCards] = useState(() => {
     const out = [];
@@ -38,6 +38,8 @@ export default function Feed({ state, paused, onKind }) {
   // even when it's on screen
   const refresh = useCallback(() => setCards((cs) => {
     const keep = cs.slice(0, cs[active]?.standIn ? active : active + 1);
+    // (a card you just asked for from the edge stays)
+    if (cs[keep.length]?.slot) keep.push(cs[keep.length]);
     while (keep.length < cs.length) keep.push(nextCard(getState(), keep, session.current));
     return keep;
   }), [active]);
@@ -83,7 +85,7 @@ export default function Feed({ state, paused, onKind }) {
         return n;
       });
     }
-  }, [active, cards[active]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, cards[active]?.slot || cards[active]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // read, and not only on screen: it stayed there long enough with the app in front, or you tapped something
   // on it. Until then nothing is asked about it (user's ask: a card swiped past fast was not read)
@@ -123,10 +125,18 @@ export default function Feed({ state, paused, onKind }) {
 
   const next = () => box.current?.scrollBy({ top: box.current.clientHeight, behavior: "smooth" });
 
+  // a card from the shelf at the edge: it comes in as the next one, and the feed goes down to it. The old place of the
+  // same card, further up, stays; so this one gets a key of its own.
+  goTo.current = (card) => {
+    if (cards[active]?.id === card.id) return;
+    if (cards[active + 1]?.id !== card.id) setCards((cs) => [...cs.slice(0, active + 1), { ...card, slot: `${card.id}@${Date.now()}` }, ...cs.slice(active + 1)]);
+    requestAnimationFrame(() => requestAnimationFrame(next));
+  };
+
   return (
     <main className="feed" ref={box} onScroll={onScroll} aria-label="Feed">
       {cards.map((c, i) => (
-        <section key={c.id} className="slot" aria-hidden={i !== active} onClickCapture={() => { if (i === active) markRead(c); }}>
+        <section key={c.slot || c.id} className="slot" aria-hidden={i !== active} onClickCapture={() => { if (i === active) markRead(c); }}>
           {Math.abs(i - active) <= 1 ? <CardShell card={c} state={state} active={i === active && !paused} onNext={next} onKind={onKind} /> : null}
         </section>
       ))}

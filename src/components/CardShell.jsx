@@ -1,6 +1,6 @@
 import React, { Component, Suspense, useRef, useState } from "react";
 import { dispatch } from "../store.js";
-import { isLiked, isSaved, toggleLike, likeOnce, toggleSave, setSetting } from "../lib/state.js";
+import { isLiked, isSaved, isPinned, toggleLike, likeOnce, toggleSave, togglePin, setSetting } from "../lib/state.js";
 import { moduleById } from "../modules/index.js";
 import { creditsFor } from "../modules/credits.js";
 import { T } from "../strings.js";
@@ -24,6 +24,7 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const liked = isLiked(state, card);
   const saved = isSaved(state, card);
+  const pinned = isPinned(state, card);
   const canAct = card.kind !== "break";
 
   const onPointerUp = (e) => {
@@ -66,6 +67,9 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
       {canAct && (
         <footer className="card-bar">
           <Chip className="chip" {...(onKind ? { onClick: () => onKind(card.kind), "aria-label": `${mod.label}: only this?` } : {})}>{mod.emoji} {mod.label}{card.data?.label ? ` · ${card.data.label}` : ""}{card.again ? " · again" : card.check ? " · quick check" : card.review ? " · review" : ""}</Chip>
+          <button className={`act ${pinned ? "on" : ""}`} aria-label={pinned ? T.unpin : T.pin} aria-pressed={pinned} onClick={() => { act(pinned ? "unpin" : "pin"); dispatch((s) => togglePin(s, card)); }}>
+            <svg className="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5h7l-1 6.2 3.2 3.3v1.8H6.3V13l3.2-3.3z M12 14.8v6" /></svg>
+          </button>
           <button className={`act ${liked ? "on" : ""}`} aria-label={T.like} aria-pressed={liked} onClick={() => { act(liked ? "unlike" : "like"); dispatch((s) => toggleLike(s, card)); }}>{liked ? "❤️" : "🤍"}</button>
           <button className={`act ${saved ? "on" : ""}`} aria-label={saved ? T.saved : T.save} aria-pressed={saved} onClick={() => { act(saved ? "unsave" : "save"); dispatch((s) => toggleSave(s, card)); }}>{saved ? "🔖" : "📑"}</button>
           <button className="act" aria-label={T.source} onClick={() => { act("info"); setSheet(true); }}>ⓘ</button>

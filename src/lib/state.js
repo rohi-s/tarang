@@ -19,12 +19,13 @@ export const initialState = () => ({
   kindSeen: {}, // kind → count
   met: {}, // deck → ids of the items you've had (lib/deck.js)
   saves: [], // [{ card, at }], newest first
+  pins: [], // the same, for what you are in the middle of: at the left edge (components/Shelf.jsx)
   stats: emptyStats(),
   chess: { rating: CHESS_START, solved: 0 },
   keyboard: { scale: "bilawal", voice: "pluck" },
   ear: { ex: "swara", swaras: null, drone: true }, // 👂 the ear training screen: exercise, chosen swaras (null: as learned)
   jokes: { rated: {}, kinds: {} }, // 😂 your reactions (modules/joke/pick.js)
-  game: { level: {}, boards: [], nagari: false }, // ✏️ logic puzzles (modules/game/progress.js)
+  game: { level: {}, boards: [], nagari: false, sudoku: { level: 1, check: true, best: {}, done: {} } }, // ✏️ logic puzzles (modules/game/progress.js)
 });
 
 /** Bring stored state up to date and drop anything malformed. */
@@ -39,13 +40,14 @@ export function migrate(raw) {
     keyboard: { ...base.keyboard, ...(raw.keyboard || {}) },
     jokes: { ...base.jokes, ...(raw.jokes || {}) },
     ear: { ...base.ear, ...(raw.ear || {}) },
-    game: { ...base.game, ...(raw.game || {}) },
+    game: { ...base.game, ...(raw.game || {}), sudoku: { ...base.game.sudoku, ...(raw.game?.sudoku || {}) } },
   };
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";
   if (!["clean", "naughty"].includes(s.settings.jokes)) s.settings.jokes = "clean";
   if (!["western", "indian"].includes(s.settings.tuning)) s.settings.tuning = "western";
   if (!Array.isArray(s.saves)) s.saves = [];
+  if (!Array.isArray(s.pins)) s.pins = [];
   if (!Array.isArray(s.game.boards)) s.game.boards = [];
   if (raw.stats && !raw.stats.onlyRead) s.stats = forgetUnread(s.stats);
   s.v = VERSION;
@@ -94,10 +96,21 @@ export function toggleSave(state, card, now = Date.now()) {
   return { ...state, saves: [{ card, at: now }, ...state.saves].slice(0, 500) };
 }
 
-/** A saved card changed (e.g. a beat you made): keep the saved copy up to date. No-op if not saved. */
+export const PINS = 24;
+export const isPinned = (state, card) => state.pins.some((s) => s.card.id === card.id);
+
+/** Pinned: within reach at the left edge, whatever else goes past, until you take it off. */
+export function togglePin(state, card, now = Date.now()) {
+  if (isPinned(state, card)) return { ...state, pins: state.pins.filter((s) => s.card.id !== card.id) };
+  return { ...state, pins: [{ card, at: now }, ...state.pins].slice(0, PINS) };
+}
+
+/** A saved or pinned card changed (a beat you made, another board): keep the copy up to date. No-op for any other card. */
 export function updateSaved(state, cardId, patch) {
-  if (!state.saves.some((s) => s.card.id === cardId)) return state;
-  return { ...state, saves: state.saves.map((s) => (s.card.id === cardId ? { ...s, card: { ...s.card, data: { ...s.card.data, ...patch } } } : s)) };
+  const has = (l) => l.some((s) => s.card.id === cardId);
+  const change = (l) => (has(l) ? l.map((s) => (s.card.id === cardId ? { ...s, card: { ...s.card, data: { ...s.card.data, ...patch } } } : s)) : l);
+  if (!has(state.saves) && !has(state.pins)) return state;
+  return { ...state, saves: change(state.saves), pins: change(state.pins) };
 }
 
 /** A card came on screen. That says nothing about whether it was read: see readCard. */

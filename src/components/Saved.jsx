@@ -2,21 +2,7 @@ import React, { useState } from "react";
 import { moduleById } from "../modules/index.js";
 import CardShell from "./CardShell.jsx";
 import { T } from "../strings.js";
-
-function titleOf(card) {
-  const d = card.data || {};
-  switch (card.kind) {
-    case "learn": return d.prompt;
-    case "puzzle": return `Chess puzzle ${d.row?.[0]} · rated ${d.row?.[3]}`;
-    case "spark": return d.item?.name || d.item?.text || d.item?.title;
-    case "listen": return d.track?.title;
-    case "poem": return d.item?.lang === "en" ? d.item.title : d.item?.lines?.[0];
-    case "song": return d.type === "song-shelf" ? d.title : d.item?.title;
-    case "game": case "illusion": return d.label;
-    case "play": return d.label;
-    default: return d.item?.title || d.item?.name || moduleById(card.kind)?.label;
-  }
-}
+import { titleOf } from "./cardFace.jsx";
 
 /** 🔖 Saved cards, newest first; tap one to open it full screen. */
 export default function Saved({ state, openId }) {

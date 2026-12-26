@@ -2,31 +2,28 @@ import React, { useEffect, useRef, useState } from "react";
 import { dispatch } from "../../store.js";
 import { act } from "../../activity/tracker.js";
 import { makeRng } from "../../lib/rng.js";
-import { updateSaved } from "../../lib/state.js";
+import { isPinned, togglePin, updateSaved } from "../../lib/state.js";
 import { GAMES, anotherGame } from "./make.js";
 import { boardOf, keepBoard, finishBoard } from "./progress.js";
 import Crowns from "./Crowns.jsx";
 import Line from "./Line.jsx";
-import Sudoku, { SudokuPad, numeral } from "./Sudoku.jsx";
+import SudokuCard from "./SudokuCard.jsx";
 import Suns from "./Suns.jsx";
 import "./game.css";
 
 const RULE = {
   crowns: () => <>One crown in every row, column and colour. No two may touch, not even at a corner.</>,
   line: (b) => <>Draw one line through every square, passing 1 to {b.stops.length} in order.</>,
-  sudoku: () => <>Every row, column and box holds each number from 1 to 6 once.</>,
   suns: () => <>Three suns and three moons in each row and column, never three alike together. <span className="gm-key">= same,</span> <span className="gm-key">× different.</span></>,
 };
 const FIRST = {
   crowns: "Tap once to rule a square out, twice for a crown.",
   line: "Start at 1 and draw with your finger.",
-  sudoku: "Tap a tile, then a number.",
   suns: "Tap a square for a sun, again for a moon.",
 };
 const END = {
   crowns: (b) => `All ${b.n} crowns are in place.`,
   line: () => "Your line, folded open into a kolam.",
-  sudoku: () => "All thirty-six are in place.",
   suns: () => "Day and night, evenly shared.",
 };
 
@@ -34,7 +31,11 @@ const END = {
 const past = new Map();
 
 /** ✏️ A small logic puzzle. What is on the board lives in the state, so it is still there when you come back. */
-export default function GameCard({ card, state, onNext }) {
+export default function GameCard(props) {
+  return props.card.data.item.type.startsWith("sudoku") ? <SudokuCard {...props} /> : <Puzzle {...props} />;
+}
+
+function Puzzle({ card, state, onNext }) {
   const [item, setItem] = useState(card.data.item);
   const { type, board } = item;
   const g = GAMES[type];
@@ -43,11 +44,9 @@ export default function GameCard({ card, state, onNext }) {
   const hints = kept?.hints || 0;
   const done = g.done(board, cells);
   const [say, setSay] = useState(null); // { text, look }
-  const [sel, setSel] = useState(null);
   const [won, setWon] = useState(null); // the square of the last move, when the board was finished just now
   const [settled, setSettled] = useState(true);
   const root = useRef(null);
-  const nagari = !!state.game.nagari;
 
   const undo = past.get(item.id) || [];
   const play = (next, { at = null, more = false, hint = 0 } = {}) => {
@@ -55,7 +54,7 @@ export default function GameCard({ card, state, onNext }) {
     // one drag is one move
     if (!more) past.set(item.id, [...(past.get(item.id) || []), cells].slice(-80));
     const end = g.done(board, next);
-    if (end) { act("game", hints + hint ? "helped" : "clean"); setWon(at ?? next.length - 1); setSel(null); }
+    if (end) { act("game", hints + hint ? "helped" : "clean"); setWon(at ?? next.length - 1); }
     dispatch((s) => (end ? finishBoard : keepBoard)(s, item, next, hints + hint));
     if (!hint) setSay(null);
     // a tap passes the sun on its way to the moon: a broken rule is named only once the finger rests
@@ -72,8 +71,7 @@ export default function GameCard({ card, state, onNext }) {
     if (!h) return;
     act("hint");
     setSettled(true);
-    if (type === "sudoku" && h.at != null) setSel(h.at);
-    setSay({ text: h.why.replaceAll("#", numeral(h.value, nagari)), look: h.look, news: h.cells.flatMap((x, i) => (x !== cells[i] ? [i] : [])) });
+    setSay({ text: h.why, look: h.look, news: h.cells.flatMap((x, i) => (x !== cells[i] ? [i] : [])) });
     play(h.cells, { at: h.at ?? h.look?.[0], hint: 1 });
   };
   const goBack = () => {
@@ -88,7 +86,6 @@ export default function GameCard({ card, state, onNext }) {
     card.data = { ...card.data, item: next };
     dispatch((s) => updateSaved(s, card.id, { item: next }));
     setSay(null);
-    setSel(null);
     setWon(null);
     setItem(next);
   };
@@ -101,24 +98,23 @@ export default function GameCard({ card, state, onNext }) {
 
   const clash = !done && settled ? g.clash(board, cells) : null;
   const untouched = cells.every((x, i) => x === g.start(board)[i]) && cells.length === g.start(board).length;
-  const text = done ? (type === "sudoku" ? "Tap the tiles to turn them back." : "") : say?.text || clash?.why.replaceAll("#", numeral(clash.value, nagari)) || (untouched ? FIRST[type] : "");
-  const Board = { crowns: Crowns, line: Line, sudoku: Sudoku, suns: Suns }[type];
+  const text = done ? "" : say?.text || clash?.why || (untouched ? FIRST[type] : "");
+  const Board = { crowns: Crowns, line: Line, suns: Suns }[type];
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>
       <Board key={item.id} item={item} board={board} cells={cells} done={done} fresh={won != null} last={won} look={done ? null : say?.look} news={say?.news} bad={clash?.bad}
-        nagari={nagari} sel={sel} setSel={setSel} onPlay={play} onSay={(t) => setSay({ text: t })} onSwipe={swipe} />
+        onPlay={play} onSay={(t) => setSay({ text: t })} onSwipe={swipe} />
       <p className={`gm-say ${clash && !say ? "clash" : ""}`} role="status">{text}</p>
-      {type === "sudoku" && (
-        <SudokuPad hidden={done} board={board} cells={cells} sel={sel} nagari={nagari} onPlay={play} onSay={(t) => setSay({ text: t })} />
-      )}
       <div className="gm-keys">
-        {done ? <button onClick={more}>One more</button> : (
+        {done ? (
+          <>
+            {isPinned(state, card) && <button onClick={() => { act("unpin"); dispatch((s) => togglePin(s, card)); }}>Unpin</button>}
+            <button onClick={more}>One more</button>
+          </>
+        ) : (
           <>
             <button onClick={goBack} disabled={!undo.length}>Undo</button>
-            {type === "sudoku" && (
-              <button className="sd-script" onClick={() => dispatch((s) => ({ ...s, game: { ...s.game, nagari: !nagari } }))} aria-label={nagari ? "Show 1 2 3" : "Show Devanagari numerals"} lang={nagari ? "en" : "hi"}>{nagari ? "123" : "१२३"}</button>
-            )}
             <button onClick={showMe}>Show me a step</button>
           </>
         )}

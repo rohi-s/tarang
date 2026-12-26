@@ -80,13 +80,15 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .kind-break { background: radial-gradient(120% 80% at 50% 20%, #166534 0%, #0f3b2a 60%, #071a12 100%); }
 
 .card-bar {
-  display: flex; align-items: center; gap: 6px; z-index: 2;
+  display: flex; align-items: center; gap: 4px; z-index: 2;
   padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
   background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.45));
 }
 .chip { flex: 1; min-width: 0; font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act { border: 0; background: var(--glass); width: 46px; height: 46px; border-radius: 50%; font-size: 1.3rem; flex: none; }
 .act.on { background: var(--glass-strong); }
+.act .pin { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.act.on .pin { fill: #ffd15c; stroke: #ffd15c; }
 .burst {
   position: fixed; z-index: 30; font-size: 88px; pointer-events: none; transform: translate(-50%, -50%);
   animation: burst 0.85s ease-out forwards;

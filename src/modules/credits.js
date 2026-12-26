@@ -1,4 +1,10 @@
 // What each card is made from, with licences, for the ⓘ sheet. Pure (no React).
+const GAME_KIND = {
+  crowns: { label: "Kind", text: "A small form of the puzzle known as Star Battle." },
+  line: { label: "Picture", text: "Drawn from your own line, after kolam: the patterns of rice flour drawn at thresholds in South India.", href: "https://en.wikipedia.org/wiki/Kolam" },
+  sudoku: { label: "Kind", text: "Sudoku on a 6 by 6 board. The flower is drawn by code, after the blue pottery of Jaipur.", href: "https://en.wikipedia.org/wiki/Blue_Pottery_of_Jaipur" },
+  suns: { label: "Kind", text: "A relative of the puzzle known as Takuzu or Binairo.", href: "https://en.wikipedia.org/wiki/Takuzu" },
+};
 export function creditsFor(card) {
   const d = card.data || {};
   switch (card.kind) {
@@ -47,6 +53,11 @@ export function creditsFor(card) {
         { label: "Sounds", text: "Synthesised in your browser (Web Audio), no recordings. Tanpura and tabla synths from Violin Sheet (MIT)." },
         ...(card.kind === "make" && card.data?.variant === "taal" ? [{ label: "Theka", text: "The traditional theka of the taal (taal table from Violin Sheet)." }] : []),
         ...(card.kind === "make" && card.data?.variant === "melody" ? [{ label: "Raag", text: "The raag's swaras, time and mood from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide)." }] : []),
+      ];
+    case "game":
+      return [
+        { label: "Board", text: "Made by Tarang on your phone. A solver checks every board: it has exactly one answer, and can be worked out step by step." },
+        ...(GAME_KIND[d.item?.type] ? [GAME_KIND[d.item.type]] : []),
       ];
     case "joke":
       return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Tarang. Not from any book or website." }];

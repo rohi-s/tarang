@@ -1,0 +1,144 @@
+/* ✏️ Small logic puzzles. Four boards, four materials: polished stones on velvet, rice flour on an earth floor,
+   glazed tiles, day and night. The ground of the whole card belongs to the board. */
+
+.kind-game { background: #0d3a3f; }
+.kind-game:has(.gm-line) { background: #75301a; }
+.kind-game:has(.gm-sudoku) { background: #17397f; }
+.kind-game:has(.gm-suns) { background: #3f2b4d; }
+
+.gm { --ink: #f3f7f2; --soft: #c5dcd8; --key: #17555b; --key-ink: #f3f7f2; --hot: #ffd98a; display: flex; flex-direction: column; color: var(--ink); }
+.gm-line { --ink: #fff3e2; --soft: #f3cdb6; --key: #97472b; --key-ink: #fff3e2; --hot: #ffe1a6; }
+.gm-sudoku { --ink: #f4f7fb; --soft: #cddaf3; --key: #2c55a8; --key-ink: #f4f7fb; --hot: #ffd95e; }
+.gm-suns { --ink: #fbf3ea; --soft: #dccbe2; --key: #5d446d; --key-ink: #fbf3ea; --hot: #ffcf70; }
+
+.gm-rule { font-size: 1.12rem; line-height: 1.38; font-weight: 550; margin: 0 0 16px; text-wrap: pretty; display: grid; align-items: end; }
+.gm-rule > span { grid-area: 1 / 1; }
+.gone { visibility: hidden; }
+.gm-board { position: relative; width: min(100%, 54dvh); margin: 0 auto; aspect-ratio: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.gm-board > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gm-say { min-height: 2.8em; margin: 12px 0 10px; line-height: 1.4; font-size: 1rem; color: var(--soft); text-wrap: pretty; }
+.gm-say.clash { color: var(--hot); }
+.gm.won .gm-say { color: var(--ink); }
+.gm-keys { display: flex; gap: 10px; }
+.gm-keys button { flex: 1; min-height: 50px; border: 0; border-radius: 8px; background: var(--key); color: var(--key-ink); font-weight: 600; }
+.gm-keys button:first-child:not(:only-child) { flex: 0 0 32%; background: none; box-shadow: inset 0 0 0 1.5px var(--key); }
+.gm-keys button:disabled { opacity: 0.5; }
+.gm-keys button:active:not(:disabled) { transform: translateY(1px); }
+
+.gm-cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.gm-cells button { border: 0; background: none; padding: 0; touch-action: pan-y; }
+
+/* ---------- crowns: seven stones, each lighter than the last ---------- */
+.cr-stone { stroke: none; }
+.st-purple { fill: #54306a; }
+.st-red { fill: #b3412f; }
+.st-blue { fill: #4579cf; }
+.st-green { fill: #469473; }
+.st-pink { fill: #e39fa9; }
+.st-yellow { fill: #efc355; }
+.st-white { fill: #f5f0e4; }
+.cr-seams { stroke: #06272b; stroke-opacity: 0.28; stroke-width: 2; fill: none; }
+.cr-crown { transform-box: view-box; transform-origin: 50px 52px; }
+.on-purple, .on-red, .on-blue { fill: #fff8e6; }
+.on-green, .on-pink, .on-yellow, .on-white { fill: #1f1a2b; }
+.cr-crown.bad { transform: scale(0.78); }
+.cr-dot { opacity: 0.38; }
+.cr-dot.mine { opacity: 0.8; }
+.cr-ring { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 14 10; paint-order: stroke; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+.cr-look { fill: none; stroke: #fff; stroke-width: 6; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+.cr-gold { fill: none; stroke: #ffd77a; stroke-width: 8; stroke-dasharray: 1; }
+.fresh .cr-gold { animation: draw 1.3s ease-in-out both; }
+.fresh .cr-crown { animation: lift 0.6s ease-in-out both; animation-delay: var(--late); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lift { 40% { transform: translateY(-9px) scale(1.16); } }
+
+/* ---------- one line: rice flour on an earth floor ---------- */
+.ln-board { touch-action: none; }
+.ln-board svg { outline-offset: 6px; border-radius: 6px; overflow: visible; }
+.ln-board svg:focus:not(:focus-visible) { outline: none; }
+.ln-sq { fill: #8a3f26; }
+.ln-sq.on { fill: #a4553a; }
+.ln-sq.look { fill: #d08a4b; }
+.ln-pulli { fill: #f6d9c0; opacity: 0.75; }
+.ln-wall { stroke: #2b0d05; stroke-width: 15; stroke-linecap: round; }
+.ln-thread { fill: none; stroke: #fff6e6; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+.ln-head { fill: #fff6e6; }
+.ln-halo { fill: none; stroke: #ffe1a6; stroke-width: 5; }
+.ln-stop circle { fill: #fff6e6; }
+.ln-stop text { font: 700 36px/1 system-ui, sans-serif; fill: #6b2712; text-anchor: middle; }
+.ln-stop.past circle { fill: #ffd894; }
+.ln-dot { fill: #ffd894; }
+.ln-board.won { touch-action: pan-y; }
+.ln-open-x { transform-origin: var(--half) 0; }
+.ln-open-y { transform-origin: 0 var(--half); }
+.fresh .ln-whole { transform-origin: 0 0; animation: shrink 0.8s 0.25s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+.fresh .ln-open-x { animation: open-x 0.7s 1.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.fresh .ln-open-y { animation: open-y 0.8s 1.8s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+@keyframes shrink { from { transform: scale(var(--from)); } }
+@keyframes open-x { from { transform: scaleX(0); } }
+@keyframes open-y { from { transform: scaleY(0); } }
+
+/* ---------- sudoku: white glaze, cobalt numbers ---------- */
+.sd-board { display: grid; gap: 3px; grid-template-columns: repeat(3, 1fr) 6px repeat(3, 1fr); grid-template-rows: repeat(2, 1fr) 6px repeat(2, 1fr) 6px repeat(2, 1fr); perspective: 900px; }
+.sd-board > .sd-defs { position: absolute; width: 0; height: 0; }
+.sd-tile { position: relative; border: 0; padding: 0; background: none; min-width: 0; min-height: 0; touch-action: pan-y; transform-style: preserve-3d; font-family: Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
+.sd-face, .sd-back { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 5px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.sd-face { background: #fbfaf5; box-shadow: inset 0 -3px 0 #d5dcE8; font-size: clamp(1.5rem, 7.6vw, 2.1rem); line-height: 1; color: #0c6f78; }
+.given .sd-face { color: #14306f; font-weight: 700; }
+.same .sd-face { background: #cfe2f4; }
+.look .sd-face { background: #dff0ea; }
+.sel .sd-face { background: #ffd95e; box-shadow: inset 0 -3px 0 #d9ac22; }
+.bad .sd-face { background: #ffe0d2; color: #a8280f; box-shadow: inset 0 0 0 3px #cf4a26; }
+.sd-back { transform: rotateY(180deg); }
+.sd-back svg { width: 100%; height: 100%; display: block; }
+.sd-tile { transition: none; }
+.turned .sd-tile { transform: rotateY(180deg); }
+.turned.fresh .sd-tile { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) var(--late); }
+.fl-ground { fill: #fbfaf5; }
+.fl-petal { fill: #1f4fae; }
+.fl-heart { fill: #8fd0d8; }
+.fl-leaf { fill: #1f8f95; }
+.fl-inner { fill: #fbfaf5; }
+.fl-eye { fill: #f2bf3a; }
+.fl-seed { fill: #14306f; }
+.fl-bud { fill: #f2bf3a; }
+.sd-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 0 0 10px; }
+.sd-pad button { min-height: 52px; border: 0; padding: 0; border-radius: 6px; background: #fbfaf5; color: #14306f; box-shadow: inset 0 -3px 0 #b9c6e0; font: 700 1.5rem/1 Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
+.sd-pad button:active { background: #ffd95e; }
+.sd-pad button.full { opacity: 0.4; }
+.gm-keys .sd-script { flex: 0 0 54px; background: none; color: var(--soft); font: 500 1.05rem/1 Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
+
+/* ---------- suns and moons: dusk, until you decide ---------- */
+.su-board { display: grid; grid-template-columns: repeat(6, 1fr); }
+.su-sq { position: relative; border: 0; padding: 0; margin: 2.5px; border-radius: 9px; min-width: 0; min-height: 0; touch-action: pan-y; }
+.su-sq svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.su-sq.dusk { background: #77618a; }
+.su-sq.day { background: #ffd77d; }
+.su-sq.night { background: #1a2355; }
+.su-sq.given::after { content: ""; position: absolute; inset: 4px; border-radius: 6px; border: 1.5px solid currentColor; opacity: 0.4; }
+.su-sq.day { color: #a2480b; }
+.su-sq.night { color: #dfe6fb; }
+.su-sun { fill: #c5530c; }
+.su-moon { fill: #eef2ff; }
+.su-sq.bad { outline: 3px solid #fff; outline-offset: -1px; z-index: 1; }
+.su-sq.look { outline: 3px solid #ffcf70; outline-offset: -1px; z-index: 1; }
+.su-sign { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center; background: #fbf3ea; color: #35213f; font: 700 17px/1 system-ui, sans-serif; pointer-events: none; z-index: 2; }
+.su-sign.bad { background: #ffcf70; }
+/* the squares grow together: one cloth of day and night */
+.whole .su-sq { margin: 0; border-radius: 0; }
+.whole .su-sq.given::after, .whole .su-sign { opacity: 0; }
+.fresh .whole .su-sq { transition: margin 0.5s ease var(--late), border-radius 0.5s ease var(--late); }
+.fresh .whole .su-sign { transition: opacity 0.4s; }
+.fresh .whole .su-sun, .fresh .whole .su-moon { animation: turn 0.9s ease-in-out var(--late) both; }
+@keyframes turn { from { transform: rotate(0); } 50% { transform: rotate(22.5deg) scale(1.12); } to { transform: rotate(0); } }
+
+@media (max-height: 780px) {
+  .gm-rule { font-size: 1.02rem; margin-bottom: 10px; }
+  .gm-say { font-size: 0.94rem; margin: 8px 0 6px; }
+  .gm-keys button { min-height: 46px; }
+  .sd-pad button { min-height: 46px; }
+  .sd-pad { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh *, .fresh .sd-tile { animation: none !important; transition: none !important; }
+}

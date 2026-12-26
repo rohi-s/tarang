@@ -23,6 +23,7 @@ export const initialState = () => ({
   chess: { rating: CHESS_START, solved: 0 },
   keyboard: { scale: "bilawal", voice: "pluck" },
   jokes: { rated: {}, kinds: {} }, // 😂 your reactions (modules/joke/pick.js)
+  game: { level: {}, boards: [], nagari: false }, // ✏️ logic puzzles (modules/game/progress.js)
 });
 
 /** Bring stored state up to date and drop anything malformed. */
@@ -36,12 +37,14 @@ export function migrate(raw) {
     chess: { ...base.chess, ...(raw.chess || {}) },
     keyboard: { ...base.keyboard, ...(raw.keyboard || {}) },
     jokes: { ...base.jokes, ...(raw.jokes || {}) },
+    game: { ...base.game, ...(raw.game || {}) },
   };
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";
   if (!["clean", "naughty"].includes(s.settings.jokes)) s.settings.jokes = "clean";
   if (!["western", "indian"].includes(s.settings.tuning)) s.settings.tuning = "western";
   if (!Array.isArray(s.saves)) s.saves = [];
+  if (!Array.isArray(s.game.boards)) s.game.boards = [];
   if (raw.stats && !raw.stats.onlyRead) s.stats = forgetUnread(s.stats);
   s.v = VERSION;
   return s;

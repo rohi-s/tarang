@@ -13,6 +13,7 @@ import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js
 import { pickJoke } from "./joke/pick.js";
 import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
+import { makeSong, reviewSong, REVIEW_PREFIXES as SONG_REVIEWS } from "./song/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
 
@@ -118,6 +119,15 @@ export const MODULES = [
     ready: () => !!packs.poems?.poems?.length,
     make: (rng, ctx) => makePoem(rng, ctx, packs.poems, ctx.variant),
     Card: lazy(() => import("./poem/PoemCard.jsx")),
+  },
+  {
+    // 🎞️ the raag inside a film song (public/packs/songs.json, npm run pack:songs); ?variant=guess|shelf|<raag>|guess-<raag>|<song>
+    id: "song", emoji: "🎞️", label: "Song", sound: "optional",
+    ready: () => !!packs.songs?.songs?.length,
+    make: (rng, ctx) => makeSong(rng, ctx, packs.songs, ctx.variant),
+    reviewPrefixes: SONG_REVIEWS,
+    review: (rng, ctx, topic) => reviewSong(rng, topic, packs.songs),
+    Card: lazy(() => import("./song/SongCard.jsx")),
   },
   {
     // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)

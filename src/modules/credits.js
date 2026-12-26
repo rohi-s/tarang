@@ -54,7 +54,20 @@ export function creditsFor(card) {
       return [{ label: "Fingering", text: "First-position fingering for Western (G D A E) or Indian (Pa Sa Pa Sa) tuning, from Violin Sheet (MIT). Every note and swara is computed from the same theory tables as Learn; notes are synthesised in your browser." }];
     case "poem": {
       const p = d.item || {};
-      return [{ label: "Poem", text: `${p.title} · ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""} · public domain. Text exactly as on Wikisource${p.book ? `, from "${p.book}"` : ""}.`, href: p.url }];
+      const words = p.wordsBy ? `Word meanings by ${p.wordsBy}, the book's editor. ` : "";
+      return [
+        { label: "Poem", text: `${p.title}, by ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""}. Public domain. Text as on Wikisource${p.book ? `, from "${p.book}"` : ""}; slips of the transcription put right from the scan.`, href: p.url },
+        ...(p.tr ? [{ label: "Translation", text: `By ${p.tr.by}, ${p.tr.year}. Public domain.`, href: p.tr.url }] : []),
+        ...(p.arth && !p.tr ? [{ label: "Meaning", text: `${words}The explanation in simple Hindi was written by Claude (Anthropic's AI) for Tarang; it isn't from the book.` }] : []),
+      ];
+    }
+    case "song": {
+      const songs = d.songs || [d.item], pages = [...new Set(songs.map((s) => s?.page).filter(Boolean))];
+      return [
+        ...pages.map((pg) => ({ label: "Song and raag", text: `From the film songs in Wikipedia's "${pg.replace(/_/g, " ")}" (CC BY-SA 4.0). ${songs.filter((s) => s.page === pg).map((s) => `${s.title}: music ${s.composer}`).join("; ")}.`, href: `https://en.wikipedia.org/wiki/${encodeURIComponent(pg)}` })),
+        { label: "Notes of the raag", text: "Aroh and avroh from Violin Sheet's raag notes (sources: Wikipedia, citing Bor & Rao, The Raga Guide), played by the app's own synth. A film song often steps outside its raag." },
+        { label: "Listening", text: "The link opens a search on YouTube; nothing from YouTube is loaded here." },
+      ];
     }
     case "clip": {
       const c = d.item || {};

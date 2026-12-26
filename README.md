@@ -45,6 +45,8 @@ practise. It works with sound on or fully muted.
   and see what was going on on Earth when it set out, and what it passed on its way to you.
 - ✏️ **Games**: small logic puzzles (crowns, one line, sudoku, suns and moons), made on the phone, each
   with exactly one answer. "Show me a step" gives one step and the reason for it.
+- 🔢 **Sudoku**: a small one to do in passing, or a full one in four levels, set by the hardest step it needs. Pencil
+  marks, wrong numbers marked at once if you like (they cost points), and every board stays as you left it.
 - 👁️ **Illusions**: fifteen of them, drawn live. Say what you see, then take the trick apart with a finger.
 - 😂 **Jokes**: written by Claude and labelled so; tap for the punchline, 😂 / 🙂 / 😐 tunes which kinds
   come. Clean by default; "a bit naughty" in Settings.
@@ -65,7 +67,9 @@ practise. It works with sound on or fully muted.
 follow it, and notes are spelled for the key (F♯ in D major, not G♭).
 
 Pick a mood (🧠 Sharp, 😌 Chill, 🎲 Mix) or only one thing (just ear training, just poems, just sudoku)
-with the button at the top, double-tap to like, 🔖 to save. The feed leans towards the kinds you like
+with the button at the top, double-tap to like, 🔖 to save. 📌 puts a card at the left edge, where half a
+circle looks out: hold it, move until the card you want is in the middle, let go, and you're there, with a
+sudoku just as you left it. The feed leans towards the kinds you like
 but keeps some of everything, never shows one kind three times in a row, and doesn't repeat a picture,
 poem or fact until you've had them all. No
 streaks, no badges, no account: everything stays on your phone. After about 20 minutes a card

@@ -234,6 +234,13 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 - **✏️ Games** (`src/modules/game/`, tested): `?only=game&variant=crowns-4` (type and level). Boards live in
   `state.game.boards`, an unfinished one may come back within 3 days. Every generator needs a step solver, and tests
   prove that each board has one answer and that steps alone finish it.
+- **🔢 Sudoku** has its own card (`SudokuCard.jsx`). `sudoku` is 6 by 6, `sudoku9` full size: both are "sudoku" to the feed and
+  the chooser. Full boards come from `sudoku-boards.js` (`node scripts/build-sudoku.mjs [seconds] [per level] [seed]`), and
+  each deal turns, mirrors and renames one. Levels go by the hardest step needed: 2, 3, 5, 6 of `sudokuStep`. "Step" may
+  only rule numbers out (`off`); those are kept in the board's `out`. Points: `progress.js`.
+- **📌 The shelf** (`components/Shelf.jsx`, pure part `lib/shelf.js`, tested): pinned cards, then saved ones. Android takes a sideways
+  swipe from the edge as Back but gives the page a hold and an up-and-down drag, so that is the gesture; Back closes the list. On a
+  game the half circle keeps to the margin, so it takes no taps from the board. Boards of pinned and saved cards are never dropped.
 - **👁️ Illusions** (`src/modules/illusion/`, tested): `?only=illusion&variant=ponzo`. A question first, then the finding,
   and a slider that takes it apart. Chromium ignores `touch-action` on shapes inside an SVG, so a non-passive
   `touchmove` listener holds the feed while a piece is dragged.

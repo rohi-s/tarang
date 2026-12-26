@@ -26,6 +26,16 @@ export default function Shelf({ state, onOpen }) {
 
   const close = () => { clearTimeout(g.current?.timer); g.current = null; setOpen(null); setAway(false); };
   const go = (i) => { const it = list[i]; close(); if (it) { act("shelf"); buzz(14); onOpen(it.card); } };
+  // Android's back gesture closes the list instead of leaving the app: one history entry while it's open
+  const isOpen = !!open;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let ours = true;
+    history.pushState({ ...history.state, shelf: true }, "");
+    const back = () => { ours = false; close(); };
+    window.addEventListener("popstate", back);
+    return () => { window.removeEventListener("popstate", back); if (ours && history.state?.shelf) history.back(); };
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!n) close(); }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (open !== "set") return undefined;

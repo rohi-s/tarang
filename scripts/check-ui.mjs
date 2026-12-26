@@ -713,8 +713,13 @@ await section("🔢 the full sudoku and the shelf", async () => {
   await page.focus(".sh-handle"); await page.keyboard.press("Enter"); await sleep(400);
   if (!(await page.$(".sh-room .now"))) say("the shelf doesn't open by key");
   await shot(page, "shelf");
+  await page.goBack({ waitUntil: "load", timeout: 1500 }).catch(() => {}); await sleep(300);
+  if (await page.$(".sh-room") || !(await page.$(".sh-handle"))) say("Back doesn't just close the shelf");
+  await page.focus(".sh-handle"); await page.keyboard.press("Enter"); await sleep(400);
   await page.keyboard.press("Enter"); await sleep(1400);
   if (await page.$(".sh-room")) say("the shelf stays open after choosing");
+  const over = await page.evaluate((s) => { const h = document.querySelector(".sh-handle").getBoundingClientRect(); return [...document.querySelectorAll(`${s}.sd-tile`)].some((t) => { const r = t.getBoundingClientRect(); return r.left < h.right - 2 && r.bottom > h.top && r.top < h.bottom; }); }, S);
+  if (over) say("the shelf's handle lies over the board");
   if ((await faces()) !== before) say("not as it was left, after opening it from the shelf");
   // steps alone finish it; then it can be unpinned, and an empty shelf is gone
   for (let i = 0; i < 160 && !(await page.$(`${S}.sd-after`)); i++) { await press("Step"); await sleep(25); }

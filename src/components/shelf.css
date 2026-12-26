@@ -2,6 +2,9 @@
 .shelf { --mid: 57dvh; }
 .sh-handle { position: fixed; z-index: 9; left: 0; top: calc(var(--mid) - 40px); width: 28px; height: 80px; padding: 0; border: 0; background: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .sh-handle > span { position: absolute; left: -29px; top: 18px; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.82), 0 1px 9px rgba(0, 0, 0, 0.6); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+/* a board fills the width: there the half circle keeps to the margin beside it, so it takes no taps from the first column */
+body:has(.slot[aria-hidden="false"] .kind-game) .sh-handle { width: 13px; }
+body:has(.slot[aria-hidden="false"] .kind-game) .sh-handle > span { left: -34px; }
 .sh-handle:active > span { transform: translateX(6px); }
 .shelf.held .sh-handle > span, .shelf.set .sh-handle > span { transform: translateX(-24px); }
 .shelf.set .sh-handle { pointer-events: none; }

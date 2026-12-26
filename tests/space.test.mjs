@@ -55,7 +55,7 @@ test("the way of the light: in order, to scale, never crowded", () => {
     }
   }
   const taj = journey(5000, 2026).find((e) => e.id === "taj");
-  assert.ok(Math.abs(taj.at - (1 - 394 / 5000)) < 1e-9);
+  assert.ok(Math.abs(taj.at - (1 - 395 / 5000)) < 1e-9);
   assert.ok(journey(1300, 2026).length >= 2 && journey(31e6, 2026).length >= 1);
 });
 

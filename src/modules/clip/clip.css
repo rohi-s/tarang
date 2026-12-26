@@ -11,13 +11,20 @@
   display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .clip-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.clip-cover.yt { background: linear-gradient(135deg, #3f0d12 0%, #1d0b2b 60%, #0b0716 100%); flex-direction: column; gap: 12px; }
+.clip-cover.yt { --cover: #5b2a86; background: var(--cover); color: #fff6e6; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 18px 18px 14px; text-align: left; }
+.clip-cover-words { font: 700 1.9rem/1.08 Bricolage, system-ui, "Noto Sans", sans-serif; letter-spacing: -0.015em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.clip-cover.yt .clip-play { position: absolute; right: 16px; bottom: 14px; width: 60px; height: 60px; background: #fff6e6; color: var(--cover); border: 0; backdrop-filter: none; }
+.clip-cover.cat-raag { --cover: #c2321f; }
+.clip-cover.cat-bhajan { --cover: #a85a00; }
+.clip-cover.cat-old { --cover: #14605c; }
+.clip-cover.cat-classical { --cover: #23408e; }
+.clip-more { font-size: 1.02rem; line-height: 1.4; margin: 8px 0 0; }
 .clip-play {
   position: relative; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(0, 0, 0, 0.55); border: 2px solid rgba(255, 255, 255, 0.85); font-size: 1.6rem; padding-left: 4px;
   backdrop-filter: blur(4px);
 }
-.clip-cover-note { position: relative; font-size: 0.85rem; color: #e7e3f1; }
+.clip-cover-note { position: relative; font-size: 0.85rem; color: #ffe3d3; padding-right: 76px; }
 .clip-len { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.7); border-radius: 6px; padding: 2px 6px; font-size: 0.78rem; }
 .clip-title { font-size: 1.15rem; line-height: 1.25; margin: 8px 0 0; }
 .clip-by { color: var(--muted); font-size: 0.88rem; margin: 0; }

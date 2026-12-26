@@ -10,12 +10,12 @@
 //   and channel name; they are stored exactly as returned. A video that won't embed (oEmbed 401/404)
 //   is dropped. The app loads nothing from Google until the user taps, then a youtube-nocookie embed.
 //
-// Polite with Wikimedia (as it asks): one request at a time, ~1/s, backs off on 429, a User-Agent with
-// the repo link. oEmbed calls are one at a time too.
+// Polite with Wikimedia (as it asks): one request at a time, ~1/s, backs off on 429, a plain
+// User-Agent. oEmbed calls are one at a time too.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { commonsText, shortArtist } from "./commons-text.mjs";
 
-const UA = "TarangPackBuilder/0.1 (https://github.com/rohi-s/tarang)";
+const UA = "TarangPackBuilder/1.0 (non-commercial learning app; low volume)";
 const ALLOWED = /^(Public domain|PDM-owner|CC0|CC BY 1\.0|CC BY 2\.0|CC BY 2\.5|CC BY 3\.0|CC BY 4\.0|CC BY-SA 1\.0|CC BY-SA 2\.0|CC BY-SA 2\.5|CC BY-SA 3\.0|CC BY-SA 4\.0)$/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const noUtm = (u = "") => u.replace(/\?utm_.*$/, "");
@@ -52,8 +52,8 @@ const CATEGORIES = [
 // Not music, or not something to watch for a minute (clocks, silent machines, ads, test files).
 const NOT_MUSIC = /\b(clock|town ?hall|without soundtrack|silent|running|radio baton|noise|tapping|demo|demonstration|comparison|test|tutorial|lesson|basics|teaching|interview|lecture|unboxing|advert|trailer|birds?|ambience|derby|fans|lungs|slaughter|manifestaci\w*|protest|rally|school|morphometric|vocal tract|well in haiti|usps|klon|ts-?808|flanger|overdrive|pedals?)\b|\.mpg$/i;
 // Left out by hand: a licence its own page is unsure of ("believed to be permissible"), and a film
-// scene tied to blackface.
-const LEAVE_OUT = /Jolson|Singing Fool/i;
+// scene tied to blackface; then a funeral, and a few whose titles say they are not worth a card.
+const LEAVE_OUT = /Jolson|Singing Fool|MusicInFuneral|kun afrikanoj|Kantantaj vizitantoj|^(File:)?Spirk|Top Secret Edinburgh|Binbataye|^(File:)?0\d+\.{4}/i;
 // Never in the app, whatever its licence: adult material and the like.
 const NEVER = /\b(av|porn\w*|erotic\w*|nude|naked|sex\w*|strip\w*)\b|배우|av배우/i;
 const INDIA = /\b(India|Indian|Tamil|Kerala|Karnataka|Carnatic|Hindustani|Bengal|Punjab|Rajasthan|Odisha|Assam|Maharashtra|Gujarat|Telangana|Andhra|Manipur|Sitar|Tabla|Veena|Mridang\w*|Miruthangam|Nadaswaram|Shehnai|Santoor|Sarod|Bansuri|Ghatam|Chenda|Thavil|Panchavadyam|Raga|Raag|Dhrupad|Bharatanatyam|Kathak\w*)\b/i;
@@ -159,10 +159,24 @@ const trimTo = (t, max) => {
 };
 
 // ---------------------------------------------------------------- 2. YouTube (official channels only)
-// [video id, category]. Categories: desi (Indian and South Asian), live (one-take sessions), classical,
-// pop, rock. Hand-picked from the artists', labels' and NPR's own channels; the build checks each with
+// [video id, category]. Categories: raag, bhajan, old (old Hindi film songs), desi (newer Indian and South
+// Asian songs), live (one-take sessions), classical (Western), pop, rock. Hand-picked from the artists', labels' and NPR's own channels; the build checks each with
 // oEmbed and keeps the title and channel name exactly as YouTube gives them.
 export const YOUTUBE = [
+  // raag: Hindustani and Carnatic, from the festivals' and artists' own channels
+  ["xsBPsj5pLH4", "raag"], ["p3xkGRL3UeE", "raag"], ["Y2CAq9ZO5Go", "raag"], ["AQ17yjlFbtc", "raag"], ["-YFcCZGRsdU", "raag"], ["Y3mxXLeC4ag", "raag"],
+  ["FHF86aWmnhY", "raag"], ["YeDzQ1xc3uk", "raag"], ["VWPDsvb6n08", "raag"], ["As-ClXicqdY", "raag"], ["nCG72GxBK28", "raag"], ["dv1KDpBfzqw", "raag"],
+  ["GX_Zvej_CWQ", "raag"], ["tw_IH7NIPzw", "raag"], ["rFjasQ7y7fg", "raag"], ["vi2YaKqsKXM", "raag"], ["P0R74u72C2c", "raag"], ["YSszGolvI6Y", "raag"],
+  ["psQb660ZZr0", "raag"], ["m1SkOi6q7Z0", "raag"], ["DWLFnfaOL3s", "raag"], ["uEqYzdz3Zvg", "raag"], ["7IAivpTR8H8", "raag"], ["bkvuAZ0Uo4k", "raag"],
+  ["SRcBb2pxAiE", "raag"], ["PzCZomuHVVQ", "raag"], ["pFenlzgBEns", "raag"], ["7n7hfHL6hAU", "raag"], ["ed4SIvGjqNI", "raag"], ["U4myYpHTmto", "raag"],
+  ["yfMHiTIm-zc", "raag"], ["cE9jux6qUII", "raag"], ["-DIQzBKW1qI", "raag"], ["uBTxiXznjg4", "raag"], ["cfsN51vb7tM", "raag"],
+  ["CdMZXjsT6Mc", "raag"],
+  // bhajans and old film songs, from their labels
+  ["w1M15on7cQ8", "bhajan"], ["elIh6Xawb2E", "bhajan"], ["-skQsBXkb50", "bhajan"], ["KBqQH-isAk0", "bhajan"],
+  ["1aCWGqUcP3o", "old"], ["rvm_VBRgBMQ", "old"], ["ZSgJ6ssKEJM", "old"], ["sCIiVN0zIGE", "old"],
+  ["7SDrjwtfKMk", "desi"], ["a18py61_F_w", "desi"], ["_-65XaYsn8w", "desi"], ["iUUN9cD6bT8", "desi"], ["pEQWnDARLqU", "live"], ["dn_1O3J56E8", "live"],
+  // violin
+  ["cBNTDlI1-nQ", "live"], ["45xpnTzqSw8", "classical"], ["JY5Km0c8YmE", "classical"], ["MFvdjfPIeDA", "classical"], ["odWyjLVWcl8", "classical"],
   ["T94PHkuydcw", "desi"], ["bzSTpdcs-EI", "desi"], ["BddP6PYo2gs", "desi"], ["YR12Z8f1Dh8", "desi"],
   ["sK7riqg2mr4", "desi"], ["gvyUuxdRdR4", "desi"], ["k4yXQkG2s1E", "desi"], ["2mDCVzruYzQ", "desi"],
   ["x6Q7c9RyMzk", "desi"], ["fRD_3vJagxk", "desi"], ["YxWlaYCA8MU", "desi"], ["5Eqb_-j3FDA", "desi"],

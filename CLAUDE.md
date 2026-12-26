@@ -151,7 +151,9 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 - **🎬 Clips** (built, user chose "both"): `npm run pack:clips` (`scripts/build-clips-pack.mjs`) →
   `public/packs/clips.json`: free-licensed performance videos from Commons (licence read from each
   file's page, allowlist; 30 s–10 min; 240p fallback on slow networks) + a hand-picked list of videos
-  from artists'/labels' own YouTube channels, each checked with oEmbed (title/channel as returned).
+  from artists', festivals' and labels' own YouTube channels, each checked with oEmbed (title/channel as
+  returned; `titleParts` splits them for the card). Raags, bhajans, old film songs and violin come up far
+  more often than pop and rock (`BOOST` in `make.js`). A YouTube cover is words on colour.
   Sound "required". **Nothing loads before a tap**: no YouTube thumbnail; the tap inserts a
   youtube-nocookie embed (no sign-in), removed on swipe/mute/stop. `?silent` never loads YouTube and
   plays Commons videos muted. `?only=clip&variant=commons|youtube|india|<id>`.

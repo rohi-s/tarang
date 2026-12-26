@@ -51,8 +51,8 @@ practise. It works with sound on or fully muted.
 - 📜 **Poems**: short public-domain poems, line for line from Wikisource: Kabir, Rahim, Raidas in Hindi;
   Dickinson, Shakespeare, Blake, Tagore, Frost and more in English.
 - 🎬 **Clips**: free-licensed performance videos from Wikimedia Commons (sitar, rudra veena, tabla,
-  opera…) and official music videos from the artists' own YouTube channels. Nothing loads until you
-  tap ▶; YouTube plays in its privacy-enhanced mode, with no sign-in.
+  opera…) and raags, bhajans, old film songs, violin and more from the artists', festivals' and labels' own
+  YouTube channels. Nothing loads until you tap ▶; YouTube plays in its privacy-enhanced mode, with no sign-in.
 
 **Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
 follow it, and notes are spelled for the key (F♯ in D major, not G♭).

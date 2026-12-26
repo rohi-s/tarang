@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { track as trackSound, forceSilent } from "../../audio/engine.js";
 import { act, setListening } from "../../activity/tracker.js";
-import { clipLength, embedUrl, pickVideo } from "./make.js";
+import { clipLength, embedUrl, pickVideo, titleParts } from "./make.js";
 import "./clip.css";
+
+const CAT = { raag: "Raag", bhajan: "Bhajan", old: "Old film song", desi: "Song", live: "Live", classical: "Western classical", pop: "Pop", rock: "Rock" };
 
 /**
  * 🎬 A short music video. Nothing plays (or loads) until you tap ▶.
@@ -14,6 +16,7 @@ import "./clip.css";
 export default function ClipCard({ card, state, active }) {
   const c = card.data.item;
   const yt = c.from === "youtube";
+  const { main, more } = yt ? titleParts(c.title) : { main: c.title, more: "" };
   const video = useRef(null);
   const [on, setOn] = useState(false); // tapped ▶ (video element / iframe is in the page)
   const [err, setErr] = useState(false);
@@ -46,14 +49,16 @@ export default function ClipCard({ card, state, active }) {
   const ratio = yt ? 16 / 9 : Math.max(0.75, Math.min(2, (c.w || 16) / (c.h || 9)));
   return (
     <div className="clip">
-      <p className="kicker">🎬 Clip · {yt ? "YouTube" : c.region === "india" ? "India · Commons" : "Commons"}</p>
+      <p className="kicker">🎬 {yt ? CAT[c.cat] || "Clip" : c.region === "india" ? "India" : "Clip"}</p>
       <div className="clip-media" style={{ aspectRatio: String(ratio) }}>
         {yt ? (
           on ? (
             <iframe src={embedUrl(c.yt)} title={c.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : (
-            <button className="clip-cover yt" onClick={start} aria-label={`Play ${c.title} (loads YouTube)`}>
+            <button className={`clip-cover yt cat-${c.cat}`} onClick={start} aria-label={`Play ${c.title} (loads YouTube)`}>
+              {/* no picture of YouTube's before the tap, so the words are the cover */}
+              <span className="clip-cover-words">{main}</span>
               <span className="clip-play" aria-hidden="true">▶</span>
               <span className="clip-cover-note">{forceSilent ? "Silent test mode: YouTube isn't loaded" : "Tap to load from YouTube"}</span>
             </button>
@@ -77,12 +82,12 @@ export default function ClipCard({ card, state, active }) {
         )}
       </div>
       {err && <p className="clip-err">This video didn't load. <button className="link-btn" onClick={retry}>Try again</button></p>}
-      <h2 className="clip-title">{c.title}</h2>
-      <p className="clip-by">{yt ? c.channel : c.artist}{!yt && c.date ? ` · ${c.date}` : ""}</p>
-      {c.about && <p className="clip-about">{c.about}</p>}
+      {yt ? more && <p className="clip-more">{more}</p> : <h2 className="clip-title">{main}</h2>}
+      {!yt && <p className="clip-by">{c.artist}{c.date ? ` · ${c.date}` : ""}</p>}
+      {c.about && c.about.replace(/\W+$/, "") !== c.title.replace(/\W+$/, "") && <p className="clip-about">{c.about}</p>}
       <p className="clip-src">
         {yt
-          ? <>From the {c.channel} channel · privacy-enhanced YouTube, no sign-in · <a href={c.page} target="_blank" rel="noreferrer">Open on YouTube ↗</a></>
+          ? <>On YouTube, from {c.channel} · <a href={c.page} target="_blank" rel="noreferrer">Open there ↗</a></>
           : <>{c.licence} · <a href={c.page} target="_blank" rel="noreferrer">On Wikimedia Commons ↗</a></>}
       </p>
     </div>

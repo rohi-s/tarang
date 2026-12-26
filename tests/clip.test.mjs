@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makeRng } from "../src/lib/rng.js";
-import { makeClip, clipLength, embedUrl, pickVideo } from "../src/modules/clip/make.js";
+import { makeClip, clipLength, embedUrl, pickVideo, titleParts } from "../src/modules/clip/make.js";
 import { pickSource, clipTitle, dupKey, YOUTUBE } from "../scripts/build-clips-pack.mjs";
 
 const pack = JSON.parse(readFileSync(new URL("../public/packs/clips.json", import.meta.url), "utf8"));
@@ -51,7 +51,7 @@ test("makeClip: both sources come up, recent clips are skipped, ?variant= narrow
   const allRecent = new Set([...pack.commons, ...pack.youtube].map((x) => x.id));
   assert.ok(makeClip(rng, { recent: allRecent }, pack));
 
-  for (const only of ["commons", "youtube", "india", "desi", "rock"]) {
+  for (const only of ["commons", "youtube", "india", "raag", "bhajan", "old", "desi", "rock"]) {
     const c = makeClip(rng, { recent: new Set() }, pack, only).item;
     assert.ok(c.from === only || c.region === only || c.cat === only, `${only} → ${c.id}`);
   }
@@ -83,4 +83,18 @@ test("build helpers: transcode choice, title tidy, duplicate key", () => {
   assert.equal(clipTitle("", "File:(002) WIKIPEDIA VIDEO UKRAINIAN SONG.ogv"), "Ukrainian Song");
   assert.equal(clipTitle("", "File:Hardanger_Fiddle - St Cecilia's Hall.webm"), "Hardanger Fiddle - St Cecilia's Hall");
   assert.equal(dupKey("Organ, Virginia (small)"), dupKey("Organ, Virginia"));
+});
+
+test("a video's title in two parts, without its hashtags and slogans", () => {
+  assert.deepEqual(titleParts("Raag Darbari | Kala Ramnath | Music of India"), { main: "Raag Darbari", more: "Kala Ramnath" });
+  assert.deepEqual(titleParts("Pahadi | Kaushiki Chakraborty #kaushikichakraborty #indianmusic"), { main: "Pahadi", more: "Kaushiki Chakraborty" });
+  assert.deepEqual(titleParts("Coke Studio Season 7| Chaap Tilak| Abida Parveen & Rahat Fateh Ali Khan"), { main: "Chaap Tilak", more: "Abida Parveen & Rahat Fateh Ali Khan · Coke Studio Season 7" });
+  assert.deepEqual(titleParts("Adele - Hello (Official Music Video)"), { main: "Adele - Hello (Official Music Video)", more: "" });
+  for (const y of pack.youtube) assert.ok(titleParts(y.title).main.length > 1, y.title);
+});
+
+test("raags, bhajans and old songs come up more often than pop and rock", () => {
+  const rng = makeRng(3), n = {};
+  for (let i = 0; i < 600; i++) { const c = makeClip(rng, { recent: new Set() }, pack, "youtube").item; n[c.cat] = (n[c.cat] || 0) + 1; }
+  assert.ok((n.raag || 0) + (n.bhajan || 0) + (n.old || 0) > 3 * ((n.pop || 0) + (n.rock || 0)), JSON.stringify(n));
 });

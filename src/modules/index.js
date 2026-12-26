@@ -156,7 +156,7 @@ export const MODULES = [
     // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)
     id: "clip", emoji: "🎬", label: "Clip", sound: "required",
     about: "Performances on video",
-    variants: [["india", "India"], ["world", "The world"], ["live", "Live"], ["classical", "Classical"], ["pop", "Pop"], ["rock", "Rock"], ["desi", "Hindi songs"]],
+    variants: [["raag", "Raags"], ["bhajan", "Bhajans"], ["old", "Old film songs"], ["desi", "Newer Hindi songs"], ["classical", "Western classical"], ["live", "Live"], ["pop", "Pop"], ["rock", "Rock"], ["india", "India, free videos"], ["world", "The world, free videos"]],
     ready: () => !!(packs.clips?.commons?.length || packs.clips?.youtube?.length),
     make: (rng, ctx) => makeClip(rng, ctx, packs.clips, ctx.variant),
     Card: lazy(() => import("./clip/ClipCard.jsx")),

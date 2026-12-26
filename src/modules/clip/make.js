@@ -6,11 +6,19 @@ import { fresh } from "../../lib/deck.js";
 
 // Commons leans a little ahead: it's where the instruments and Indian classical pieces are.
 const SOURCES = [["commons", 1.2], ["youtube", 1]];
-const boost = (x) => (x.region === "india" || x.cat === "desi" ? 1.5 : 1);
+const BOOST = { raag: 2, bhajan: 2, old: 2, desi: 1.2, classical: 1.5, live: 1, pop: 0.4, rock: 0.4 };
+const boost = (x) => BOOST[x.cat] ?? (x.region === "india" ? 1.5 : 1);
+
+/** A video's own title in two parts: "Raag Darbari | Kala Ramnath | Music of India" → the piece, and who and what else. */
+export function titleParts(title) {
+  const parts = title.split(/\s*[|｜]+\s*|\s+#\S+/).map((p) => p.trim()).filter((p) => p && !/^(music of india|#.*)$/i.test(p));
+  if (parts.length > 1 && /^coke studio/i.test(parts[0])) parts.push(parts.shift()); // the series after the song
+  return { main: parts[0] || title, more: parts.slice(1).join(" · ") };
+}
 
 /**
  * One clip. ctx: { recent: Set of ids }. only (from ?variant=): "commons", "youtube", a region/category
- * ("india", "world", "desi", "live", "classical", "pop", "rock") or one clip's id ("c:123", "y:abc").
+ * ("india", "world", "raag", "bhajan", "old", "desi", "live", "classical", "pop", "rock") or one clip's id ("c:123", "y:abc").
  */
 export function makeClip(rng, ctx, pack, only) {
   if (!pack) return null;

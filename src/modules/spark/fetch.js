@@ -1,6 +1,6 @@
 // Fetches today's Spark items (Did you know…, picture of the day) from Wikipedia once a day and keeps
 // them on the device, so the feed still has them offline. Parsing and the "positive only" rules are in parse.js (tested).
-import { parseDyk, parsePotd } from "./parse.js";
+import { parseDyk, parsePotd, parseSummary } from "./parse.js";
 
 // v2: v1 copies held "born on this day" items, which were dropped
 const KEY = "tarang.spark.v2";
@@ -38,4 +38,15 @@ export async function loadSpark(now = new Date()) {
   } catch {
     return cached?.items || [];
   }
+}
+
+const told = new Map();
+/** The first lines of a Wikipedia article and its picture (only one from Commons, where everything is free). */
+export async function summaryOf(title) {
+  if (told.has(title)) return told.get(title);
+  const j = await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`);
+  const story = parseSummary(j);
+  if (!story.extract) throw new Error("nothing there");
+  told.set(title, story);
+  return story;
 }

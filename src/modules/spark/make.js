@@ -5,27 +5,26 @@
 import { pick, pickWeighted, sample, shuffle } from "../../lib/rng.js";
 import { fresh } from "../../lib/deck.js";
 
-const decade = (y) => Math.floor(y / 10) * 10;
-export const decadeLabel = (d) => `${d}s`;
+/** The stretch of time on the ruler: the age of photography, or longer for older pictures. */
+export const yearRange = (item) => (item.year < 1840 ? [1600, 2000] : [1840, 2000]);
 
-/** "Guess the year": the right decade and three others near it (never in the future, never twice). */
-export function yearQuestion(rng, item) {
-  const right = decade(item.year);
-  const offsets = shuffle(rng, [-4, -3, -2, -1, 1, 2, 3, 4, 5]);
-  const wrong = [];
-  for (const o of offsets) {
-    const d = right + o * 10;
-    if (d <= 2000 && d >= 1000 && wrong.length < 3) wrong.push(d);
-  }
-  const options = shuffle(rng, [right, ...wrong]);
-  return { options: options.map(decadeLabel), decades: options, answer: options.indexOf(right) };
+/** How far off a guess was, in words. */
+export function yearNote(guess, year) {
+  const off = Math.abs(year - guess);
+  if (off === 0) return "Exactly right.";
+  return `You were ${off} year${off > 1 ? "s" : ""} ${guess < year ? "early" : "late"}${off <= 5 ? ", as good as right" : ""}.`;
 }
 
-/** How far off a decade guess was, in words. */
-export function yearNote(guessDecade, year) {
-  const off = Math.abs(decade(year) - guessDecade) / 10;
-  if (off === 0) return `Yes: ${year}.`;
-  return `It's from ${year}: you were ${off} decade${off > 1 ? "s" : ""} ${guessDecade < decade(year) ? "early" : "late"}.`;
+/** How large the words of a fact are set: the fewer, the larger (classes in spark.css). */
+export const sizeFor = (text) => (text.length < 60 ? "xl" : text.length < 110 ? "l" : text.length < 165 ? "m" : text.length < 235 ? "s" : "");
+
+// Flat poster colours, dark enough for cream letters (all above 7:1).
+const GROUNDS = { music: "#5a2340", science: "#0f4a4d", dark: "#2b2a33", history: "#6a3410", weird: "#1f3d70" };
+const MORE = ["#7a2418", "#2f4a1e", "#4b2a6b", "#5c4208", "#143f5c", "#6b1f3a"];
+/** The colour of a fact: by its subject, always the same for the same one. */
+export function groundFor(it) {
+  if (GROUNDS[it.cat]) return GROUNDS[it.cat];
+  return MORE[[...(it.section || it.title || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % MORE.length];
 }
 
 /** "Which instrument is this?": the right name and three from the same family. */
@@ -50,7 +49,7 @@ const KINDS = [["hook", 3], ["unusual", 2.5], ["year", 1.5], ["instrument", 1.5]
  * pack = spark.json (or null), daily = today's feed items (or null).
  */
 export function makeSpark(rng, ctx, pack, daily, only) {
-  const ok = (x) => !ctx.recent?.has(x.id) && (ctx.naughty || !x.adult);
+  const ok = (x) => !ctx.recent?.has(x.id) && (ctx.naughty || !x.adult) && !(x.teaser && x.teaser.length < 12);
   const pools = {
     hook: pack?.hooks || [], unusual: pack?.unusual || [], year: pack?.years || [], instrument: pack?.instruments || [],
     dyk: (daily || []).filter((x) => x.type === "dyk"), potd: (daily || []).filter((x) => x.type === "potd"),
@@ -60,7 +59,7 @@ export function makeSpark(rng, ctx, pack, daily, only) {
   if (!kind) return null;
   const item = pick(rng, fresh(pools[kind].filter(ok), "spark", ctx));
   const deck = "spark";
-  if (kind === "year") return { item: { ...item, type: "year" }, deck, qkey: `yr:${item.id}`, ...yearQuestion(rng, item) };
+  if (kind === "year") return { item: { ...item, type: "year" }, deck, qkey: `yr:${item.id}` };
   if (kind === "instrument") return { ...instrumentCard(rng, item, pools.instrument), deck };
   if (kind === "hook" || kind === "unusual") return { item: { ...item, type: kind }, deck };
   return { item, deck };

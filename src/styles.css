@@ -1,6 +1,8 @@
 /* Tarang: phone-first, dark, full-screen cards. Plain CSS.
    Never-ending animations must be compositor-only (transform/opacity), a lesson from Violin Sheet. */
 
+/* the words of facts, jokes and years (OFL, src/assets/fonts) */
+@font-face { font-family: "Bricolage"; src: url("./assets/fonts/BricolageGrotesque-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face {
   font-family: "Noto Music";
   src: url("./assets/fonts/noto-music-subset.woff2") format("woff2");
@@ -68,7 +70,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 
 .kind-learn { background: radial-gradient(120% 80% at 20% 0%, #3b2a84 0%, #1b1240 55%, #0e0a24 100%); }
 .kind-puzzle { background: radial-gradient(120% 80% at 80% 0%, #14532d 0%, #0b2e22 60%, #07160f 100%); }
-.kind-spark { background: radial-gradient(120% 80% at 10% 10%, #9a3412 0%, #5b1a3a 55%, #1f0b1e 100%); }
 .kind-listen { background: #07070c; }
 .kind-play { background: radial-gradient(120% 80% at 50% 0%, #581c87 0%, #2e1065 50%, #12062b 100%); }
 .kind-make { background: radial-gradient(120% 80% at 80% 0%, #0f5f6b 0%, #0b2f45 55%, #061726 100%); }
@@ -99,7 +100,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .sub, .hint, .muted { color: var(--muted); }
 .hint { font-size: 0.92rem; text-align: center; margin: 10px 0; }
 .small { font-size: 0.85rem; }
-.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; color: var(--accent); margin: 0 0 8px; font-weight: 700; }
 .btn {
   border: 0; border-radius: 14px; padding: 12px 18px; background: var(--ink); color: #15121f; font-weight: 650;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; min-height: 46px;
@@ -180,7 +180,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 
 /* ---------- spark ---------- */
 .spark { text-align: left; }
-.spark .big { font-size: 1.45rem; line-height: 1.35; font-weight: 600; margin: 0 0 18px; }
 .spark .name { font-size: 1.6rem; margin: 6px 0 2px; }
 .spark .desc { color: var(--accent); margin: 0 0 10px; font-weight: 600; }
 .spark .body { font-size: 1rem; margin: 0 0 14px; }
@@ -283,7 +282,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .sg-cell.on.now { background: #fff; transform: scale(1.06); }
 
 /* ---------- teach cards ---------- */
-.kicker { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.kicker { margin: 0 0 4px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .facts { margin: 12px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
 .sargam-block { margin: 6px 0; }
 .row-title { margin: 0 0 4px; font-size: 0.75rem; color: var(--muted); }
@@ -383,30 +382,16 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .lang-grid { grid-template-columns: 1fr 1fr; }
 .recall-note.auto { opacity: 0.85; }
 
-/* 😂 Joke */
-.kind-joke { background: radial-gradient(120% 80% at 20% 0%, #a16207 0%, #4a1d4f 55%, #160a22 100%); }
 .kind-poem { background: radial-gradient(120% 80% at 70% 0%, #1e3a5f 0%, #13203a 50%, #0a0f1f 100%); }
 .kind-clip { background: radial-gradient(120% 80% at 80% 0%, #7f1d1d 0%, #3b0d2e 55%, #12081c 100%); }
-.joke { text-align: center; }
-.joke .kicker { margin-bottom: 18px; }
-.joke-setup { font-size: 1.45rem; font-weight: 700; line-height: 1.35; margin: 0 0 22px; }
-.joke-punch { font-size: 1.3rem; line-height: 1.4; margin: 0 0 20px; color: var(--accent); animation: punch-in 0.35s ease-out; }
-@keyframes punch-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
-.joke-react { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.joke .btn { margin: 0 auto; }
 
 /* ✨ Spark: pack cards */
 .spark-img { display: block; width: 100%; max-height: 30vh; object-fit: contain; border-radius: 12px; margin: 6px 0 10px; background: rgba(0, 0, 0, 0.25); }
 .spark-img.tall { max-height: 38vh; }
 /* quiz cards with a picture: the picture gives up height (down to 90px) so the answer, explanation and
    memory note always fit on one screen, whatever the phone's height */
-.spark.year, .spark.instrument { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
-.spark.year > *, .spark.instrument > * { flex-shrink: 0; }
-.spark.year > .spark-img, .spark.instrument > .spark-img { flex: 0 1 auto; min-height: 90px; }
-.spark.unusual .big { font-style: italic; }
-.spark .reveal { animation: punch-in 0.3s ease-out; }
-.spark .reveal h3 { margin: 4px 0 6px; font-size: 1.15rem; }
-.spark .reveal .body { font-size: 0.95rem; line-height: 1.45; margin: 0 0 10px; }
-.spark.year .prompt { margin: 4px 0 10px; font-size: 1.15rem; }
+.spark.instrument { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+.spark.instrument > * { flex-shrink: 0; }
+.spark.instrument > .spark-img { flex: 0 1 auto; min-height: 90px; }
 .spark.instrument .explain { font-size: 0.9rem; }
 .kind-violin { background: radial-gradient(120% 80% at 30% 0%, #8a4b1c 0%, #4a2216 52%, #1a0c0a 100%); }

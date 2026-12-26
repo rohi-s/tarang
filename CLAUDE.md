@@ -91,6 +91,10 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
     before 1930), each card links its page.
   - Songs: Wikipedia's lists of film songs based on ragas, CC BY-SA 4.0. Never lyrics, never recordings.
   - Tales: Project Gutenberg, public-domain books, their own words.
+  - Look: pictures from Commons (allowlist as above); words from Wikipedia (CC BY-SA 4.0) and the Cleveland Museum of Art's
+    Open Access texts (CC0), sentences chosen, never rewritten. **No Amrita Sher-Gil**: free in India, probably not in the US.
+  - Places: photographs from Commons, words from Wikipedia, positions from Wikidata (CC0), outlines from Natural Earth (public
+    domain, the file with India's own view of its boundary: keep that one).
   - Clips: Commons videos (same licence allowlist as Listen); YouTube videos only from the artist's or
     label's own channel, embedded (YouTube's terms), never downloaded or re-hosted.
   - Noto Music font subset, OFL 1.1 (`src/assets/fonts/`).
@@ -114,6 +118,7 @@ npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
 npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
 npm run pack:spark     # DYK archive, unusual articles, dated pictures, instruments (~5 min)
 npm run pack:poems     # public-domain poems from Wikisource; pack:songs film songs and raags; pack:tales fables from Gutenberg
+npm run pack:look      # paintings; pack:places places. CACHE=<folder> so that a rerun asks nothing twice
 npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 ```
 
@@ -236,6 +241,9 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   and esawebb.org. CC BY 4.0, and ESA asks for the **full credit, visible, not behind a link**: it stands under the picture
   and in the zoom. Never a date more exact than the distance (`startOf`). What happened on Earth is in `events.js`, each
   with its Wikipedia article; check a new one there first. Pictures ESA doesn't own are left out by the script.
+- **🖼️ Look** (`src/modules/look/`) and **📍 Places** (`src/modules/place/`), tested: 346 paintings (112 from India), 325 places (122
+  in India). `scripts/look-picks.json` and `places-picks.json` name the sentences by how they begin; `scripts/polite.mjs` is the
+  shared Wikimedia client. India's map takes one tap, the world's two (the first comes closer). `?variant=india|world|<Wikidata id>`.
 - **Zoom** (`components/Zoom.jsx`): any picture full screen. The credit in it is never cut.
 - Content with a copyright problem may only ever be a local, gitignored pack for the user's own phone. Never here.
 - **A preview before every push** with new content (user's rule): pictures, or the phone over USB

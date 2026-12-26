@@ -19,6 +19,8 @@ import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
 import { makeTale } from "./tale/make.js";
 import { makeSong, reviewSong, REVIEW_PREFIXES as SONG_REVIEWS } from "./song/make.js";
+import { makeLook } from "./look/make.js";
+import { makePlace } from "./place/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeSpace } from "./space/make.js";
 import { makeGame } from "./game/make.js";
@@ -209,6 +211,24 @@ export const MODULES = [
     ready: () => true,
     make: (rng, ctx) => makeIllusion(rng, ctx, ctx.variant),
     Card: lazy(() => import("./illusion/IllusionCard.jsx")),
+  },
+  {
+    // a painting and what there is to see in it (public/packs/look.json, npm run pack:look); touch it to go in
+    id: "look", emoji: "🖼️", label: "Look", sound: "none",
+    about: "Paintings to look into",
+    variants: [["india", "From India"], ["world", "From the rest of the world"]],
+    ready: () => !!packs.look?.paintings?.length,
+    make: (rng, ctx) => makeLook(rng, ctx, packs.look, ctx.variant),
+    Card: lazy(() => import("./look/LookCard.jsx")),
+  },
+  {
+    // where in the world (or in India) is this? A photograph and a map to tap (npm run pack:places)
+    id: "place", emoji: "📍", label: "Place", sound: "none",
+    about: "Find it on the map",
+    variants: [["india", "In India"], ["world", "In the world"]],
+    ready: () => !!packs.places?.places?.length,
+    make: (rng, ctx) => makePlace(rng, ctx, packs.places, ctx.variant),
+    Card: lazy(() => import("./place/PlaceCard.jsx")),
   },
 ];
 

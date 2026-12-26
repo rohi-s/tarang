@@ -50,6 +50,8 @@ practise. It works with sound on or fully muted.
   come. Clean by default; "a bit naughty" in Settings.
 - 🎻 **Violin**: where is Ga on the fingerboard? Tap the spot, hear a note and find it, or name a lit
   spot, in first position and in many keys (so each scale's shape sticks). Western or Indian tuning.
+- 🖼️ **Look**: about 350 paintings, a third of them Indian, and what there is to see in each. Touch one to go in.
+- 📍 **Places**: a photograph, and a map of India or the world to find it on. 325 places.
 - 📜 **Poems**: about 500 short public-domain poems, line for line from Wikisource. Kabir, Rahim, Tulsidas,
   Surdas, Mirabai, Bihari and more in Hindi, with the meaning behind a tap; Shakespeare, Dickinson, Tagore,
   Yeats, Whitman and more in English.

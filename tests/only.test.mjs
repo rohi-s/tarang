@@ -7,7 +7,7 @@ import { nextCard, onlyOf } from "../src/feed/next.js";
 import { initialState, seeCard, readCard, answer, setSetting } from "../src/lib/state.js";
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../public/packs/${name}.json`, import.meta.url)));
-Object.assign(packs, { chess: load("chess"), asl: load("asl"), listen: load("listen"), poems: load("poems"), clips: load("clips"), sparkPack: load("spark"), space: load("space"), songs: load("songs"), tales: load("tales") });
+Object.assign(packs, { chess: load("chess"), asl: load("asl"), listen: load("listen"), poems: load("poems"), clips: load("clips"), sparkPack: load("spark"), space: load("space"), songs: load("songs"), tales: load("tales"), look: load("look"), places: load("places") });
 
 function feed(only, n, act = (s) => s) {
   let s = setSetting({ ...initialState(), settings: { ...initialState().settings, muted: false } }, "only", only);

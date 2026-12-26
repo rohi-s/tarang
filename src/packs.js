@@ -1,7 +1,7 @@
 // Content packs, loaded once in the background. A module is "ready" when its pack has arrived.
 import { loadSpark } from "./modules/spark/fetch.js";
 
-export const packs = { chess: null, listen: null, spark: null, sparkPack: null, asl: null, clips: null, poems: null, space: null, songs: null, tales: null };
+export const packs = { chess: null, listen: null, spark: null, sparkPack: null, asl: null, clips: null, poems: null, space: null, songs: null, tales: null, look: null, places: null };
 const listeners = new Set();
 export const onPacks = (f) => { listeners.add(f); return () => listeners.delete(f); };
 const done = () => listeners.forEach((f) => f());
@@ -28,5 +28,7 @@ export function loadPacks() {
   retry(() => get("packs/tales.json")).then((j) => { packs.tales = j; done(); }).catch(warn("tales"));
   retry(() => get("packs/clips.json")).then((j) => { packs.clips = j; done(); }).catch(warn("music clips"));
   retry(() => get("packs/space.json")).then((j) => { packs.space = j; done(); }).catch(warn("space pictures"));
+  retry(() => get("packs/look.json")).then((j) => { packs.look = j; done(); }).catch(warn("paintings to look at"));
+  retry(() => get("packs/places.json")).then((j) => { packs.places = j; done(); }).catch(warn("places"));
   retry(() => loadSpark(), 2).then((items) => { packs.spark = items; done(); }).catch(warn("Wikipedia feeds"));
 }

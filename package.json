@@ -21,7 +21,9 @@
     "pack:space": "node scripts/build-space-pack.mjs",
     "pack:poems": "node scripts/build-poetry-pack.mjs",
     "pack:songs": "node scripts/build-songs-pack.mjs",
-    "pack:tales": "node scripts/build-tales-pack.mjs"
+    "pack:tales": "node scripts/build-tales-pack.mjs",
+    "pack:look": "node scripts/build-look-pack.mjs",
+    "pack:places": "node scripts/build-places-pack.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

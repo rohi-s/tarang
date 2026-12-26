@@ -18,6 +18,12 @@ export default function Credits() {
       <h2>🔭 Space</h2>
       <p>Pictures and texts from <a href="https://esahubble.org/" target="_blank" rel="noreferrer">ESA/Hubble</a> and <a href="https://esawebb.org/" target="_blank" rel="noreferrer">ESA/Webb</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, with each picture's full credit on its card; the texts are shortened. The dates on Earth follow Wikipedia (CC BY-SA 4.0) and, for the oldest traces of life, the <a href="https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html" target="_blank" rel="noreferrer">Natural History Museum</a>; each card's ⓘ names the articles.</p>
 
+      <h2>🖼️ Look</h2>
+      <p>Paintings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Wikimedia Commons</a>, public domain, CC0 or Creative Commons, each with its own page in ⓘ. The words are sentences chosen, not rewritten, from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0) and from the curators of the <a href="https://www.clevelandart.org/open-access" target="_blank" rel="noreferrer">Cleveland Museum of Art</a> (Open Access, CC0).</p>
+
+      <h2>📍 Places</h2>
+      <p>Photographs from Wikimedia Commons, each with its photographer and licence in ⓘ; text from Wikipedia (CC BY-SA 4.0), sentences chosen; positions from <a href="https://www.wikidata.org/" target="_blank" rel="noreferrer">Wikidata</a> (CC0). The map is made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a> (public domain) and shows India's boundary as India draws it.</p>
+
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
 
@@ -58,7 +64,7 @@ export default function Credits() {
       <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
 
       <h2>Fonts</h2>
-      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque, Hindi verse in Tiro Devanagari Hindi, English verse and tales in Goudy Bookletter 1911 (all SIL Open Font License 1.1).</p>
+      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque, Hindi verse in Tiro Devanagari Hindi, English verse and tales in Goudy Bookletter 1911, paintings in Newsreader and places in Alegreya Sans (all SIL Open Font License 1.1).</p>
     </div>
   );
 }

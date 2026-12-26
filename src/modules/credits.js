@@ -107,6 +107,23 @@ export function creditsFor(card) {
         ? [{ label: "Video", text: `"${c.title}" from the ${c.channel} YouTube channel. Plays in YouTube's privacy-enhanced mode (youtube-nocookie.com) only after you tap; no sign-in. YouTube's terms apply.`, href: c.page }]
         : [{ label: "Video", text: `"${c.title}"${c.artist ? ` by ${c.artist}` : ""}, Wikimedia Commons, ${c.licence}.`, href: c.page }];
     }
+    case "look": {
+      const p = d.item || {};
+      return [
+        { label: "Painting", text: `${[p.title, p.artist, p.date, p.where].filter(Boolean).join(", ")}. ${p.by ? `Photograph: ${p.by}, ` : ""}${p.licence}, Wikimedia Commons.`, href: p.page },
+        p.from === "cma"
+          ? { label: "Words", text: "Written by the curators of the Cleveland Museum of Art (Open Access, CC0). Sentences chosen, not changed.", href: p.url }
+          : { label: "Words", text: `From Wikipedia's "${p.article}" (CC BY-SA 4.0). Sentences chosen, not rewritten.`, href: p.url },
+      ];
+    }
+    case "place": {
+      const p = d.item || {};
+      return [
+        { label: "Photograph", text: `${p.by || "Unknown author"}, ${p.licence}, Wikimedia Commons.`, href: p.page },
+        { label: "Words", text: "From Wikipedia (CC BY-SA 4.0). Sentences chosen; pronunciations and unit conversions in brackets left out. Where it lies: Wikidata (CC0).", href: p.url },
+        { label: "Map", text: "Made with Natural Earth (public domain).", href: "https://www.naturalearthdata.com/" },
+      ];
+    }
     case "ear":
       return [
         { label: "Sounds", text: "Synthesised in your browser (Web Audio), no recordings. Every question is computed from music-theory tables, so the answer is never typed in by hand. Tanpura and tabla synths from Violin Sheet (MIT)." },

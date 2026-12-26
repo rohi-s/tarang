@@ -10,10 +10,11 @@ function titleOf(card) {
     case "puzzle": return `Chess puzzle ${d.row?.[0]} · rated ${d.row?.[3]}`;
     case "spark": return d.item?.name || d.item?.text || d.item?.title;
     case "listen": return d.track?.title;
-    case "space": return d.item?.title;
+    case "poem": return d.item?.lang === "en" ? d.item.title : d.item?.lines?.[0];
+    case "song": return d.type === "song-shelf" ? d.title : d.item?.title;
     case "game": case "illusion": return d.label;
-    case "play": return "Sargam keyboard";
-    default: return card.kind;
+    case "play": return d.label;
+    default: return d.item?.title || d.item?.name || moduleById(card.kind)?.label;
   }
 }
 

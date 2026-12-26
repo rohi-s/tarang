@@ -9,6 +9,8 @@ test("describeCard keeps the kind, type and topics, and nothing bulky", () => {
   const teach = { kind: "sign", data: { type: "teach-sign", teach: true, title: "New sign: hello", followUp: { topics: ["sign:hello"] } } };
   assert.deepEqual(describeCard(teach).topics, ["sign:hello"]);
   assert.deepEqual(describeCard({ kind: "puzzle", data: { row: ["abc", "fen", "m", 1200, "fork"] } }), { kind: "puzzle", id: "abc", rating: 1200, themes: "fork" });
+  assert.deepEqual(describeCard({ kind: "place", data: { item: { id: "Q9141", name: "Taj Mahal", map: "india", text: "It was…" } } }), { kind: "place", id: "Q9141", cat: "india", title: "Taj Mahal" });
+  assert.deepEqual(describeCard({ kind: "game", data: { item: { id: "crowns-2-k3f9", type: "crowns", board: [1] } } }), { kind: "game", id: "crowns-2-k3f9", type: "crowns" });
   assert.equal(describeCard({ kind: "make", data: { variant: "taal", taal: "dadra", cols: [[1]] } }).taal, "dadra");
   assert.deepEqual(describeCard({ kind: "page", data: { page: "settings" } }), { kind: "page", page: "settings" });
 });

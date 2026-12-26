@@ -25,7 +25,7 @@ export default function SpaceCard({ card }) {
   let when, what;
   if (at === 0) {
     when = startOf(it.ly, now);
-    what = `This light sets out.${start ? ` On Earth, ${start.text}.` : ""} Move it along its way.`;
+    what = `This light sets out${!start ? "." : start.id === "earth" ? ", at about the time the Earth forms." : `. On Earth, ${start.text}.`} Move it along its way.`;
   } else if (at === 1) { when = "Today"; what = "The light arrives, and you see it."; }
   else if (stop) { when = stop.when; what = `${stop.text[0].toUpperCase()}${stop.text.slice(1)}. The light has ${big(left)} light years to go.`; }
   else { when = startOf(left, now); what = `The light has ${big(left)} light years to go.`; }

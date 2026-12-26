@@ -227,6 +227,10 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 - **👁️ Illusions** (`src/modules/illusion/`, tested): `?only=illusion&variant=ponzo`. A question first, then the finding,
   and a slider that takes it apart. Chromium ignores `touch-action` on shapes inside an SVG, so a non-passive
   `touchmove` listener holds the feed while a piece is dragged.
+- **🔭 Space** (`src/modules/space/`, tested): `npm run pack:space` → `public/packs/space.json`, 171 pictures from esahubble.org
+  and esawebb.org. CC BY 4.0, and ESA asks for the **full credit, visible, not behind a link**: it stands under the picture
+  and in the zoom. Never a date more exact than the distance (`startOf`). What happened on Earth is in `events.js`, each
+  with its Wikipedia article; check a new one there first. Pictures ESA doesn't own are left out by the script.
 - **Zoom** (`components/Zoom.jsx`): any picture full screen. The credit in it is never cut.
 - Content with a copyright problem may only ever be a local, gitignored pack for the user's own phone. Never here.
 - **A preview before every push** with new content (user's rule): pictures, or the phone over USB

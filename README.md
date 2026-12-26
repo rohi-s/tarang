@@ -41,6 +41,8 @@ practise. It works with sound on or fully muted.
 - ✨ **Spark**: real facts and pictures, all from Wikipedia and Wikimedia Commons: "Did you know…"
   (music, science, dark, history, weird), strange-but-true articles (tap "What is it?"), guess the year
   of a historical picture on a ruler, which instrument is this, and the picture of the day.
+- 🔭 **Space**: pictures from the Hubble and Webb telescopes, and the way their light came: slide it along
+  and see what was going on on Earth when it set out, and what it passed on its way to you.
 - ✏️ **Games**: small logic puzzles (crowns, one line, sudoku, suns and moons), made on the phone, each
   with exactly one answer. "Show me a step" gives one step and the reason for it.
 - 👁️ **Illusions**: fifteen of them, drawn live. Say what you see, then take the trick apart with a finger.
@@ -86,6 +88,8 @@ Everything Tarang shows is public domain or openly licensed, and every card's �
 - **Recordings and paintings**: [Wikimedia Commons](https://commons.wikimedia.org/), each file's licence
   read from its own page (public domain, CC0, CC BY or CC BY-SA). Many recordings are by Musopen;
   raag recordings by NCERT (CC BY 3.0).
+- **Space**: pictures and texts from [ESA/Hubble](https://esahubble.org/) and [ESA/Webb](https://esawebb.org/),
+  CC BY 4.0, each with its full credit on the card.
 - **Text**: [Wikipedia](https://en.wikipedia.org/), CC BY-SA 4.0.
 - **Sign videos**: unmodified files from ASL Signbank (ASL Signbank, 2026): Hochgesang, J. A.,
   Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://aslsignbank.com.

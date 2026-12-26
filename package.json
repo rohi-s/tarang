@@ -18,6 +18,7 @@
     "activity:report": "node scripts/activity-report.mjs",
     "pack:spark": "node scripts/build-spark-pack.mjs",
     "pack:clips": "node scripts/build-clips-pack.mjs",
+    "pack:space": "node scripts/build-space-pack.mjs",
     "pack:poems": "node scripts/build-poetry-pack.mjs"
   },
   "dependencies": {

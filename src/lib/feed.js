@@ -15,9 +15,9 @@ import { pickWeighted } from "./rng.js";
 export const MOODS = ["sharp", "chill", "mix"];
 
 export const MOOD_WEIGHTS = {
-  sharp: { learn: 3, puzzle: 2.2, spark: 1.2, listen: 0.6, play: 0.8, make: 0.7, sign: 1.6, ear: 1.6, joke: 0.6, clip: 0.5, poem: 0.5, violin: 1.8, game: 2, illusion: 0.9 },
-  chill: { learn: 0.8, puzzle: 0.6, spark: 1.6, listen: 3, play: 1.8, make: 1.5, sign: 1, ear: 0.9, joke: 1.4, clip: 1.4, poem: 1.6, violin: 0.8, game: 0.9, illusion: 1.3 },
-  mix: { learn: 1.6, puzzle: 1.2, spark: 1.2, listen: 1.3, play: 1, make: 0.9, sign: 1.3, ear: 1.5, joke: 1, clip: 0.9, poem: 0.9, violin: 1.4, game: 1.3, illusion: 1.1 },
+  sharp: { learn: 3, puzzle: 2.2, spark: 1.2, listen: 0.6, play: 0.8, make: 0.7, sign: 1.6, ear: 1.6, joke: 0.6, clip: 0.5, poem: 0.5, violin: 1.8, space: 0.9, game: 2, illusion: 0.9 },
+  chill: { learn: 0.8, puzzle: 0.6, spark: 1.6, listen: 3, play: 1.8, make: 1.5, sign: 1, ear: 0.9, joke: 1.4, clip: 1.4, poem: 1.6, violin: 0.8, space: 1.7, game: 0.9, illusion: 1.3 },
+  mix: { learn: 1.6, puzzle: 1.2, spark: 1.2, listen: 1.3, play: 1, make: 0.9, sign: 1.3, ear: 1.5, joke: 1, clip: 0.9, poem: 0.9, violin: 1.4, space: 1.1, game: 1.3, illusion: 1.1 },
 };
 
 export const FLOOR = 0.1;

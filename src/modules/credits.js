@@ -1,3 +1,5 @@
+import { journey, whenItSetOut } from "./space/make.js";
+
 // What each card is made from, with licences, for the ⓘ sheet. Pure (no React).
 import { illusionById } from "./illusion/list.js";
 
@@ -76,6 +78,14 @@ export function creditsFor(card) {
       const p = d.item || {};
       return [{ label: "Poem", text: `${p.title} · ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""} · public domain. Text exactly as on Wikisource${p.book ? `, from "${p.book}"` : ""}.`, href: p.url }];
     }
+    case "space": {
+      const p = d.item || {};
+      return [
+        { label: "Picture", text: `${p.credit} · CC BY 4.0`, href: p.page },
+        { label: "Text", text: `${p.site}, CC BY 4.0, shortened. Distance and position from the same page; distances to far things are known only roughly.`, href: p.page },
+        { label: "On Earth", text: `Dates from ${passed(p.ly)}. The month is worked out from the position in the sky.` },
+      ];
+    }
     case "clip": {
       const c = d.item || {};
       return c.from === "youtube"
@@ -103,3 +113,10 @@ export function creditsFor(card) {
       return [];
   }
 }
+
+/** Where the dates on a space card come from: "Wikipedia: Taj Mahal, Apollo 11; Natural History Museum, London". */
+const passed = (ly = 1) => {
+  const all = [whenItSetOut(ly), ...journey(ly)].filter(Boolean);
+  const names = (list) => [...new Set(list.map((e) => e.src))].join(", ");
+  return [["Wikipedia: ", all.filter((e) => !e.other)], ["", all.filter((e) => e.other)]].filter(([, l]) => l.length).map(([w, l]) => w + names(l)).join("; ");
+};

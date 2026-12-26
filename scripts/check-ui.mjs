@@ -619,6 +619,28 @@ for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sud
 }
 });
 
+await section("🔭 space", async () => {
+  const S = ".slot[aria-hidden=false] .space";
+  for (const v of ["near", "far"]) {
+    const { page, ctx } = await open(`?only=space&variant=${v}`, `space-${v}`);
+    await page.waitForFunction((s) => document.querySelector(`${s} .sp-pic img`)?.complete, { timeout: 15000 }, S).catch(() => problems.push(`space-${v}: no picture`));
+    for (const [width, height] of [[360, 740], [412, 915]]) {
+      await page.setViewport({ width, height, deviceScaleFactor: 2 }); await sleep(250);
+      if (await page.evaluate((s) => { const b = document.querySelector(s).closest(".card-body"); return b.scrollHeight > b.clientHeight + 2 || document.querySelector(s).scrollWidth > innerWidth; }, S)) problems.push(`space-${v}: doesn't fit ${width}×${height}`);
+    }
+    const says = () => page.$eval(`${S} .sp-way p`, (e) => e.textContent);
+    const first = await says();
+    await page.focus(`${S} input[type=range]`);
+    await page.keyboard.press("End"); await sleep(150);
+    if (!/^Today/.test(await says()) || /^Today/.test(first)) problems.push(`space-${v}: the light doesn't arrive`);
+    await page.click(`${S} .sp-pic`); await sleep(400);
+    const credit = await page.$eval(".zoom-credit", (e) => ({ text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })).catch(() => null);
+    if (!/ESA/.test(credit?.text || "") || credit.cut) problems.push(`space-${v}: the picture's credit isn't whole`);
+    await shot(page, `space-${v}-zoom`);
+    await ctx.close();
+  }
+});
+
 await section("pages", async () => {
 // 5. pages
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {

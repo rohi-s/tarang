@@ -18,6 +18,7 @@ import { pickJoke } from "./joke/pick.js";
 import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
+import { makeSpace } from "./space/make.js";
 import { makeGame } from "./game/make.js";
 import { makeIllusion } from "./illusion/make.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
@@ -160,6 +161,15 @@ export const MODULES = [
     ready: () => !!(packs.clips?.commons?.length || packs.clips?.youtube?.length),
     make: (rng, ctx) => makeClip(rng, ctx, packs.clips, ctx.variant),
     Card: lazy(() => import("./clip/ClipCard.jsx")),
+  },
+  {
+    // 🔭 pictures from the Hubble and Webb telescopes, and the way their light came (public/packs/space.json, npm run pack:space)
+    id: "space", emoji: "🔭", label: "Space", sound: "none",
+    about: "Hubble and Webb, and how far",
+    variants: [["near", "In our galaxy"], ["far", "Beyond it"]],
+    ready: () => !!packs.space?.items?.length,
+    make: (rng, ctx) => makeSpace(rng, ctx, packs.space, ctx.variant),
+    Card: lazy(() => import("./space/SpaceCard.jsx")),
   },
   {
     // ✏️ small logic puzzles made on the phone; ?variant=crowns|line|sudoku|suns, or crowns-4 for one level

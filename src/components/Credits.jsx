@@ -15,6 +15,9 @@ export default function Credits() {
       <h2>✨ Spark and "about the music"</h2>
       <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "Did you know…" (today's and the archive), the picture of the day, the first lines of articles (about each piece, each instrument, each unusual article), and the teasers from <a href="https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles" target="_blank" rel="noreferrer">Wikipedia:Unusual articles</a>. Pictures are Wikimedia Commons files with a free licence (public domain, CC0, CC BY, CC BY-SA), each credited in its card's ⓘ. "Guess the year" uses the year given in Commons' <a href="https://commons.wikimedia.org/wiki/Commons:Featured_pictures/Historical" target="_blank" rel="noreferrer">featured pictures of historical events</a>.</p>
 
+      <h2>🔭 Space</h2>
+      <p>Pictures and texts from <a href="https://esahubble.org/" target="_blank" rel="noreferrer">ESA/Hubble</a> and <a href="https://esawebb.org/" target="_blank" rel="noreferrer">ESA/Webb</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, with each picture's full credit on its card; the texts are shortened. The dates on Earth follow Wikipedia (CC BY-SA 4.0) and, for the oldest traces of life, the <a href="https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html" target="_blank" rel="noreferrer">Natural History Museum</a>; each card's ⓘ names the articles.</p>
+
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
 

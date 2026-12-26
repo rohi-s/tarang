@@ -1,0 +1,25 @@
+/* A picture from space runs to the edges of the screen; everything else is black. The one bright thing is the light. */
+.kind-space { background: #000; --star: #ffdca8; --dim: #8f95a3; }
+.card.kind-space { padding-top: 0; } /* the picture goes up under the top bar */
+.kind-space .card-body { padding: 0; justify-content: stretch; }
+.kind-space .card-body > * { max-width: none; }
+.space { display: flex; flex-direction: column; height: 100%; width: 100%; color: #eeeae2; text-align: left; }
+.sp-pic { flex: 1 1 0; min-height: 150px; width: 100%; padding: 0; border: 0; background: #000; overflow: hidden; display: grid; place-items: center; color: var(--dim); }
+.sp-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.space > :not(.sp-pic) { margin-left: auto; margin-right: auto; width: min(100% - 36px, 560px); }
+.sp-credit { margin-top: 5px; margin-bottom: 0; font-size: 0.68rem; line-height: 1.35; color: var(--dim); }
+.space h2 { margin-top: 12px; margin-bottom: 0; font-size: 1.45rem; line-height: 1.18; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+.sp-way { margin-top: 10px; }
+.sp-way p { margin: 0; min-height: 4.05em; line-height: 1.35; font-size: 0.95rem; }
+.sp-way b { color: var(--star); font-weight: 650; }
+.sp-line { position: relative; height: 44px; margin: 0 6px; }
+.sp-line::before, .sp-line .done { content: ""; position: absolute; left: 0; top: 21px; height: 2px; width: 100%; background: #3a3e49; }
+.sp-line .done { width: calc(var(--at) * 100%); background: var(--star); }
+.sp-line .stop { position: absolute; top: 16px; width: 2px; height: 12px; margin-left: -1px; background: #8f95a3; }
+.sp-line .light { position: absolute; left: calc(var(--at) * 100%); top: 22px; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #fff7e8; box-shadow: 0 0 6px 2px var(--star), 0 0 22px 6px rgba(255, 220, 168, 0.45); }
+.sp-line input { position: absolute; left: -12px; width: calc(100% + 24px); top: 0; height: 44px; margin: 0; opacity: 0; touch-action: pan-y; cursor: grab; }
+.sp-line:has(input:focus-visible) .light { outline: 3px solid var(--accent); outline-offset: 4px; }
+.sp-ends { display: flex; justify-content: space-between; margin-top: -8px; font-size: 0.8rem; color: var(--dim); }
+.sp-text { margin-top: 12px; margin-bottom: 0; font-size: 0.95rem; line-height: 1.48; color: #d6d2ca; }
+.sp-sky { margin-top: 6px; margin-bottom: 6px; font-size: 0.8rem; color: var(--dim); }
+@media (max-height: 780px) { .sp-text { font-size: 0.89rem; line-height: 1.42; } .space h2 { font-size: 1.25rem; margin-top: 8px; } .sp-way { margin-top: 6px; } .sp-text { margin-top: 8px; } }

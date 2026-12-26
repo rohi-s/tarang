@@ -1,27 +1,58 @@
-/* 📜 Poem cards: calm, dark, easy to read; no scrolling for up to ~14 lines at 412×915, smaller
-   steps ("long", "longer") for longer poems. */
+/* 📜 Poems. The verse is the picture: its letters are as large as the screen allows (make.js, layVerse).
+   Hindi on black; English on the flat colour of a book's binding. Nothing moves until you ask for the meaning. */
 
-.poem { text-align: left; }
-.poem .kicker { margin-bottom: 10px; }
-.poem-title { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; font-weight: 700; }
-.poem-poet { margin: 0 0 16px; color: #cbd5e1; font-size: 0.95rem; }
-.poem-years { color: #94a3b8; }
 
-.poem-text { font-family: Georgia, "Noto Serif", "Times New Roman", serif; font-size: 1.08rem; line-height: 1.5; color: #f1f5f9; }
-.poem-text p { margin: 0 0 0.75em; }
-.poem-text p:last-child { margin-bottom: 0; }
+.kind-poem { background: #000; isolation: isolate; }
+.kind-poem .card-body { padding: 0; }
+.kind-poem .card-body > * { max-width: none; }
 
-/* Devanagari (Hindi, and Urdu written in Devanagari): a font with the script, taller lines so
-   matras don't touch, a touch larger. */
-.poem.dev .poem-text,
-.poem.dev .poem-title { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", "Nirmala UI", serif; }
-.poem.dev .poem-text { font-size: 1.15rem; line-height: 1.75; }
+/* the verse and what belongs to it, together in the middle of the page; the page is measured, so it never grows */
+.verse-page { flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; justify-content: safe center; }
+.verse-page > * { flex: none; }
+.verse-page p { margin: 0; }
+.verse-page .hid, .verse-ask.hid { visibility: hidden; }
+.verse-text { width: max-content; max-width: 100%; }
+.verse-text p > span { display: block; white-space: nowrap; }
+.verse-text.wrap p > span { white-space: normal; padding-left: 1.2em; text-indent: -1.2em; }
 
-.poem.long .poem-text { font-size: 0.98rem; line-height: 1.42; }
-.poem.long .poem-text p { margin-bottom: 0.6em; }
-.poem.longer .poem-text { font-size: 0.9rem; line-height: 1.36; }
-.poem.longer .poem-text p { margin-bottom: 0.5em; }
-.poem.dev.long .poem-text { font-size: 1.05rem; line-height: 1.6; }
-.poem.dev.longer .poem-text { font-size: 0.98rem; line-height: 1.5; }
+/* ---------------------------------------------------------------- Hindi */
+.verse-hi { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 14px 20px 6px; font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", "Mangal", serif; }
+.verse-hi .verse-text { color: #f4eee2; line-height: 1.56; }
+.verse-hi .verse-text p + p { margin-top: 0.6em; }
+.verse-hi .verse-poet { padding-top: 16px; color: #a39a88; font-size: 1.25rem; line-height: 1.5; }
 
-.poem-link { display: inline-block; margin-top: 18px; }
+.verse-ask { flex: none; align-self: center; width: 100%; max-width: 584px; min-height: 48px; margin: 0; padding: 4px 12px 4px 0; background: none; border: 0; color: #d9b36c; font: 1.2rem/1.4 "Tiro Devanagari Hindi", serif; text-align: left; }
+
+.verse-arth { padding-top: 26px; color: #d8d2c6; animation: verse-in 0.3s ease 0.12s both; }
+.verse-arth p { font-size: 1.15rem; line-height: 1.56; }
+.verse-tr { font-family: "Goudy Bookletter 1911", Georgia, serif; }
+.verse-arth .verse-tr p { padding-left: 1em; text-indent: -1em; font-size: 1.1rem; line-height: 1.34; }
+.verse-arth .verse-tr p + p { margin-top: 0.3em; }
+.verse-arth dl { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 1.02rem; line-height: 1.5; }
+.verse-arth dt { display: inline; color: #d9b36c; }
+.verse-arth dd { display: inline; margin: 0; color: #bdb6a8; }
+.verse-arth .verse-by { padding-top: 12px; font-size: 0.9rem; color: #918979; }
+@keyframes verse-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------------------------------------------------------------- English */
+.verse-en { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 14px 24px; color: #f3ead7; font-family: "Goudy Bookletter 1911", Georgia, serif; }
+.verse-en::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cloth); }
+.verse-en h2 { margin: 0; padding-bottom: 20px; font: inherit; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; color: #dccba6; }
+.verse-en .verse-text { line-height: 1.36; }
+.verse-en .verse-text p + p { margin-top: 0.75em; }
+.verse-en .verse-text.prose { line-height: 1.42; }
+.verse-en .verse-text.prose p > span { padding-left: 0; text-indent: 0; }
+.verse-en .verse-text.prose p + p { margin-top: 0.7em; }
+.verse-en b { float: left; font-weight: 400; font-size: 2.9em; line-height: 0.9; margin: 0 0.055em 0 0; color: #dccba6; }
+.verse-en .gone { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.verse-en .verse-page > .verse-poet { padding-top: 22px; font-size: 1.2rem; line-height: 1.3; color: #dccba6; }
+.verse-en .verse-poet small { display: block; font-size: 1rem; color: #d3c5a4; }
+
+@media (max-height: 800px) {
+  .verse-hi .verse-poet { padding-top: 10px; }
+  .verse-arth { padding-top: 16px; }
+  .verse-arth .verse-tr p { font-size: 1rem; line-height: 1.3; }
+  .verse-arth dl { margin-top: 8px; }
+  .verse-arth .verse-by { padding-top: 8px; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .verse-arth { animation: none; } }

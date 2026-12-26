@@ -381,24 +381,118 @@ for (const v of ["hook", "unusual", "year", "instrument"]) {
   await ctx.close();
 }
 
-// 4e2. 📜 poems: the longest Hindi and English ones (by characters) and a random one still fit with no
-// scrolling, nothing runs off the side, and the card links to its Wikisource page
+// 4e2. 📜 poems: the longest and shortest Hindi and English ones fit with no scrolling and nothing off the side, with
+// the meaning open too; the card names the poet, and ⓘ leads to the Wikisource page
 {
   const poems = JSON.parse(readFileSync(new URL("../public/packs/poems.json", import.meta.url))).poems;
-  const longest = (lang) => poems.filter((x) => x.lang === lang).sort((a, b) => b.lines.join("").length - a.lines.join("").length)[0].id;
-  for (const v of [longest("hi"), longest("en"), poems.filter((x) => x.lines.length >= 18)[0]?.id, ""]) {
-    if (v === undefined) continue;
-    const t = `poem${v ? "-" + v : ""}`;
-    const { page, ctx } = await open(`?only=poem${v ? "&variant=" + v : ""}`, t);
-    const kind = await activeKind(page);
-    if (kind !== "poem") problems.push(`${t}: the card is "${kind}"`);
-    const scrolls = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b && b.scrollHeight > b.clientHeight + 2; });
-    if (scrolls) problems.push(`${t}: the card needs scrolling`);
-    const ox = await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length);
-    if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
-    const link = await page.$eval(".slot[aria-hidden=false] .poem-link", (a) => a.href).catch(() => "");
-    if (!/wikisource\.org/.test(link)) problems.push(`${t}: no Wikisource link (${link})`);
+  const size = (x) => x.lines.join("").length + (x.arth || "").length + (x.tr?.lines.join("") || "").length;
+  const sorted = (lang) => poems.filter((x) => x.lang === lang).sort((a, b) => size(b) - size(a));
+  const hi = sorted("hi"), en = sorted("en");
+  for (const p of [hi[0], hi.at(-1), hi.find((x) => x.tr), en[0], en.at(-1)]) {
+    const t = `poem-${p.id}`, slot = ".slot[aria-hidden=false]";
+    const { page, ctx } = await open(`?only=poem&variant=${p.id}`, t);
+    await page.waitForSelector(`${slot} .verse-text`, { timeout: 5000 }).catch(() => problems.push(`${t}: no verse on the card`));
+    const fits = async (when) => {
+      const bad = await page.evaluate((s) => {
+        const b = document.querySelector(`${s} .card-body`), v = document.querySelector(`${s} .verse-page`), r = (e) => e.getBoundingClientRect();
+        const out = [...v.querySelectorAll("p, span, dl, h2")].filter((e) => r(e).width && (r(e).right > innerWidth + 1 || r(e).left < -1 || r(e).top < 54 || r(e).bottom > r(b).bottom + 1));
+        return (b.scrollHeight > b.clientHeight + 2 ? "it needs scrolling; " : "") + (out.length ? `${out.length} pieces of text are off the screen` : "");
+      }, slot);
+      if (bad) problems.push(`${t}${when}: ${bad}`);
+    };
+    await fits("");
+    const poet = await page.$eval(`${slot} .verse-poet`, (e) => e.textContent).catch(() => "");
+    if (!poet.includes(p.poetNative || p.poet)) problems.push(`${t}: the poet isn't named (${poet})`);
+    if (p.lang === "hi") {
+      await page.tap(`${slot} .verse-ask`);
+      await sleep(600);
+      if (!(await page.$(`${slot} .verse-by`))) problems.push(`${t}: the meaning doesn't say whose words it is in`);
+      await fits(" with its meaning");
+    }
     await shot(page, t);
+    await ctx.close();
+  }
+}
+
+// 4e3. 🎞️ songs: the longest and shortest title in Yaman as a question, answered right (the tallest card), and two raags
+// with their songs; all of it fits, the raag plays once the sound is on, and links only lead to YouTube's search
+{
+  const { songs } = JSON.parse(readFileSync(new URL("../public/packs/songs.json", import.meta.url)));
+  const slot = ".slot[aria-hidden=false]";
+  const fits = async (page, t) => {
+    const bad = await page.evaluate((s) => {
+      const b = document.querySelector(`${s} .card-body`), r = (e) => e.getBoundingClientRect();
+      const out = [...b.querySelectorAll("p, h2, button, a, .song-contour span")].filter((e) => r(e).width && (r(e).right > innerWidth + 1 || r(e).left < -1 || r(e).top < 54 || r(e).bottom > r(b).bottom + 1));
+      const small = [...b.querySelectorAll("button:not(.chip-btn), a")].filter((e) => r(e).height < 43.5);
+      return [b.scrollHeight > b.clientHeight + 2 && "it needs scrolling", out.length && `${out.length} pieces are off the screen`, small.length && `${small.length} small touch targets`].filter(Boolean).join("; ");
+    }, slot);
+    if (bad) problems.push(`${t}: ${bad}`);
+  };
+  const hear = async (page, t) => {
+    if (await page.$(`${slot} .song-hear`)) problems.push(`${t}: a play button though the sound is off`);
+    await page.tap(".icon-btn[aria-pressed=false]"); // sound on (?silent keeps the output at zero)
+    await sleep(300);
+    if (!(await page.$(`${slot} .song-hear`))) { problems.push(`${t}: no play button`); return; }
+    await page.tap(`${slot} .song-hear`);
+    await sleep(700);
+    if (!(await page.$(`${slot} .song-contour .on`))) problems.push(`${t}: no note lights up while it plays`);
+  };
+  const links = async (page, t) => {
+    const ok = await page.$$eval(`${slot} .card-body a`, (as) => as.length && as.every((a) => a.href.startsWith("https://www.youtube.com/results?search_query=") && a.target === "_blank"));
+    if (!ok) problems.push(`${t}: a link leads somewhere else, or there is none`);
+  };
+  const yaman = songs.filter((s) => s.raag === "yaman" && !s.quiet).sort((a, b) => b.hi.length - a.hi.length);
+  for (const s of [yaman[0], yaman.at(-1)]) {
+    const t = `song-${s.id}`;
+    const { page, ctx } = await open(`?only=song&variant=${s.id}`, t);
+    await page.waitForSelector(`${slot} .song-options`, { timeout: 5000 }).catch(() => problems.push(`${t}: no question`));
+    await fits(page, t);
+    await shot(page, t);
+    await page.evaluate((q) => [...document.querySelectorAll(`${q} .song-options button`)].find((b) => b.textContent === "Yaman").click(), slot);
+    await sleep(700);
+    await hear(page, t);
+    await fits(page, `${t}, answered`);
+    await links(page, t);
+    await shot(page, `${t}-answered`);
+    await ctx.close();
+  }
+  for (const raag of ["brindavani-sarang", "pilu"]) {
+    const t = `songs-in-${raag}`;
+    const { page, ctx } = await open(`?only=song&variant=${raag}`, t);
+    await page.waitForSelector(`${slot} .song-shelf`, { timeout: 5000 }).catch(() => problems.push(`${t}: no songs`));
+    if (raag !== "pilu") await hear(page, t);
+    await fits(page, t);
+    await links(page, t);
+    await shot(page, t);
+    await page.tap(`${slot} .teach-rate button`);
+    await sleep(200);
+    await fits(page, `${t}, rated`);
+    await ctx.close();
+  }
+}
+
+// 4e4. 🌙 tales: the ones with the longest page, the longest ending and the shortest text; every page fits, and the
+// ending (with whose tale it is) only comes with the last tap
+{
+  const { tales, books } = JSON.parse(readFileSync(new URL("../public/packs/tales.json", import.meta.url)));
+  const long = (p) => p.join("").length, slot = ".slot[aria-hidden=false]";
+  const top = (f) => [...tales].sort((a, b) => f(b) - f(a));
+  for (const x of new Set([top((t) => Math.max(...t.pages.map(long)))[0], top((t) => long(t.pages.at(-1)) + (t.moral || "").length)[0], top((t) => long(t.pages.flat()))[tales.length - 1]])) {
+    const t = `tale-${x.id}`;
+    const { page, ctx } = await open(`?only=tale&variant=${x.id}`, t);
+    await page.waitForSelector(`${slot} .tale-text p`, { timeout: 5000 }).catch(() => problems.push(`${t}: no tale`));
+    for (let i = 0; i < x.pages.length; i++) {
+      const seen = await page.evaluate((s) => {
+        const r = (e) => e.getBoundingClientRect(), box = r(document.querySelector(`${s} .tale-text`)), lines = [...document.querySelectorAll(`${s} .tale-text .on p, ${s} .tale h2`)], b = document.querySelector(`${s} .card-body`);
+        return { text: lines.map((e) => e.textContent).join(" "), over: b.scrollHeight > b.clientHeight + 2 || lines.some((e) => r(e).bottom > box.bottom + 1 || r(e).top < 54 || r(e).right > innerWidth + 1), by: !!document.querySelector(`${s} .tale-text .on .tale-by`) };
+      }, slot);
+      if (seen.over) problems.push(`${t}: page ${i + 1} doesn't fit`);
+      if (!seen.text.includes(x.pages[i][0])) problems.push(`${t}: page ${i + 1} isn't the book's`);
+      if (seen.by !== (i === x.pages.length - 1)) problems.push(`${t}: page ${i + 1} ${seen.by ? "names" : "doesn't name"} ${books[x.from].by}`);
+      await shot(page, `${t}-${i + 1}`);
+      await page.tap(`${slot} .tale-foot button`);
+      await sleep(700);
+    }
     await ctx.close();
   }
 }

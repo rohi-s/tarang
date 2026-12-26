@@ -9,12 +9,14 @@ import Crowns from "./Crowns.jsx";
 import Line from "./Line.jsx";
 import Sudoku, { SudokuPad, numeral } from "./Sudoku.jsx";
 import Suns from "./Suns.jsx";
+import Mines from "./Mines.jsx";
 import "./game.css";
 
 const RULE = {
   crowns: () => <>One crown in every row, column and colour. No two may touch, not even at a corner.</>,
   line: (b) => <>Draw one line through every square, passing 1 to {b.stops.length} in order.</>,
   sudoku: () => <>Every row, column and box holds each number from 1 to 6 once.</>,
+  mines: () => <>Each number counts the mines around it.</>,
   suns: () => <>Three suns and three moons in each row and column, never three alike together. <span className="gm-key">= same,</span> <span className="gm-key">× different.</span></>,
 };
 const FIRST = {
@@ -22,12 +24,14 @@ const FIRST = {
   line: "Start at 1 and draw with your finger.",
   sudoku: "Tap a tile, then a number.",
   suns: "Tap a square for a sun, again for a moon.",
+  mines: "Tap to open. Hold to mark a mine, or let the switch below make taps mark.",
 };
 const END = {
   crowns: (b) => `All ${b.n} crowns are in place.`,
   line: () => "Your line, folded open into a kolam.",
   sudoku: () => "All thirty-six are in place.",
   suns: () => "Day and night, evenly shared.",
+  mines: (b) => `All ${b.mines.length} mines are on the chart.`,
 };
 
 // what Undo goes back to; for this session only, so it isn't stored
@@ -102,7 +106,7 @@ export default function GameCard({ card, state, onNext }) {
   const clash = !done && settled ? g.clash(board, cells) : null;
   const untouched = cells.every((x, i) => x === g.start(board)[i]) && cells.length === g.start(board).length;
   const text = done ? (type === "sudoku" ? "Tap the tiles to turn them back." : "") : say?.text || clash?.why.replaceAll("#", numeral(clash.value, nagari)) || (untouched ? FIRST[type] : "");
-  const Board = { crowns: Crowns, line: Line, sudoku: Sudoku, suns: Suns }[type];
+  const Board = { crowns: Crowns, line: Line, sudoku: Sudoku, suns: Suns, mines: Mines }[type];
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>

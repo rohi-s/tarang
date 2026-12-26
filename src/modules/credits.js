@@ -8,6 +8,7 @@ const GAME_KIND = {
   line: { label: "Picture", text: "Drawn from your own line, after kolam: the patterns of rice flour drawn at thresholds in South India.", href: "https://en.wikipedia.org/wiki/Kolam" },
   sudoku: { label: "Kind", text: "Sudoku on a 6 by 6 board. The flower is drawn by code, after the blue pottery of Jaipur.", href: "https://en.wikipedia.org/wiki/Blue_Pottery_of_Jaipur" },
   suns: { label: "Kind", text: "A relative of the puzzle known as Takuzu or Binairo.", href: "https://en.wikipedia.org/wiki/Takuzu" },
+  mines: { label: "Kind", text: "The well-known game of numbers and mines, with boards that never need a guess. The look is borrowed from nautical charts.", href: "https://en.wikipedia.org/wiki/Nautical_chart" },
 };
 export function creditsFor(card) {
   const d = card.data || {};

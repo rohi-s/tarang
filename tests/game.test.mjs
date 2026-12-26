@@ -11,8 +11,9 @@ import { outline, stonePath, threadPath } from "../src/modules/game/shapes.js";
 import { initialState, migrate } from "../src/lib/state.js";
 import { creditsFor } from "../src/modules/credits.js";
 
+const HERE = ["crowns", "line", "sudoku", "suns"]; // mines, pictures and the rest have test files of their own
 const SEEDS = 60; // per level, five levels of each: 300 boards of every kind
-const boards = Object.fromEntries(TYPES.map((t) => [t, [1, 2, 3, 4, 5].flatMap((l) => Array.from({ length: SEEDS }, (_, s) => newGame(t, l, s * 104729 + l * 31)))]));
+const boards = Object.fromEntries(HERE.map((t) => [t, [1, 2, 3, 4, 5].flatMap((l) => Array.from({ length: SEEDS }, (_, s) => newGame(t, l, s * 104729 + l * 31)))]));
 
 // ---------------- exactly one answer: counted by solvers written only for these tests ----------------
 // They know nothing of the makers' own solvers: plain search, straight from the rules.
@@ -146,7 +147,7 @@ test("harder levels give less", () => {
 });
 
 test("the same seed gives the same board; making one is quick", () => {
-  for (const t of TYPES) {
+  for (const t of HERE) {
     assert.deepEqual(newGame(t, 3, 12345), newGame(t, 3, 12345));
     const times = Array.from({ length: 60 }, (_, s) => { const a = performance.now(); newGame(t, 5, s * 7 + 1); return performance.now() - a; }).sort((a, b) => a - b);
     assert.ok(times[30] < 25, `${t}: ${times[30].toFixed(1)} ms`); // a few ms here; a phone is some 4 times slower
@@ -158,7 +159,7 @@ test("the same seed gives the same board; making one is quick", () => {
 const clean = (why) => { assert.ok(why && why.length < 130 && !/undefined|null|NaN/.test(why) && /[.]$/.test(why), why); };
 
 test("steps alone lead to the end, each with its reason", () => {
-  for (const t of TYPES) for (const { id, board } of boards[t].filter((_, i) => i % 3 === 0)) {
+  for (const t of HERE) for (const { id, board } of boards[t].filter((_, i) => i % 3 === 0)) {
     const g = GAMES[t];
     let cells = g.start(board);
     let k = 0;
@@ -176,7 +177,7 @@ test("steps alone lead to the end, each with its reason", () => {
 
 test("from any muddle, steps lead back to the answer", () => {
   const rng = makeRng(9);
-  for (const t of TYPES) for (const { id, board } of boards[t].filter((_, i) => i % 6 === 0)) {
+  for (const t of HERE) for (const { id, board } of boards[t].filter((_, i) => i % 6 === 0)) {
     const g = GAMES[t];
     let cells = g.start(board);
     if (t === "line") {

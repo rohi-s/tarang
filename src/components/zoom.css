@@ -1,0 +1,24 @@
+/* A picture, full screen (Zoom.jsx). Only the picture, one line of credit and a way out. */
+.zoom {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #0b0b0c; color: #f4f1ec;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
+  animation: zoom-in 0.18s ease-out;
+}
+@keyframes zoom-in { from { background-color: rgba(11, 11, 12, 0); } }
+.zoom.leaving { background: rgba(11, 11, 12, 0); transition: background-color 0.22s ease-in; }
+.zoom.leaving .zoom-credit, .zoom.leaving .zoom-close { opacity: 0; }
+
+.zoom-pic { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.zoom-pic.glide { transition: transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.zoom-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 0; pointer-events: none; }
+
+.zoom-credit {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(11, 11, 12, 0.78); font-size: 0.85rem; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.zoom-close {
+  position: absolute; right: 10px; top: calc(8px + env(safe-area-inset-top)); width: 46px; height: 46px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(11, 11, 12, 0.78); color: #f4f1ec;
+}
+@media (prefers-reduced-motion: reduce) { .zoom, .zoom-pic.glide, .zoom.leaving { animation: none; transition: none; } }

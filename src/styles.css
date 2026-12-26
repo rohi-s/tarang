@@ -45,6 +45,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
   background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
 }
 .icon-btn { border: 0; background: var(--glass); width: 40px; height: 40px; border-radius: 50%; font-size: 1.15rem; flex: none; }
+/* glass over darkness: on a dark card they look like glass, on a photograph they stay readable */
+.top > .icon-btn, .top .now-what, .top .now-all { background: linear-gradient(var(--glass), var(--glass)), rgba(10, 10, 14, 0.58); }
 .menu {
   position: absolute; right: 10px; top: calc(56px + env(safe-area-inset-top)); display: flex; flex-direction: column;
   background: #1c1a2a; border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); min-width: 220px;

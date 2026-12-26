@@ -1,0 +1,38 @@
+/* 👁 Illusions: each picture lies directly on the card, in a few flat colours of its own (list.js, `look`). */
+.kind-illusion { background: #1f3f6e; }
+.kind-illusion .card-body { padding: 0; justify-content: flex-start; overflow-x: hidden; }
+.kind-illusion .card-body > * { max-width: none; }
+.il { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--ink); }
+/* the colour reaches behind the bars at the top and the bottom */
+.il::before { content: ""; position: absolute; inset: 0; background: var(--ground); z-index: -1; }
+.kind-illusion { isolation: isolate; }
+.il-stage { flex: none; display: block; width: 100%; height: min(95vw, 43dvh); color: var(--ink); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.see .il-grab { cursor: grab; }
+.il-rule { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 6; opacity: 0.85; }
+.il-letter { pointer-events: none; font: 700 17px/1 system-ui, sans-serif; text-anchor: middle; fill: #fff; }
+
+.il-words { flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; padding: 12px var(--card-pad) 4px; display: flex; flex-direction: column; }
+.il-words h2 { margin: 0 0 12px; font-size: 1.42rem; line-height: 1.26; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.il-keys { display: flex; gap: 8px; margin-top: 4px; }
+.il-keys button { flex: 1; min-height: 52px; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink); font-weight: 600; }
+.il-keys button:active { background: var(--ink); color: var(--ground); }
+.il-slide { display: block; margin: 0 0 8px; }
+.il-slide span { display: block; font-size: 0.98rem; font-weight: 600; }
+.il-slide .gone { display: none; }
+.il-slide input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: none; touch-action: pan-y; cursor: pointer; }
+.il-slide input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--ink) var(--pos), color-mix(in srgb, var(--ink) 35%, transparent) var(--pos)); }
+.il-slide input::-moz-range-track { height: 4px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.il-slide input::-moz-range-progress { height: 4px; background: var(--ink); }
+.il-slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13px; border: 0; border-radius: 50%; background: var(--ink); }
+.il-slide input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--ink); }
+.il-slide input:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.il-why { margin: 0; font-size: 0.98rem; line-height: 1.45; text-wrap: pretty; }
+.il-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 0.94rem; text-underline-offset: 3px; }
+
+@media (max-height: 780px) {
+  .il-stage { height: min(95vw, 40dvh); }
+  .il-words h2 { font-size: 1.22rem; margin-bottom: 8px; }
+  .il-why { font-size: 0.9rem; line-height: 1.4; }
+  .il-slide { margin-bottom: 2px; }
+  .il-slide input { height: 44px; }
+}

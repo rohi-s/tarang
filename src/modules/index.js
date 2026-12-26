@@ -15,6 +15,7 @@ import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeGame } from "./game/make.js";
+import { makeIllusion } from "./illusion/make.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
 
 export const MODULES = [
@@ -133,6 +134,13 @@ export const MODULES = [
     ready: () => true,
     make: (rng, ctx) => makeGame(rng, ctx, ctx.variant),
     Card: lazy(() => import("./game/GameCard.jsx")),
+  },
+  {
+    // 👁️ optical illusions drawn live, to take apart with a finger; ?variant=ponzo etc. (illusion/list.js)
+    id: "illusion", emoji: "👁️", label: "Illusion", sound: "none",
+    ready: () => true,
+    make: (rng, ctx) => makeIllusion(rng, ctx, ctx.variant),
+    Card: lazy(() => import("./illusion/IllusionCard.jsx")),
   },
 ];
 

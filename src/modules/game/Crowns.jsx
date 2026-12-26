@@ -17,7 +17,7 @@ function Crown({ i, n, className = "", late }) {
 }
 
 /** Polished stones laid side by side, one for each region. Tap: ruled out, then a crown. Drag sideways to rule out many. */
-export default function Crowns({ board, cells, done, look, bad, last, onPlay }) {
+export default function Crowns({ board, cells, done, look, news, bad, last, onPlay }) {
   const { n, regions, colours } = board;
   const stones = useMemo(() => Array.from({ length: n }, (_, g) => ({
     colour: STONES[colours[g]],
@@ -71,7 +71,7 @@ export default function Crowns({ board, cells, done, look, bad, last, onPlay }) 
           const ink = `on-${STONES[colours[regions[i]]]}`;
           if (x === CROWN) return <Crown key={i} i={i} n={n} late={far(i) * 90} className={`${ink} ${bad?.includes(i) ? "bad" : ""}`} />;
           if (done || (x !== DOT && !out.has(i))) return null;
-          return <circle key={i} className={`cr-dot ${ink} ${x === DOT ? "mine" : ""}`} cx={(i % n) * 100 + 50} cy={Math.floor(i / n) * 100 + 50} r={x === DOT ? 9 : 5} />;
+          return <circle key={i} className={`cr-dot ${ink} ${x === DOT ? "mine" : ""}`} cx={(i % n) * 100 + 50} cy={Math.floor(i / n) * 100 + 50} r={x !== DOT ? 5 : news?.includes(i) ? 18 : 9} />;
         })}
         {bad?.map((i) => <circle key={i} className="cr-ring" cx={(i % n) * 100 + 50} cy={Math.floor(i / n) * 100 + 50} r="42" />)}
       </svg>

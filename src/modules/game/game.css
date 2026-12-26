@@ -13,6 +13,7 @@
 
 .gm-rule { font-size: 1.12rem; line-height: 1.38; font-weight: 550; margin: 0 0 16px; text-wrap: pretty; display: grid; align-items: end; }
 .gm-rule > span { grid-area: 1 / 1; }
+.gm-key { white-space: nowrap; }
 .gone { visibility: hidden; }
 .gm-board { position: relative; width: min(100%, 54dvh); margin: 0 auto; aspect-ratio: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .gm-board > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -43,7 +44,7 @@
 .on-green, .on-pink, .on-yellow, .on-white { fill: #1f1a2b; }
 .cr-crown.bad { transform: scale(0.78); }
 .cr-dot { opacity: 0.38; }
-.cr-dot.mine { opacity: 0.8; }
+.cr-dot.mine { opacity: 0.8; transition: r 0.2s; }
 .cr-ring { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 14 10; paint-order: stroke; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 .cr-look { fill: none; stroke: #fff; stroke-width: 6; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 .cr-gold { fill: none; stroke: #ffd77a; stroke-width: 8; stroke-dasharray: 1; }
@@ -56,6 +57,7 @@
 .ln-board { touch-action: none; }
 .ln-board svg { outline-offset: 6px; border-radius: 6px; overflow: visible; }
 .ln-board svg:focus:not(:focus-visible) { outline: none; }
+.ln-board svg > :not(.ln-sq) { pointer-events: none; }
 .ln-sq { fill: #8a3f26; }
 .ln-sq.on { fill: #a4553a; }
 .ln-sq.look { fill: #d08a4b; }

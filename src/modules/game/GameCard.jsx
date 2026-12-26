@@ -15,7 +15,7 @@ const RULE = {
   crowns: () => <>One crown in every row, column and colour. No two may touch, not even at a corner.</>,
   line: (b) => <>Draw one line through every square, passing 1 to {b.stops.length} in order.</>,
   sudoku: () => <>Every row, column and box holds each number from 1 to 6 once.</>,
-  suns: () => <>Three suns and three moons in each row and column, never three alike together. = same, × different.</>,
+  suns: () => <>Three suns and three moons in each row and column, never three alike together. <span className="gm-key">= same,</span> <span className="gm-key">× different.</span></>,
 };
 const FIRST = {
   crowns: "Tap once to rule a square out, twice for a crown.",
@@ -73,7 +73,7 @@ export default function GameCard({ card, state, onNext }) {
     act("hint");
     setSettled(true);
     if (type === "sudoku" && h.at != null) setSel(h.at);
-    setSay({ text: h.why.replaceAll("#", numeral(h.value, nagari)), look: h.look });
+    setSay({ text: h.why.replaceAll("#", numeral(h.value, nagari)), look: h.look, news: h.cells.flatMap((x, i) => (x !== cells[i] ? [i] : [])) });
     play(h.cells, { at: h.at ?? h.look?.[0], hint: 1 });
   };
   const goBack = () => {
@@ -106,7 +106,7 @@ export default function GameCard({ card, state, onNext }) {
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>
-      <Board key={item.id} item={item} board={board} cells={cells} done={done} fresh={won != null} last={won} look={done ? null : say?.look} bad={clash?.bad}
+      <Board key={item.id} item={item} board={board} cells={cells} done={done} fresh={won != null} last={won} look={done ? null : say?.look} news={say?.news} bad={clash?.bad}
         nagari={nagari} sel={sel} setSel={setSel} onPlay={play} onSay={(t) => setSay({ text: t })} onSwipe={swipe} />
       <p className={`gm-say ${clash && !say ? "clash" : ""}`} role="status">{text}</p>
       {type === "sudoku" && (

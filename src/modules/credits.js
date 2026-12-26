@@ -83,7 +83,7 @@ export function creditsFor(card) {
       return [
         { label: "Picture", text: `${p.credit} · CC BY 4.0`, href: p.page },
         { label: "Text", text: `${p.site}, CC BY 4.0, shortened. Distance and position from the same page; distances to far things are known only roughly.`, href: p.page },
-        { label: "On Earth", text: `Dates from Wikipedia: ${passed(p.ly).join(", ")}. The month is worked out from the position in the sky.` },
+        { label: "On Earth", text: `Dates from ${passed(p.ly)}. The month is worked out from the position in the sky.` },
       ];
     }
     case "clip": {
@@ -114,5 +114,9 @@ export function creditsFor(card) {
   }
 }
 
-/** The Wikipedia articles behind the events on a space card. */
-const passed = (ly = 1) => [...new Set([whenItSetOut(ly), ...journey(ly)].filter(Boolean).map((e) => e.src))];
+/** Where the dates on a space card come from: "Wikipedia: Taj Mahal, Apollo 11; Natural History Museum, London". */
+const passed = (ly = 1) => {
+  const all = [whenItSetOut(ly), ...journey(ly)].filter(Boolean);
+  const names = (list) => [...new Set(list.map((e) => e.src))].join(", ");
+  return [["Wikipedia: ", all.filter((e) => !e.other)], ["", all.filter((e) => e.other)]].filter(([, l]) => l.length).map(([w, l]) => w + names(l)).join("; ");
+};

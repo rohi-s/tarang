@@ -1,6 +1,7 @@
-// What was going on on Earth while the light was on its way. Dates as in the named Wikipedia article (checked
-// 2026-12-26 with its first section). year: CE, negative for BCE · ago: years before now, where nobody counts in
-// calendar years · said: how the date is written when it isn't exact · weight: how much one would like to see it.
+// What was going on on Earth while the light was on its way. Dates as in the named Wikipedia article (checked on
+// 2026-12-26), or at the source named with other: true. year: CE, negative for BCE · ago: years before now, where
+// nobody counts in calendar years · said: how the date is written when it isn't exact · weight: how much one would
+// like to see it.
 export const EVENTS = [
   { id: "chandrayaan", year: 2023, text: "Chandrayaan-3 lands near the south pole of the Moon", weight: 8, src: "Chandrayaan-3" },
   { id: "moon", year: 1969, text: "people walk on the Moon for the first time", weight: 7, src: "Apollo 11" },
@@ -24,7 +25,7 @@ export const EVENTS = [
   { id: "lucy", ago: 3200000, said: "3.2 million years ago", text: "Lucy walks upright in Ethiopia", weight: 8, src: "Lucy (Australopithecus)" },
   { id: "sivapithecus", ago: 12200000, said: "12 million years ago", text: "an ape called Sivapithecus lives in the hills below the Himalaya", weight: 6, src: "Sivapithecus" },
   { id: "apes", ago: 25200000, said: "25 million years ago", text: "the oldest ape we know of lives in East Africa", weight: 6, src: "Rukwapithecus" },
-  { id: "himalaya", ago: 50000000, said: "50 million years ago", text: "India runs into Asia, and the Himalaya begins to rise", weight: 9, src: "Geology of the Himalayas" },
+  { id: "himalaya", ago: 55000000, said: "Some 55 million years ago", text: "India runs into Asia, and in time the Himalaya rises from it", weight: 9, src: "Himalayas" },
   { id: "dinosaurs", ago: 66000000, said: "66 million years ago", text: "an asteroid ends the time of the big dinosaurs", weight: 10, src: "Cretaceous–Paleogene extinction event" },
   { id: "archaeopteryx", ago: 150000000, said: "150 million years ago", text: "Archaeopteryx flies, half dinosaur and half bird", weight: 7, src: "Archaeopteryx" },
   { id: "permian", ago: 252000000, said: "252 million years ago", text: "most living things die out, more than ever before or since", weight: 7, src: "Permian–Triassic extinction event" },
@@ -32,6 +33,6 @@ export const EVENTS = [
   { id: "cambrian", ago: 539000000, said: "539 million years ago", text: "animals of nearly every kind appear in the sea", weight: 8, src: "Cambrian explosion" },
   { id: "snowball", ago: 720000000, said: "720 million years ago", text: "ice covers nearly the whole Earth", weight: 6, src: "Cryogenian" },
   { id: "oxygen", ago: 2400000000, said: "2.4 billion years ago", text: "the air begins to fill with oxygen", weight: 8, src: "Great Oxidation Event" },
-  { id: "life", ago: 3480000000, said: "3.5 billion years ago", text: "microbes build the oldest stromatolites we know", weight: 7, src: "Stromatolite" },
+  { id: "life", ago: 3480000000, said: "3.5 billion years ago", text: "microbes in shallow lagoons leave what may be the oldest signs of life", weight: 7, src: "Natural History Museum, London", other: true },
   { id: "earth", ago: 4540000000, said: "4.5 billion years ago", text: "the Earth forms", weight: 10, src: "Age of Earth" },
 ];

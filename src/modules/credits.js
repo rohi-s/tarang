@@ -10,6 +10,7 @@ const GAME_KIND = {
   suns: { label: "Kind", text: "A relative of the puzzle known as Takuzu or Binairo.", href: "https://en.wikipedia.org/wiki/Takuzu" },
   pictures: { label: "Kind", text: "The puzzle known as nonogram. The pictures are drawn for Tarang by Claude, as small grids for counted cross stitch.", href: "https://en.wikipedia.org/wiki/Nonogram" },
   cages: { label: "Kind", text: "A relative of the puzzles invented by the teacher Tetsuya Miyamoto. The page is drawn after the bahi khata, the red ledger of Indian merchants.", href: "https://en.wikipedia.org/wiki/KenKen" },
+  bridges: { label: "Kind", text: "The puzzle known as Hashiwokakero, \"build bridges\" in Japanese, here on a lotus pond.", href: "https://en.wikipedia.org/wiki/Hashiwokakero" },
   mines: { label: "Kind", text: "The well-known game of numbers and mines, with boards that never need a guess. The look is borrowed from nautical charts.", href: "https://en.wikipedia.org/wiki/Nautical_chart" },
 };
 export function creditsFor(card) {

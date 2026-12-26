@@ -12,6 +12,7 @@ import Suns from "./Suns.jsx";
 import Mines from "./Mines.jsx";
 import Pictures from "./Pictures.jsx";
 import Cages from "./Cages.jsx";
+import Bridges from "./Bridges.jsx";
 import "./game.css";
 
 const RULE = {
@@ -21,6 +22,7 @@ const RULE = {
   mines: () => <>Each number counts the mines around it.</>,
   pictures: () => <>The numbers are runs of stitches, in order, in each row and column.</>,
   cages: (b) => <>1 to {b.n} once in every row and column. The numbers in a cage make its result.</>,
+  bridges: () => <>Every leaf gets as many bridges as its number, at most two side by side. None may cross, and all leaves hang together.</>,
   suns: () => <>Three suns and three moons in each row and column, never three alike together. <span className="gm-key">= same,</span> <span className="gm-key">× different.</span></>,
 };
 const FIRST = {
@@ -30,6 +32,7 @@ const FIRST = {
   suns: "Tap a square for a sun, again for a moon.",
   pictures: "Tap to stitch, or draw along a row. Rest your finger a moment to draw up and down.",
   cages: "Tap a square, then a number. Pencil in small ones while you work it out.",
+  bridges: "Draw from a leaf to the next one, or tap between them. Again for a second bridge.",
   mines: "Tap to open. Hold to mark a mine, or let the switch below make taps mark.",
 };
 const END = {
@@ -39,6 +42,7 @@ const END = {
   suns: () => "Day and night, evenly shared.",
   pictures: (b) => b.name,
   cages: (b) => `The page is settled: every row and column adds up to ${(b.n * (b.n + 1)) / 2}.`,
+  bridges: () => "The pond is in flower, and you can walk to every leaf.",
   mines: (b) => `All ${b.mines.length} mines are on the chart.`,
 };
 
@@ -114,7 +118,7 @@ export default function GameCard({ card, state, onNext }) {
   const clash = !done && settled ? g.clash(board, cells) : null;
   const untouched = cells.every((x, i) => x === g.start(board)[i]) && cells.length === g.start(board).length;
   const text = done ? (type === "sudoku" ? "Tap the tiles to turn them back." : "") : say?.text || clash?.why.replaceAll("#", numeral(clash.value, nagari)) || (untouched ? FIRST[type] : "");
-  const Board = { crowns: Crowns, line: Line, sudoku: Sudoku, suns: Suns, mines: Mines, pictures: Pictures, cages: Cages }[type];
+  const Board = { crowns: Crowns, line: Line, sudoku: Sudoku, suns: Suns, mines: Mines, pictures: Pictures, cages: Cages, bridges: Bridges }[type];
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>

@@ -684,7 +684,7 @@ for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-k
 // 4h. ✏️ games: "Show me a step" says why, and steps alone finish the board; illusions: nothing given away
 // before the answer, then the finding, a slider and the article. Both fit from 915 px down to 360×740
 await section("✏️ puzzles and 👁️ illusions", async () => {
-for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sudoku-2"], ["game", "suns-2"], ["game", "mines-2"], ["game", "pictures-2"], ["game", "cages-2"], ["illusion", "ponzo"], ["illusion", "ebbinghaus"], ["illusion", "checker"]]) {
+for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sudoku-2"], ["game", "suns-2"], ["game", "mines-2"], ["game", "pictures-2"], ["game", "cages-2"], ["game", "bridges-2"], ["illusion", "ponzo"], ["illusion", "ebbinghaus"], ["illusion", "checker"]]) {
   const t = `${kind}-${v}`, S = ".slot[aria-hidden=false]";
   const { page, ctx } = await open(`?only=${kind}&variant=${v}`, t);
   const fits = async (when) => {

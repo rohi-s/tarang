@@ -19,7 +19,8 @@
     "pack:spark": "node scripts/build-spark-pack.mjs",
     "pack:clips": "node scripts/build-clips-pack.mjs",
     "pack:poems": "node scripts/build-poetry-pack.mjs",
-    "pack:songs": "node scripts/build-songs-pack.mjs"
+    "pack:songs": "node scripts/build-songs-pack.mjs",
+    "pack:tales": "node scripts/build-tales-pack.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

@@ -13,6 +13,7 @@ import { makeEar, reviewEar, REVIEW_PREFIXES as EAR_REVIEWS } from "./ear/gen.js
 import { pickJoke } from "./joke/pick.js";
 import { makeClip } from "./clip/make.js";
 import { makePoem } from "./poem/make.js";
+import { makeTale } from "./tale/make.js";
 import { makeSong, reviewSong, REVIEW_PREFIXES as SONG_REVIEWS } from "./song/make.js";
 import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./violin/gen.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
@@ -128,6 +129,13 @@ export const MODULES = [
     reviewPrefixes: SONG_REVIEWS,
     review: (rng, ctx, topic) => reviewSong(rng, topic, packs.songs),
     Card: lazy(() => import("./song/SongCard.jsx")),
+  },
+  {
+    // 🌙 fables and tales told in two or three taps (public/packs/tales.json, npm run pack:tales)
+    id: "tale", emoji: "🌙", label: "Tale", sound: "none",
+    ready: () => !!packs.tales?.tales?.length,
+    make: (rng, ctx) => makeTale(rng, ctx, packs.tales, ctx.variant),
+    Card: lazy(() => import("./tale/TaleCard.jsx")),
   },
   {
     // 🎬 music videos: free Commons performances + official YouTube videos (load only on tap, no sign-in)

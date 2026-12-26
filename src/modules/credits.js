@@ -61,6 +61,8 @@ export function creditsFor(card) {
         ...(p.arth && !p.tr ? [{ label: "Meaning", text: `${words}The explanation in simple Hindi was written by Claude (Anthropic's AI) for Tarang; it isn't from the book.` }] : []),
       ];
     }
+    case "tale":
+      return [{ label: "Tale", text: `From ${d.book?.book}. Public domain (${d.book?.died}). The words are the book's own; only the pages are divided here${d.item.from === "nasreddin" ? ", and the title is ours" : ""}.`, href: d.book?.url }];
     case "song": {
       const songs = d.songs || [d.item], pages = [...new Set(songs.map((s) => s?.page).filter(Boolean))];
       return [

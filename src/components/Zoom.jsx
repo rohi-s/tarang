@@ -16,7 +16,7 @@ const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matc
  *   {open && <Zoom src={small} big={large} alt="…" credit="…" onClose={() => setOpen(false)} />}
  *
  * src: the file already on screen, shown at once. big: the larger file, fetched only when somebody goes in; or a list,
- * from smaller to larger, where each next one is fetched when they go further. credit: one line that stays visible.
+ * from smaller to larger, where each next one is fetched when they go further. credit: stays visible, and is never cut.
  * from (optional): how it was opened, so that it carries on from there: { rect: where the picture is on the page,
  * point: { x, y } of the tap, pointers: Map of pointer id → { x, y } for fingers that are already pinching }.
  */

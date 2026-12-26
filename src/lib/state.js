@@ -26,6 +26,7 @@ export const initialState = () => ({
   ear: { ex: "swara", swaras: null, drone: true }, // 👂 the ear training screen: exercise, chosen swaras (null: as learned)
   jokes: { rated: {}, kinds: {} }, // 😂 your reactions (modules/joke/pick.js)
   game: { level: {}, boards: [], nagari: false, sudoku: { level: 1, check: true, best: {}, done: {} } }, // ✏️ logic puzzles (modules/game/progress.js)
+  maths: { level: {}, best: null, rounds: 0 }, // 🧮 rapid fire: a level for each skill, your best round (modules/maths/progress.js)
 });
 
 /** Bring stored state up to date and drop anything malformed. */
@@ -41,6 +42,7 @@ export function migrate(raw) {
     jokes: { ...base.jokes, ...(raw.jokes || {}) },
     ear: { ...base.ear, ...(raw.ear || {}) },
     game: { ...base.game, ...(raw.game || {}), sudoku: { ...base.game.sudoku, ...(raw.game?.sudoku || {}) } },
+    maths: { ...base.maths, ...(raw.maths || {}) },
   };
   if (!SA_CHOICES.includes(s.settings.sa)) s.settings.sa = DEFAULT_SA;
   if (!MOODS.includes(s.settings.mood)) s.settings.mood = "mix";

@@ -42,6 +42,8 @@ export function describeCard(card) {
       return clean({ ...base, type: d.item?.type, id: short(d.item?.id, 100), cat: d.item?.cat || d.item?.section || d.item?.group, topics: d.topics });
     case "space": case "look": case "place": case "song": case "tale": case "game": case "illusion":
       return clean({ ...base, id: d.item?.id, type: d.type || d.item?.type, cat: d.item?.region || d.item?.map || d.item?.from || d.raag, title: short(d.item?.title || d.item?.name) });
+    case "maths":
+      return clean({ ...base, type: d.type, id: d.item?.id, topics: d.topics, what: short(d.q || d.text || d.title) });
     case "play":
       return clean({ ...base, type: d.instrument });
     case "make":

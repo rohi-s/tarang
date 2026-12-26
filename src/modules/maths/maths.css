@@ -1,0 +1,206 @@
+/* 🧮 Mental maths at a tailor's table. Shirt cloth as the ground, a measuring tape for whatever is measured (the time, a
+   score, the size of an answer), pieces of cloth for why a shortcut works, and the number pad is the shirt's pocket.
+   Naap (नाप, "measure") is a cut-down Red Hat Display and Text, SIL OFL 1.1, renamed as the licence asks. */
+@font-face { font-family: "Naap"; font-weight: 800; src: url("../../assets/fonts/naap-figures.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Naap"; font-weight: 500; src: url("../../assets/fonts/naap-text.woff2") format("woff2"); font-display: swap; }
+
+.kind-maths {
+  --cloth: #c3d7e6; --pocket: #aec7da; --ink: #15233d; --soft: #3a4c69; --muted: #34455f; --blue: #1f4e8c; --brick: #a83a25; --tape: #f8cb46; --chalk: #fffdf5;
+  --glass: rgba(21, 35, 61, 0.12); --glass-strong: rgba(21, 35, 61, 0.26); --accent: #15233d;
+  background: var(--cloth); color: var(--ink);
+}
+.kind-maths::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--top-h) + env(safe-area-inset-top)); background: var(--ink); } /* the bolt of cloth at the back of the table; keeps the top bar readable */
+.kind-maths .card-bar { background: none; }
+.kind-maths .card-body { padding: 0; justify-content: stretch; overflow: hidden; }
+.kind-maths .chip-btn { background: var(--glass); color: var(--ink); }
+.kind-maths .chip-btn.on { background: var(--ink); color: var(--chalk); }
+
+.mx { height: 100%; display: flex; flex-direction: column; font: 500 1.06rem/1.4 "Naap", "Noto Sans", system-ui, sans-serif; font-feature-settings: "tnum"; -webkit-user-select: none; user-select: none; }
+.card-body > .mx { max-width: none; }
+.mx :where(p, h2, h3, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.mx > * { width: 100%; max-width: 480px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+.mx :where(b, h2, h3) { font-weight: 800; }
+
+/* numbers inside a text */
+.mx-frac { white-space: nowrap; }
+.mx-frac i { font-style: normal; font-size: 0.72em; line-height: 0; }
+.mx-frac i:first-child { vertical-align: 0.4em; margin-right: -0.09em; }
+.mx-frac i:last-child { margin-left: -0.09em; }
+.mx-mixed { white-space: nowrap; }
+.mx-mixed .mx-frac { margin-left: 0.1em; }
+.mx-sup { font-size: 0.6em; line-height: 0; vertical-align: 0.62em; }
+.mx-root { position: relative; display: inline-block; white-space: nowrap; }
+.mx-root > svg { position: relative; display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; overflow: visible; }
+.mx-root > span { display: inline-block; line-height: 0.9; border-top: 0.075em solid; padding: 0 0.06em 0 0.04em; }
+.mx-root > i { position: absolute; left: 0.02em; top: -0.12em; font: inherit; font-size: 0.42em; }
+
+/* ---------------------------------------------------------------- the sum and what is typed */
+.mx-sum { --most: 6.8rem; font-weight: 800; font-size: min(25vw, calc(158vw / var(--long)), calc(760px / var(--long)), var(--most)); line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; text-align: center; }
+.mx-ask { font-size: 1.44rem; line-height: 1.32; font-weight: 800; text-wrap: pretty; }
+.mx-play { flex: 1; min-height: 0; padding: 0 18px; display: flex; flex-direction: column; justify-content: center; }
+/* always the same height, whatever the size of the sum: nothing jumps from one to the next */
+.mx-play .mx-sum { line-height: 6.6rem; }
+.mx-before { height: 1.5em; text-align: center; color: var(--soft); font-size: 1.1rem; white-space: nowrap; }
+.mx-before.skipped { color: var(--brick); }
+.mx-typed { height: 1.2em; text-align: center; font-weight: 800; font-size: clamp(3.4rem, 21vw, 5.6rem); line-height: 1.2; letter-spacing: -0.02em; color: var(--blue); }
+.mx-typed.wrong { color: var(--brick); text-decoration: line-through; text-decoration-thickness: 0.07em; }
+.mx-typed.shown { color: var(--brick); }
+
+/* ---------------------------------------------------------------- the pocket */
+.mx-pocket { position: relative; flex: none; width: calc(100% - 20px) !important; border: 0; background: var(--pocket); color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 50% 100%, 0 calc(100% - 22px)); }
+.mx-pocket::before { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; border-top: 2px dashed var(--chalk); pointer-events: none; }
+/* the seam runs all the way round, down to the point */
+.mx-pocket::after { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; bottom: 9px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0L50 21L100 0' fill='none' stroke='%23fffdf5' stroke-width='2' stroke-dasharray='5 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") bottom / 100% 22px no-repeat; }
+.mx-pocket { --seam: repeating-linear-gradient(to bottom, var(--chalk) 0 5px, transparent 5px 10px); background: var(--seam) 8px 8px / 2px calc(100% - 39px) no-repeat, var(--seam) calc(100% - 8px) 8px / 2px calc(100% - 39px) no-repeat, var(--pocket); }
+.mx-pad { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 16px; touch-action: manipulation; }
+.mx-pad button { position: relative; height: clamp(62px, 9.4dvh, 86px); border: 0; padding: 0; background: none; color: inherit; font: 800 2.35rem/1 "Naap", system-ui, sans-serif; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.mx-pad button.mx-word { font-size: 1.1rem; color: var(--soft); }
+.mx-pad button svg { width: 34px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vertical-align: middle; }
+.mx-pad button:active { color: var(--chalk); }
+.mx-pad button::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: var(--ink); opacity: 0; }
+.mx-pad button:active::before { opacity: 1; }
+.mx-pad { isolation: isolate; }
+.mx-go { min-height: 104px; padding: 6px 0 14px; font: 800 1.6rem/1 "Naap", system-ui, sans-serif; }
+.mx-go.tall { height: calc(4 * clamp(62px, 9.4dvh, 86px) + 30px); font-size: 3rem; }
+.mx-go:active { --pocket: #9dbbd1; }
+
+/* ---------------------------------------------------------------- the tape */
+.mx-tape { --tick: rgba(21, 35, 61, 0.8); position: relative; display: block; height: 46px; background: var(--tape); color: #1a1610; }
+.mx-tape b { position: absolute; top: 15px; transform: translateX(-50%); font: 800 1rem/1 "Naap", system-ui, sans-serif; }
+.mx-tape b.low { color: #9a2413; }
+/* a tick for every one, along both edges */
+.mx-left, .mx-right { background-image: linear-gradient(to var(--from), var(--tick) 1.5px, transparent 1.5px), linear-gradient(to var(--from), var(--tick) 1.5px, transparent 1.5px); background-size: calc(100% / var(--n)) 7px; background-repeat: repeat-x; background-position: 0 0, 0 100%; }
+.mx-left { --from: left; }
+.mx-right { --from: right; }
+/* the brass tip at its free end */
+.mx-left::after, .mx-right::after, .mx-piece::after { content: ""; position: absolute; right: -9px; top: 0; bottom: 0; width: 9px; background: radial-gradient(circle at 50% 50%, var(--cloth) 0 1.8px, transparent 2.2px), #8a6a2c; }
+.mx-right::after { right: auto; left: -9px; }
+
+.mx-time { max-width: none !important; overflow: hidden; flex: none; padding: 0 14px 0 0; }
+.mx-left b { transform: translateX(50%); }
+.mx-left.pull { animation: mx-pull linear forwards; will-change: transform; }
+@keyframes mx-pull { to { transform: translateX(-100%); } }
+
+/* ---------------------------------------------------------------- rapid fire: before and after */
+.mx-intro { flex: 1; min-height: 0; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.mx-intro h2 { font-size: 2.6rem; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.mx-intro p { font-size: 1.12rem; text-wrap: pretty; }
+.mx-intro .mx-best { font-weight: 800; }
+.mx-sprint.end .mx-go { margin-top: auto; }
+.mx-result { padding: 16px 22px 0; }
+.mx-huge { display: flex; align-items: baseline; gap: 14px; font-weight: 800; font-size: 9.4rem; line-height: 0.95; letter-spacing: -0.04em; }
+.mx-huge span { font-size: 1.5rem; letter-spacing: 0; line-height: 1.15; }
+.mx-score { position: relative; margin: 8px 0 34px 9px; }
+.mx-chalk { position: absolute; top: 0; transform: translateX(-50%); padding-top: 60px; font-weight: 800; line-height: 1; }
+.mx-chalk i { position: absolute; left: 50%; top: -6px; height: 60px; margin-left: -1.5px; border-left: 3px dashed var(--chalk); filter: drop-shadow(0 0 0.5px var(--ink)); }
+.mx-said { font-size: 1.12rem; }
+.mx-slow { margin: auto 0; padding: 0 22px; }
+.mx-slow h3 { font-size: 1.12rem; margin-bottom: 6px; }
+.mx-slow li { padding: 7px 0; }
+.mx-slow li > p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.6rem; line-height: 1.2; }
+.mx-slow small { font-size: 1rem; color: var(--soft); }
+.mx-way { font-size: 1.06rem; line-height: 1.38; color: var(--soft); text-wrap: pretty; }
+.mx-way > .mx-line { display: block; }
+
+/* ---------------------------------------------------------------- shortcuts */
+.mx-trick { padding-top: 12px; }
+.mx-name { padding: 0 22px; font-size: 1.12rem; line-height: 1.25; text-align: left; }
+.steps .mx-sum { --most: 5rem; text-align: left; padding: 2px 20px 0; }
+.steps .mx-ask, .trying .mx-ask { font-size: 1.24rem; }
+.steps .mx-ask { padding: 4px 22px 0; }
+.steps .fg { flex: 0 1 auto; min-height: 0; max-width: 412px; margin-top: auto; padding: 0 14px; }
+.mx-say { min-height: 5.9em; margin-bottom: auto; padding: 14px 22px 0; font-size: 1.24rem; line-height: 1.42; text-wrap: pretty; }
+.mx-steps { flex: none; display: flex; gap: 10px; padding: 4px 18px 8px; }
+.mx-steps button { min-height: 54px; border: 0; padding: 0 18px; background: none; color: var(--ink); font: 500 1.06rem/1 "Naap", system-ui, sans-serif; box-shadow: inset 0 0 0 2px var(--pocket); }
+.mx-steps .mx-next { flex: 1; background: var(--ink); color: var(--chalk); font-weight: 800; font-size: 1.2rem; box-shadow: none; }
+.mx-steps button:active { transform: translateY(1px); }
+.mx-rule { padding: 2px 22px 0; line-height: 1.35; text-wrap: pretty; }
+.trying .mx-play .mx-way { min-height: 5.6em; text-align: center; } /* kept free from the start, so that the number stays where it is */
+.trying .mx-ask { text-align: left; }
+.mx-done { margin: auto 0; padding: 0 22px; display: flex; flex-direction: column; gap: 16px; }
+.mx-done li > p:first-child { font-size: 1.7rem; line-height: 1.25; }
+.mx-later { padding: 0 22px 14px; color: var(--soft); }
+
+.fg { display: block; width: 100%; }
+.fg-move { transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.fg-move rect { transition: width 0.55s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.55s cubic-bezier(0.3, 0.7, 0.2, 1), fill 0.3s; }
+.fg text { font-family: "Naap", "Noto Sans", system-ui, sans-serif; font-weight: 800; font-feature-settings: "tnum"; text-anchor: middle; transform: translateY(0.35em); fill: var(--ink); }
+.fg-cloth { stroke: var(--cloth); stroke-width: 0.7; }
+.fg-cloth.blue { fill: var(--blue); }
+.fg-cloth.blue2 { fill: #2a5f9f; }
+.fg-cloth.brick { fill: var(--brick); }
+.fg-cloth.white { fill: var(--chalk); }
+.fg-cloth.sun { fill: var(--tape); }
+.fg-cloth.gone { fill: none; stroke: var(--soft); stroke-width: 0.8; stroke-dasharray: 2.4 2; }
+.fg-seam { fill: none; stroke: var(--chalk); stroke-opacity: 0.55; stroke-width: 0.6; stroke-dasharray: 2.2 1.8; }
+.fg-seam.white, .fg-seam.sun { stroke: var(--ink); stroke-opacity: 0.35; }
+.fg .on-blue, .fg .on-blue2, .fg .on-brick, .fg .light { fill: var(--chalk); }
+.fg .soft { fill: var(--soft); }
+.fg .hot { fill: var(--brick); }
+.fg-tape { fill: var(--tape); }
+.fg-tick { stroke: #1a1610; stroke-width: 0.6; }
+.fg-on-tape { fill: #1a1610 !important; }
+.fg-pin { fill: var(--ink); }
+.hot > .fg-pin { fill: var(--brick); }
+.fg-thread { stroke: var(--ink); stroke-width: 1; fill: none; }
+.fg-knot { fill: var(--ink); }
+.fg-stitch { fill: none; stroke: var(--brick); stroke-width: 1.3; stroke-dasharray: 3.4 2.4; }
+.fg-end { stroke: var(--brick); stroke-width: 0.9; fill: none; }
+
+/* ---------------------------------------------------------------- one question */
+.mx-quick { padding: 26px 0 14px; }
+.mx-quick > .mx-options { margin-top: auto !important; }
+.mx-quick.done > .mx-options { margin-top: 24px !important; }
+.mx-question { padding: 0 22px; }
+.mx-ask.short { font-size: 1.76rem; line-height: 1.28; }
+.mx-again { color: var(--soft); margin-bottom: 4px !important; }
+.mx-quick .mx-sum { text-align: left; }
+.mx-options { max-width: none !important; display: flex; flex-direction: column; gap: 14px; }
+.mx-options button { display: block; width: 100%; min-height: 76px; border: 0; padding: 0; background: none; text-align: left; touch-action: manipulation; }
+.mx-piece { height: 76px; max-width: calc(100% - 26px); background-image: linear-gradient(to right, var(--tick) 1.5px, transparent 1.5px), linear-gradient(to right, var(--tick) 1.5px, transparent 1.5px); background-size: 9px 8px, 45px 14px; background-repeat: repeat-x; background-position: 0 0; }
+.mx-piece b { left: 22px; top: 25px; transform: none; font-size: 2.3rem; line-height: 1.1; white-space: nowrap; }
+.mx-options button:active .mx-piece { background-color: #ffdd77; }
+.mx-options button.wrong .mx-piece { background-color: #dbe5ec; --tick: rgba(21, 35, 61, 0.35); }
+.mx-options button.wrong b { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--soft); }
+.mx-answer { padding: 20px 22px 0; }
+.mx-answer h3 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 8px; }
+.mx-answer li { font-size: 1.22rem; line-height: 1.4; margin-bottom: 5px; text-wrap: pretty; }
+.mx-answer .mx-rule { padding: 4px 0 0; color: var(--soft); }
+.mx-took { color: var(--soft); margin-top: 6px !important; }
+.mx-answer .recall { align-items: flex-start; text-align: left; margin-top: 14px; }
+.mx-answer .recall-rate { justify-content: flex-start; }
+.mx-answer .chip-btn { border: 0; border-radius: 0; min-height: 44px; padding: 0 16px; font: 500 1rem/1 "Naap", system-ui, sans-serif; }
+.mx-answer .recall-note { font-size: 1rem; }
+
+@media (max-height: 800px) {
+  .mx-sum { --most: 5.2rem; }
+  .mx-play .mx-sum { line-height: 5rem; }
+  .steps .mx-sum { --most: 3.6rem; }
+  .mx-typed { font-size: 3.4rem; }
+  .mx-intro h2 { font-size: 2.2rem; }
+  .mx-huge { font-size: 6rem; }
+  .mx-result { padding-top: 10px; }
+  .mx-slow li { padding: 4px 0; }
+  .mx-slow li > p:first-child { font-size: 1.25rem; }
+  .mx-way { font-size: 0.96rem; }
+  .mx-ask, .mx-ask.short { font-size: 1.24rem; }
+  .steps .mx-ask, .trying .mx-ask { font-size: 1.1rem; line-height: 1.28; }
+  .mx-say { font-size: 1.06rem; line-height: 1.38; min-height: 5.6em; padding-top: 8px; }
+  .mx-steps button { min-height: 48px; }
+  .mx-quick { padding: 16px 0 6px; }
+  .mx-quick.done > .mx-options { margin-top: 14px !important; }
+  .mx-options { gap: 9px; }
+  .mx-options button { min-height: 58px; }
+  .mx-piece { height: 58px; }
+  .mx-piece b { font-size: 1.7rem; top: 20px; }
+  .mx-answer { padding-top: 12px; }
+  .mx-answer h3 { font-size: 1.3rem; margin-bottom: 4px; }
+  .mx-answer li { font-size: 1.05rem; margin-bottom: 3px; }
+  .mx-go { min-height: 88px; }
+  .mx-done { gap: 9px; }
+  .mx-done li > p:first-child { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-move, .fg-move rect { transition: none; }
+  .mx-left.pull { animation-timing-function: steps(12); }
+}

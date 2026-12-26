@@ -635,7 +635,8 @@ await section("🔭 space", async () => {
     if (!/^Today/.test(await says()) || /^Today/.test(first)) problems.push(`space-${v}: the light doesn't arrive`);
     await page.click(`${S} .sp-pic`); await sleep(400);
     const credit = await page.$eval(".zoom-credit", (e) => ({ text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })).catch(() => null);
-    if (!/ESA/.test(credit?.text || "") || credit.cut) problems.push(`space-${v}: the picture's credit isn't whole`);
+    const onCard = await page.$eval(`${S} .sp-credit`, (e) => e.textContent);
+    if (!credit?.text.includes(onCard) || !/ESA|European Space Agency/.test(onCard) || credit.cut) problems.push(`space-${v}: the picture's credit isn't whole`);
     await shot(page, `space-${v}-zoom`);
     await ctx.close();
   }

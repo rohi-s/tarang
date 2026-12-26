@@ -20,12 +20,3 @@ const cardOf = (tale, pack) => ({ item: tale, deck: "tale", book: pack.books?.[t
 
 /** What the button says: how the story goes on, then how it ends. */
 export const onward = (at, pages) => (at === pages - 2 ? "How does it end?" : "Go on");
-
-/** The longest page as a stretch of text: the letters keep one size through the whole tale. */
-export function longestPage(tale) {
-  const sizes = tale.pages.map((p, i) => {
-    const more = i === tale.pages.length - 1 && tale.moral ? tale.moral.length + 30 : 0;
-    return { letters: p.join("").length + more, paragraphs: p.length + (more ? 1 : 0) };
-  });
-  return sizes.reduce((a, b) => (b.letters + b.paragraphs * 18 > a.letters + a.paragraphs * 18 ? b : a));
-}

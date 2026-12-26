@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makeRng } from "../src/lib/rng.js";
-import { longestPage, makeTale, onward } from "../src/modules/tale/make.js";
+import { makeTale, onward } from "../src/modules/tale/make.js";
 import { blocks, pagesOf, printed, taleAt } from "../scripts/build-tales-pack.mjs";
 import { creditsFor } from "../src/modules/credits.js";
 
@@ -43,7 +43,6 @@ test("tale: no book tells every story, and a tale that was told waits its turn",
 
 test("tale: the button asks for the ending just before it", () => {
   assert.deepEqual([onward(0, 3), onward(1, 3), onward(0, 2)], ["Go on", "How does it end?", "How does it end?"]);
-  assert.deepEqual(longestPage({ pages: [["abc"], ["abcdef", "gh"]], moral: "x" }), { letters: 39, paragraphs: 3 });
 });
 
 test("tales script: reads a tale and its moral out of a book, and never cuts where the words aren't", () => {

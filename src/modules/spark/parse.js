@@ -76,3 +76,21 @@ export function attachImageCredits(items, lookup) {
     return { ...it, img: { src: it.imgSrc, licence: m.licence, artist: m.artist, page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(it.imgFile)}` } };
   });
 }
+
+/** A page summary → { title, extract, img, url }. The extract stops at a sentence's end, after about 420 characters. */
+export function parseSummary(j) {
+  let extract = "";
+  for (const s of (j?.extract || "").split(/(?<=[.!?]["”)]?)\s+(?=[A-Z“"(])/)) {
+    if (extract && extract.length + s.length > 420) break;
+    extract += (extract ? " " : "") + s;
+  }
+  // the larger of the sizes Wikimedia keeps ready, if the picture has it
+  const small = j?.thumbnail?.source || "";
+  const src = j?.originalimage?.width > 960 ? small.replace(/\/\d+px-/, "/960px-") : small;
+  const file = src.match(/\/wikipedia\/commons\/(?:thumb\/)?\w\/\w\w\/([^/]+)/)?.[1];
+  return {
+    title: j?.titles?.normalized || j?.title || "", extract,
+    ...(file ? { img: { src, page: `https://commons.wikimedia.org/wiki/File:${file}` } } : {}),
+    ...(j?.content_urls?.mobile?.page ? { url: j.content_urls.mobile.page } : {}),
+  };
+}

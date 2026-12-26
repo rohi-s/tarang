@@ -112,7 +112,7 @@ async function unusual(perPage = 40) {
     const found = [];
     const re = /\|-\s*\n\|[^\n]*?'''\[\[([^|\]]+)(?:\|[^\]]*)?\]\]'''[^\n]*\n\|\s*(?:width="\d+%"\s*\|\s*)?([^\n]+)/g;
     for (let m; (m = re.exec(wt));) {
-      const teaser = cleanWiki(m[2]);
+      const teaser = cleanWiki(m[2].replace(/^\s*((rowspan|colspan|style|class|width)="[^"]*"\s*)+\|\s*/, "")); // table cells bring their attributes along
       if (!teaser || NEVER.test(teaser + " " + m[1])) continue;
       found.push({ title: m[1].trim(), teaser, section: sub });
     }

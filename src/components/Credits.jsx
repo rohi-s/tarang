@@ -15,8 +15,14 @@ export default function Credits() {
       <h2>✨ Spark and "about the music"</h2>
       <p>Text from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA 4.0): "Did you know…" (today's and the archive), the picture of the day, the first lines of articles (about each piece, each instrument, each unusual article), and the teasers from <a href="https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles" target="_blank" rel="noreferrer">Wikipedia:Unusual articles</a>. Pictures are Wikimedia Commons files with a free licence (public domain, CC0, CC BY, CC BY-SA), each credited in its card's ⓘ. "Guess the year" uses the year given in Commons' <a href="https://commons.wikimedia.org/wiki/Commons:Featured_pictures/Historical" target="_blank" rel="noreferrer">featured pictures of historical events</a>.</p>
 
+      <h2>🔭 Space</h2>
+      <p>Pictures and texts from <a href="https://esahubble.org/" target="_blank" rel="noreferrer">ESA/Hubble</a> and <a href="https://esawebb.org/" target="_blank" rel="noreferrer">ESA/Webb</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, with each picture's full credit on its card; the texts are shortened. The dates on Earth follow Wikipedia (CC BY-SA 4.0), and each card's ⓘ names the articles.</p>
+
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
+
+      <h2>✏️ Puzzles and 👁️ illusions</h2>
+      <p>Every puzzle board is made on your phone by Tarang's own code, and has exactly one answer. The illusions are drawn by code too; what each says was written by Claude (Anthropic's AI), and links to its Wikipedia article.</p>
 
       <h2>🎻 Music learning</h2>
       <p>Questions are made by Tarang from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
@@ -45,7 +51,7 @@ export default function Credits() {
       <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
 
       <h2>Fonts</h2>
-      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1).</p>
+      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque (SIL Open Font License 1.1).</p>
     </div>
   );
 }

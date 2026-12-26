@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { makeSpark, yearQuestion, yearNote, instrumentQuestion, reviewSpark } from "../src/modules/spark/make.js";
+import { parseSummary } from "../src/modules/spark/parse.js";
+import { makeSpark, yearRange, yearNote, sizeFor, groundFor, instrumentQuestion, reviewSpark } from "../src/modules/spark/make.js";
 import { makeRng } from "../src/lib/rng.js";
 
 const pack = JSON.parse(readFileSync(new URL("../public/packs/spark.json", import.meta.url)));
@@ -21,20 +22,30 @@ test("the pack: sourced text, free pictures only, nothing from the never-list", 
     assert.ok(FREE.test(x.img.licence), `${x.id}: ${x.img.licence}`);
     assert.match(x.img.src, /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^?]*$/);
   }
+  const MARKUP = /(rowspan|colspan|style)=|&[a-z]+;|%5B|\{\{|\[\[/;
+  for (const x of [...pack.hooks, ...pack.unusual, ...pack.years, ...pack.instruments]) assert.ok(!MARKUP.test([x.text, x.teaser, x.title, x.extract, x.caption].join(" ")), `markup left in ${x.id}`);
   for (const y of pack.years) assert.ok(y.year >= 1000 && y.year <= 2000, y.id);
 });
 
-test("guess the year: four different decades, the right one is the answer", () => {
-  const rng = makeRng(3);
-  for (const y of pack.years) {
-    const q = yearQuestion(rng, y);
-    assert.equal(new Set(q.decades).size, 4);
-    assert.equal(q.decades[q.answer], Math.floor(y.year / 10) * 10);
-    assert.ok(q.decades.every((d) => d <= 2000));
-  }
-  assert.equal(yearNote(1910, 1915), "Yes: 1915.");
-  assert.equal(yearNote(1890, 1915), "It's from 1915: you were 2 decades early.");
-  assert.equal(yearNote(1930, 1915), "It's from 1915: you were 2 decades late.");
+test("guess the year: the answer is always on the ruler, and the note says how far off", () => {
+  for (const y of pack.years) { const [from, to] = yearRange(y); assert.ok(y.year >= from && y.year <= to, y.id); }
+  assert.equal(yearNote(1915, 1915), "Exactly right.");
+  assert.equal(yearNote(1890, 1915), "You were 25 years early.");
+  assert.equal(yearNote(1916, 1915), "You were 1 year late, as good as right.");
+});
+
+test("every fact has a colour, and long ones are set smaller", () => {
+  const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const it of [...pack.hooks, ...pack.unusual]) assert.ok((light("#fdf6e6") + 0.05) / (light(groundFor(it)) + 0.05) > 7, `${it.id} ${groundFor(it)}`);
+  assert.deepEqual([40, 100, 150, 200, 300].map((n) => sizeFor("x".repeat(n))), ["xl", "l", "m", "s", ""]);
+});
+
+test("a summary: whole sentences, and only pictures from Commons", () => {
+  const j = { title: "X", extract: `One. ${"Two is a rather long sentence that goes on. ".repeat(12)}`, thumbnail: { source: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/A_b.jpg/320px-A_b.jpg" } };
+  const s = parseSummary(j);
+  assert.ok(s.extract.length <= 430 && s.extract.endsWith("."));
+  assert.equal(s.img.page, "https://commons.wikimedia.org/wiki/File:A_b.jpg");
+  assert.equal(parseSummary({ ...j, thumbnail: { source: "https://upload.wikimedia.org/wikipedia/en/a/a2/Poster.jpg" } }).img, undefined);
 });
 
 test("which instrument: right name among three from the same family; a review asks the same instrument", () => {

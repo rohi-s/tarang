@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { track as trackSound, forceSilent } from "../../audio/engine.js";
 import { act, setListening } from "../../activity/tracker.js";
 import { T } from "../../strings.js";
+import Zoom from "../../components/Zoom.jsx";
 import { CLIP, playFromStart, barLength, fmt } from "./player.js";
+
+/** The same Commons picture in the next larger sizes it is kept in. One that doesn't exist simply never arrives. */
+const larger = (src) => (/\/1280px-/.test(src) ? [1920, 3840].map((w) => src.replace("/1280px-", `/${w}px-`)) : undefined);
 
 const VOL = forceSilent ? 0 : 1; // ?silent (tests): the recording plays at volume 0
 
@@ -118,11 +122,24 @@ export default function ListenCard({ card, state, active }) {
   };
   const skip = (s) => seekTo(Math.max(0, Math.min(len, (audio.current?.currentTime || 0) + s)));
 
+  // One tap opens the painting full screen; two still mean "like", so the first one waits a moment for the second.
+  const [zoom, setZoom] = useState(false);
+  const tap = useRef(0);
+  const look = () => {
+    if (tap.current) { clearTimeout(tap.current); tap.current = 0; return; }
+    tap.current = setTimeout(() => { tap.current = 0; act("zoom"); setZoom(true); }, 280);
+  };
+  useEffect(() => { if (!active) setZoom(false); return () => { clearTimeout(tap.current); tap.current = 0; }; }, [active]);
+
   const shown = drag ?? Math.min(time, len);
   return (
     <div className="listen">
       <div className="art" style={{ backgroundImage: `url("${p.src}")` }} aria-hidden="true" />
-      <img className="painting" src={p.src} alt={`${p.title}${p.artist ? `, by ${p.artist}` : ""}`} loading="lazy" />
+      <img className="painting" src={p.src} alt={`${p.title}${p.artist ? `, by ${p.artist}` : ""}`} loading="lazy" onClick={look} />
+      {zoom && (
+        <Zoom src={p.src} big={larger(p.src)} alt={p.title} onClose={() => setZoom(false)}
+          credit={[p.title, p.artist, p.date, p.licence?.name].filter(Boolean).join(", ")} />
+      )}
       <div className="listen-info">
         <p className="kicker">{muted ? "🖼️ Look" : full ? "🎧 Listening · full piece" : "🎧 Listen"}</p>
         <h2 className="title">{t.title}</h2>

@@ -7,10 +7,33 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
+import { fileURLToPath } from "node:url";
+
 const OUT = process.argv[2] || "/tmp/tarang-shots";
 const PORT = Number(process.env.PORT) || 5181; // another one when two checkouts are checked at once
 const BASE = `http://127.0.0.1:${PORT}/`;
 mkdirSync(OUT, { recursive: true });
+
+// Three at once, each with its own Firefox and every third section: a third of the time. ONLY="ear" runs just the
+// sections whose name has that in it, SHARD="0/1" everything in one go.
+const SHARDS = 3;
+if (!process.env.SHARD && !process.env.ONLY) {
+  const codes = await Promise.all(Array.from({ length: SHARDS }, (_, i) => new Promise((done) => {
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), OUT], { env: { ...process.env, SHARD: `${i}/${SHARDS}`, PORT: String(PORT + i * 10) }, stdio: "inherit" });
+    p.on("exit", done);
+  })));
+  process.exit(codes.some(Boolean) ? 1 : 0);
+}
+const [shard, shards] = (process.env.SHARD || "0/1").split("/").map(Number);
+let sectionNo = 0;
+/** One part of the check. A part that breaks off is a problem, and the others still run. */
+async function section(name, run) {
+  const mine = sectionNo++ % shards === shard && (!process.env.ONLY || new RegExp(process.env.ONLY, "i").test(name));
+  if (!mine) return;
+  const t = Date.now();
+  try { await run(); } catch (e) { problems.push(`${name}: broke off: ${e.message}`); }
+  console.log(`${name}: ${((Date.now() - t) / 1000).toFixed(0)} s`);
+}
 
 // DIST=/some/dir serves another build folder (e.g. while something else rebuilds dist/)
 const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort", ...(process.env.DIST ? ["--outDir", process.env.DIST] : [])], { stdio: ["ignore", "pipe", "inherit"] });
@@ -57,6 +80,7 @@ const swipe = async (page) => {
   await sleep(900);
 };
 
+await section("the mixed feed", async () => {
 // 1. the mixed feed: a dozen swipes, every kind should turn up
 {
   const { page, ctx } = await open("", "feed");
@@ -82,7 +106,9 @@ const swipe = async (page) => {
   for (let i = 2; i < kinds.length; i++) if (kinds[i] === kinds[i - 1] && kinds[i] === kinds[i - 2]) problems.push(`feed: three ${kinds[i]} in a row`);
   await ctx.close();
 }
+});
 
+await section("every learn question type", async () => {
 // 2. every learn question type: before and after answering
 for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staff-note", "raag"]) {
   const { page, ctx } = await open(`?only=learn&learn=${t}`, `learn-${t}`);
@@ -107,7 +133,9 @@ for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staf
   if (t === "keysig") await shot(page, `learn-${t}-hinglish`);
   await ctx.close();
 }
+});
 
+await section("teach cards", async () => {
 // 2b. teach cards: a title, facts, and a note that a quick check follows
 for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "teach-raag", "teach-taal", "taal"]) {
   const { page, ctx } = await open(`?only=learn&learn=${t}`, t);
@@ -134,7 +162,9 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
   await ctx.close();
 }
+});
 
+await section("What to show at the top", async () => {
 // "What to show" at the top, and the ear training screen (muted here: the microphone exercise needs a running audio
 // engine, which this Firefox doesn't have; its pitch part is tested in tests/pitch.test.mjs)
 {
@@ -182,7 +212,9 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   }
   await ctx.close();
 }
+});
 
+await section("chess", async () => {
 // 3. chess: "Show me", then make the shown move
 {
   const { page, ctx } = await open("?only=puzzle", "puzzle");
@@ -202,7 +234,9 @@ for (const t of ["teach-key", "teach-swaras", "teach-scale", "teach-thaat", "tea
   await shot(page, "puzzle-moved");
   await ctx.close();
 }
+});
 
+await section("listen", async () => {
 // 4. listen (muted = look), spark, play and make (muted = a "turn sound on" card, then sound on: the UI
 // only, the output is silenced)
 for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], ["?only=play&variant=sargam-keyboard", "play"],
@@ -280,7 +314,9 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
   }
   await ctx.close();
 }
+});
 
+await section("sign cards", async () => {
 // 4b. sign cards: the Signbank video loads and plays (silent), a quiz answers, ⓘ links the entry.
 // Quizzes only use signs you've met, so a few signs and letters are marked as met first.
 for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sign-spell"]) {
@@ -312,7 +348,9 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
   if (ox) problems.push(`${t}: ${ox} elements run off the screen`);
   await ctx.close();
 }
+});
 
+await section("🌱 what you've learned", async () => {
 // 4c. 🌱 what you've learned (with a week of memory seeded) and a review card for a due topic
 {
   const now = Date.now(), D = 86400000;
@@ -341,7 +379,9 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
   else await shot(page, "review");
   await ctx.close();
 }
+});
 
+await section("👂 ear training", async () => {
 // 4d. 👂 ear training: muted it's a "needs sound" card; with sound on (output silenced) each type
 // plays, answers (phrases by tapping swaras), explains, offers Compare and a memory note
 for (const t of ["teach-ear-swara", "teach-ear-komal", "ear-swara", "ear-komal", "ear-taal", "ear-phrase", "ear-raag", "ear-interval", "ear-majmin"]) {
@@ -372,26 +412,34 @@ for (const t of ["teach-ear-swara", "teach-ear-komal", "ear-swara", "ear-komal",
   if (below) problems.push(`${t}: the card needs scrolling`);
   await ctx.close();
 }
+});
 
+await section("✨ Spark pack cards", async () => {
 // 4d2. ✨ Spark pack cards: a hook, an unusual article (reveal), guess the year, which instrument
 for (const v of ["hook", "unusual", "year", "instrument"]) {
   const t = `spark-${v}`;
   const { page, ctx } = await open(`?only=spark&variant=${v}`, t);
-  await page.waitForFunction((v) => document.querySelector(`.slot[aria-hidden=false] .spark.${v === "hook" ? "dyk" : v}`), { timeout: 15000 }, v).catch(() => problems.push(`${t}: no ${v} card`));
+  await page.waitForFunction((v) => document.querySelector(`.slot[aria-hidden=false] ${{ hook: ".fact", unusual: ".fact", year: ".yr", instrument: ".spark.instrument" }[v]}`), { timeout: 15000 }, v).catch(() => problems.push(`${t}: no ${v} card`));
   if (v === "year" || v === "instrument") {
-    const loaded = await page.waitForFunction(() => document.querySelector(".slot[aria-hidden=false] img.spark-img")?.complete, { timeout: 15000 }).then(() => true, () => false);
+    const loaded = await page.waitForFunction(() => document.querySelector(".slot[aria-hidden=false] :is(img.spark-img, .yr-pic)")?.complete, { timeout: 15000 }).then(() => true, () => false);
     if (!loaded) problems.push(`${t}: the picture didn't load`);
   }
   await shot(page, t);
-  if (v === "unusual") await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .spark .btn")].find((b) => /What is it/.test(b.textContent))?.click());
-  if (v === "year" || v === "instrument") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+  if (v === "hook" || v === "unusual") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] button.fact-btn")?.click());
+  if (v === "instrument") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+  if (v === "year") {
+    const b = await (await page.$(".slot[aria-hidden=false] .yr-ruler input")).boundingBox();
+    await page.mouse.click(b.x + b.width * 0.6, b.y + 20);
+    await page.click(".slot[aria-hidden=false] .yr-btn");
+  }
   await sleep(500);
-  if (v === "unusual" && !(await page.$(".slot[aria-hidden=false] .reveal h3"))) problems.push(`${t}: "What is it?" showed nothing`);
-  if ((v === "year" || v === "instrument") && !(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed nothing`);
+  if (v === "hook" || v === "unusual") await page.waitForSelector(".slot[aria-hidden=false] .fact-story h2", { timeout: 10000 }).catch(() => problems.push(`${t}: the story didn't open`));
+  if (v === "instrument" && !(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed nothing`);
+  if (v === "year" && !/You were|Exactly/.test(await page.$eval(".slot[aria-hidden=false] .yr-said", (e) => e.textContent).catch(() => ""))) problems.push(`${t}: guessing showed nothing`);
   if (v === "instrument" && !(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note`);
-  if (v !== "hook") await shot(page, `${t}-answered`);
+  await shot(page, `${t}-answered`);
   // real phones show less than 915 px (Chrome's bars, a shorter screen): the answered card must still fit
-  if (v === "year" || v === "instrument") {
+  {
     await page.setViewport({ width: 412, height: 720, deviceScaleFactor: 2 });
     await sleep(300);
     const short = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight > b.clientHeight + 2; });
@@ -408,27 +456,31 @@ for (const v of ["hook", "unusual", "year", "instrument"]) {
   if (!links) problems.push(`${t}: the ⓘ sheet links no Wikipedia/Commons source`);
   await ctx.close();
 }
+});
 
+await section("😂 a joke", async () => {
 // 4e. 😂 a joke: setup, tap for the punchline, react; clean by default (no naughty label)
 {
   const { page, ctx } = await open("?only=joke", "joke");
   const kind = await activeKind(page);
   if (kind !== "joke") problems.push(`joke: the card is "${kind}"`);
-  const kicker = await page.$eval(".slot[aria-hidden=false] .joke .kicker", (e) => e.textContent).catch(() => "");
+  const kicker = await page.$eval(".slot[aria-hidden=false] .card-bar .chip", (e) => e.textContent).catch(() => "");
   if (!/by Claude/.test(kicker)) problems.push(`joke: not labelled "by Claude" (${kicker})`);
-  if (/naughty/.test(kicker)) problems.push("joke: a naughty joke with the Clean setting");
+  if (await page.$(".slot[aria-hidden=false] .joke-by")) problems.push("joke: a naughty joke with the Clean setting");
   await shot(page, "joke");
-  await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .joke .btn")].find((b) => /punchline/.test(b.textContent))?.click());
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .joke button")?.click());
   await sleep(500);
   if (!(await page.$(".slot[aria-hidden=false] .joke-punch"))) problems.push("joke: no punchline after tapping");
-  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .joke-react .chip-btn")?.click());
+  await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .joke-react button")?.click());
   await sleep(700); // the store writes to localStorage 250 ms after a change
   const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("tarang.state.v1")).jokes.rated));
   if (!saved.includes("lol")) problems.push(`joke: the reaction wasn't saved (${saved})`);
   await shot(page, "joke-revealed");
   await ctx.close();
 }
+});
 
+await section("📜 poems", async () => {
 // 4e2. 📜 poems: the longest Hindi and English ones (by characters) and a random one still fit with no
 // scrolling, nothing runs off the side, and the card links to its Wikisource page
 {
@@ -450,7 +502,9 @@ for (const v of ["hook", "unusual", "year", "instrument"]) {
     await ctx.close();
   }
 }
+});
 
+await section("🎬 clips", async () => {
 // 4f. 🎬 clips: muted it's a "needs sound" card; nothing plays before a tap; a Commons video starts
 // muted (?silent); a YouTube clip never loads in ?silent, and nothing is ever fetched from Google
 for (const v of ["commons", "youtube"]) {
@@ -486,7 +540,9 @@ for (const v of ["commons", "youtube"]) {
   if (google.length) problems.push(`${t}: fetched from Google: ${google[0]}`);
   await ctx.close();
 }
+});
 
+await section("🎻 violin", async () => {
 // 4g. 🎻 violin: board fits (also at 720 px), no answer before a tap, explanation + memory note after
 for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-key"]) {
   const t = `violin-${v}`;
@@ -514,7 +570,67 @@ for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-k
   if (v === "teach-vn-key") await shot(page, `${t}-720`);
   await ctx.close();
 }
+});
 
+// 4h. ✏️ games: "Show me a step" says why, and steps alone finish the board; illusions: nothing given away
+// before the answer, then the finding, a slider and the article. Both fit from 915 px down to 360×740
+await section("✏️ puzzles and 👁️ illusions", async () => {
+for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sudoku-2"], ["game", "suns-2"], ["illusion", "ponzo"], ["illusion", "ebbinghaus"], ["illusion", "checker"]]) {
+  const t = `${kind}-${v}`, S = ".slot[aria-hidden=false]";
+  const { page, ctx } = await open(`?only=${kind}&variant=${v}`, t);
+  const fits = async (when) => {
+    for (const [width, height] of [[412, 915], [360, 740]]) {
+      await page.setViewport({ width, height, deviceScaleFactor: 2 }); await sleep(250);
+      const bad = await page.evaluate((s) => { const b = document.querySelector(`${s} .card-body`); return b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll("h2, p, button, input, .gm-board, .il-stage")].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }); }, S);
+      if (bad) problems.push(`${t}: doesn't fit ${width}×${height} ${when}`);
+    }
+  };
+  const press = (last) => page.evaluate((s, l) => { const b = [...document.querySelectorAll(`${s} .gm-keys button, ${s} .il-keys button`)].at(l ? -1 : 0); b?.click(); return b?.textContent; }, S, last);
+  if (kind === "illusion" && (await page.$(`${S} .il-why`))) problems.push(`${t}: explained before the answer`);
+  await fits("at first");
+  await press(kind === "game");
+  await sleep(500);
+  if (!(await page.$eval(`${S} ${kind === "game" ? ".gm-say" : ".il-why"}`, (e) => e.textContent.trim()).catch(() => ""))) problems.push(`${t}: no reason given`);
+  if (kind === "illusion" && !(await page.$(`${S} .il-slide input`) && await page.$(`${S} a[href*="wikipedia.org/wiki/"]`))) problems.push(`${t}: no slider or no article`);
+  if (kind === "game") {
+    let label = "";
+    for (let i = 0; i < 80 && label !== "One more"; i++) { label = await page.$eval(`${S} .gm-keys button:last-child`, (e) => e.textContent); if (label !== "One more") await press(true); await sleep(30); }
+    if (label !== "One more") problems.push(`${t}: steps alone don't finish it`);
+    await sleep(2500);
+  }
+  await fits("at the end");
+  await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 }); await sleep(250);
+  await shot(page, t);
+  await page.click(`${S} button[aria-label="Source and credits"]`).catch(() => {});
+  await sleep(200);
+  if (!(kind === "game" ? /exactly one answer/ : /Written by Claude/).test(await page.$eval(".sheet", (e) => e.textContent).catch(() => ""))) problems.push(`${t}: the ⓘ sheet doesn't say who made it`);
+  await ctx.close();
+}
+});
+
+await section("🔭 space", async () => {
+  const S = ".slot[aria-hidden=false] .space";
+  for (const v of ["near", "far"]) {
+    const { page, ctx } = await open(`?only=space&variant=${v}`, `space-${v}`);
+    await page.waitForFunction((s) => document.querySelector(`${s} .sp-pic img`)?.complete, { timeout: 15000 }, S).catch(() => problems.push(`space-${v}: no picture`));
+    for (const [width, height] of [[360, 740], [412, 915]]) {
+      await page.setViewport({ width, height, deviceScaleFactor: 2 }); await sleep(250);
+      if (await page.evaluate((s) => { const b = document.querySelector(s).closest(".card-body"); return b.scrollHeight > b.clientHeight + 2 || document.querySelector(s).scrollWidth > innerWidth; }, S)) problems.push(`space-${v}: doesn't fit ${width}×${height}`);
+    }
+    const says = () => page.$eval(`${S} .sp-way p`, (e) => e.textContent);
+    const first = await says();
+    await page.focus(`${S} input[type=range]`);
+    await page.keyboard.press("End"); await sleep(150);
+    if (!/^Today/.test(await says()) || /^Today/.test(first)) problems.push(`space-${v}: the light doesn't arrive`);
+    await page.click(`${S} .sp-pic`); await sleep(400);
+    const credit = await page.$eval(".zoom-credit", (e) => ({ text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })).catch(() => null);
+    if (!/ESA/.test(credit?.text || "") || credit.cut) problems.push(`space-${v}: the picture's credit isn't whole`);
+    await shot(page, `space-${v}-zoom`);
+    await ctx.close();
+  }
+});
+
+await section("pages", async () => {
 // 5. pages
 for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"], ["#/saved", "saved"]]) {
   const { page, ctx } = await open(hash, name);
@@ -528,6 +644,7 @@ for (const [hash, name] of [["#/settings", "settings"], ["#/credits", "credits"]
   }
   await ctx.close();
 }
+});
 
 await browser.close();
 server.kill();

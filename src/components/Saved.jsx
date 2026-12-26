@@ -10,6 +10,8 @@ function titleOf(card) {
     case "puzzle": return `Chess puzzle ${d.row?.[0]} · rated ${d.row?.[3]}`;
     case "spark": return d.item?.name || d.item?.text || d.item?.title;
     case "listen": return d.track?.title;
+    case "space": return d.item?.title;
+    case "game": case "illusion": return d.label;
     case "play": return "Sargam keyboard";
     default: return card.kind;
   }

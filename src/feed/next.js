@@ -42,7 +42,7 @@ export function nextCard(state, sofar, session, now = Date.now()) {
   }
   const history = sofar.map((c) => c.kind).filter((k) => k !== "break" && k !== "you");
   const recent = new Set(sofar.slice(-40).flatMap((c) => [c.data?.row?.[0], c.data?.item?.id, c.data?.track?.id, c.data?.painting?.id, c.data?.qkey, c.data?.followUp?.qkey]).filter(Boolean));
-  const ctx = { sa: settings.sa, stats, met: state.met, muted: settings.muted, chessRating: chess?.rating, recent, jokes: state.jokes, naughty: settings.jokes === "naughty", tuning: settings.tuning };
+  const ctx = { sa: settings.sa, stats, met: state.met, muted: settings.muted, chessRating: chess?.rating, recent, jokes: state.jokes, games: state.game, naughty: settings.jokes === "naughty", tuning: settings.tuning };
 
   if (only?.variant) ctx.variant = only.variant;
   let kinds = MODULES.filter((m) => m.ready() && (!only?.kind || m.id === only.kind)).map((m) => ({ id: m.id, sound: m.sound }));

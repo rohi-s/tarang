@@ -32,12 +32,19 @@ practise. It works with sound on or fully muted.
 - 👂 **Ear**: ear training over a tanpura: hear Sa then a swara and name it, komal or shuddha,
   tap out a short phrase, name a taal from its theka or a raag from its aroh and avroh, intervals,
   major or minor. New swaras are played for you first; harder ones open as you get the easy ones.
+  It also has a screen of its own, for when you want only this: pick the exercise and the swaras, or
+  play or sing the answer into the microphone (heard on the phone, never recorded or sent).
 - 🤟 **Sign**: American Sign Language from [ASL Signbank](https://aslsignbank.com) videos: meet a new
   sign, then "what does this sign mean?" a few cards later; the manual alphabet and fingerspelled
   words. Lessons come from [Sign Practice](https://github.com/rohi-s/sign-practice).
 - ✨ **Spark**: real facts and pictures, all from Wikipedia and Wikimedia Commons: "Did you know…"
   (music, science, dark, history, weird), strange-but-true articles (tap "What is it?"), guess the year
-  of a historical picture, which instrument is this, and the picture of the day.
+  of a historical picture on a ruler, which instrument is this, and the picture of the day.
+- 🔭 **Space**: pictures from the Hubble and Webb telescopes, and the way their light came: slide it along
+  and see what was going on on Earth when it set out, and what it passed on its way to you.
+- ✏️ **Games**: small logic puzzles (crowns, one line, sudoku, suns and moons), made on the phone, each
+  with exactly one answer. "Show me a step" gives one step and the reason for it.
+- 👁️ **Illusions**: fifteen of them, drawn live. Say what you see, then take the trick apart with a finger.
 - 😂 **Jokes**: written by Claude and labelled so; tap for the punchline, 😂 / 🙂 / 😐 tunes which kinds
   come. Clean by default; "a bit naughty" in Settings.
 - 🎻 **Violin**: where is Ga on the fingerboard? Tap the spot, hear a note and find it, or name a lit
@@ -51,8 +58,10 @@ practise. It works with sound on or fully muted.
 **Your Sa is a setting** (default D, any of the 12 notes): every card, the keyboard and the tanpura
 follow it, and notes are spelled for the key (F♯ in D major, not G♭).
 
-Pick a mood (🧠 Sharp, 😌 Chill, 🎲 Mix), double-tap to like, 🔖 to save. The feed leans towards the
-kinds you like but keeps some of everything, and never shows one kind three times in a row. No
+Pick a mood (🧠 Sharp, 😌 Chill, 🎲 Mix) or only one thing (just ear training, just poems, just sudoku)
+with the button at the top, double-tap to like, 🔖 to save. The feed leans towards the kinds you like
+but keeps some of everything, never shows one kind three times in a row, and doesn't repeat a picture,
+poem or fact until you've had them all. No
 streaks, no badges, no account: everything stays on your phone. After about 20 minutes a card
 suggests a break.
 
@@ -78,6 +87,8 @@ Everything Tarang shows is public domain or openly licensed, and every card's �
 - **Recordings and paintings**: [Wikimedia Commons](https://commons.wikimedia.org/), each file's licence
   read from its own page (public domain, CC0, CC BY or CC BY-SA). Many recordings are by Musopen;
   raag recordings by NCERT (CC BY 3.0).
+- **Space**: pictures and texts from [ESA/Hubble](https://esahubble.org/) and [ESA/Webb](https://esawebb.org/),
+  CC BY 4.0, each with its full credit on the card.
 - **Text**: [Wikipedia](https://en.wikipedia.org/), CC BY-SA 4.0.
 - **Sign videos**: unmodified files from ASL Signbank (ASL Signbank, 2026): Hochgesang, J. A.,
   Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://aslsignbank.com.
@@ -85,7 +96,8 @@ Everything Tarang shows is public domain or openly licensed, and every card's �
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share alike),
   **not** MIT; see [public/media/asl/ATTRIBUTION.md](public/media/asl/ATTRIBUTION.md). Each card
   links to its Signbank entry.
-- **Music font**: Noto Music, SIL Open Font License 1.1.
+- **Music font**: Noto Music, SIL Open Font License 1.1. **Facts and years**: Bricolage Grotesque, SIL
+  Open Font License 1.1.
 - **Theory tables** (keys, scales, thaats, raags, taals) and the tanpura and tabla synths are adapted from
   [Violin Sheet](https://github.com/rohi-s/violin-sheet).
 

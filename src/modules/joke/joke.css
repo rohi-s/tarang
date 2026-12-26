@@ -1,0 +1,24 @@
+/* A joke is the one bright card: turmeric yellow, black letters, and the punchline in chilli red. */
+.card.kind-joke { background: #f6c02c; color: #1d1503; }
+.kind-joke .card-body { justify-content: center; }
+.joke { text-align: left; }
+.joke-setup, .joke-punch { font-family: Bricolage, system-ui, sans-serif; font-weight: 700; margin: 0 0 24px; line-height: 1.1; letter-spacing: -0.015em; text-wrap: pretty; font-size: 1.5rem; }
+.joke .xl { font-size: 2.7rem; line-height: 1.03; }
+.joke .l { font-size: 2.2rem; }
+.joke .m { font-size: 1.85rem; }
+.joke .s { font-size: 1.6rem; }
+.joke-punch { color: #8c1407; animation: punch-in 0.3s ease-out; }
+@keyframes punch-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.joke button { border: 2px solid #1d1503; background: none; color: #1d1503; border-radius: 6px; min-height: 48px; padding: 0 18px; font-weight: 700; }
+.joke button.on, .joke button:active { background: #1d1503; color: #f6c02c; }
+.joke-react { display: flex; gap: 8px; flex-wrap: wrap; }
+.joke-by { margin: 0 0 12px; font-size: 0.85rem; font-weight: 600; }
+.joke-noted { margin: 18px 0 0; font-size: 0.85rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .joke-punch { animation: none; } }
+/* the app's own bars, on yellow */
+.kind-joke .card-bar { background: none; }
+.kind-joke .card-bar .chip { color: #1d1503; font-weight: 600; }
+.kind-joke .card-bar .act { background: rgba(29, 21, 3, 0.12); color: #1d1503; }
+.app:has(.slot[aria-hidden="false"] > .kind-joke) .top { background: none; }
+.app:has(.slot[aria-hidden="false"] > .kind-joke) .top > :not(.menu), .app:has(.slot[aria-hidden="false"] > .kind-joke) .now button { color: #1d1503; }
+.app:has(.slot[aria-hidden="false"] > .kind-joke) .top :is(.now button, .icon-btn) { background: rgba(29, 21, 3, 0.12); }

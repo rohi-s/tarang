@@ -98,8 +98,10 @@ npm install
 npm run dev            # http://127.0.0.1:5180
 npm test               # node --test, pure modules
 npm run build          # dist/ (service worker gets the asset list)
-npm run check:ui [-- /some/dir]   # headless phone-size check + screenshots (after build)
-                       # DIST=/other/dir serves another build folder (e.g. while dist/ is busy)
+npm run check:ui [-- /some/dir]   # headless phone-size check + screenshots (after build), in three Firefoxes at once
+                       # ONLY="ear|poems" runs the sections with that in their name, SHARD="0/1" all in one browser
+                       # DIST=/other/dir serves another build folder (e.g. while dist/ is busy), PORT=… beside another run
+node scripts/shoot.mjs # quick pictures of single cards, for looking at a design
 npm run pack:chess     # streams the Lichess CSV (needs `zstd`), stops when the bands are full
 npm run pack:listen    # polite Commons + Wikipedia fetch, ~2 min
 npm run import:signs   # ASL data + videos from ~/sign-language (Sign Practice)
@@ -200,4 +202,26 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   right. Memory topic per pitch `vn:<w|i+Sa>:<midi>` (reviews), keys `vnkey:`; komal/tivra join after
   12 spots are mastered. Teach cards meet everything they show (`data.meets`, handled in `seeCard`).
   **Later (user's ask): third position too** (`FIRST_POS_SEMIS` in fingering.js is the one limit).
+- **Only what you want** (user's ask, built): the one button at the top (`components/Choose.jsx`) opens the moods and
+  "Only one thing": a kind, or one variant of it. A module says what it covers with `about` and `variants`
+  (`[id, label, which card types]`; a test wants `about` for every kind). `settings.only` → `onlyOf()` in
+  `feed/next.js`: reviews and missed questions of other kinds wait, missed ones of this kind come back after 4 cards.
+- **👂 Ear training has a screen** (user's ask, built): `#/ear`, `components/EarPractice.jsx`, exercises and
+  choices in `modules/ear/practice.js`. "Play or sing it" hears one note with the microphone
+  (`audio/useMicPitch.js`, `lib/pitch.js`): only after a tap, only while that exercise is open, worked out on the
+  phone, never recorded, kept or sent. An octave off still counts; within 25 cents, held for 0.7 s. It shares the memory topics.
+- **Nothing twice until all are seen**: decks (`lib/deck.js`), one per kind, kept in the state.
+- **Facts are posters** (`modules/spark/Fact.jsx`): one sentence as large as fits, on a ground by its subject. A year is
+  guessed on a ruler (`Year.jsx`), and how far off is said plainly. Jokes are ink on yellow. Each kind looks like
+  itself: no shared card look, no small caps line above everything.
+- **✏️ Games** (`src/modules/game/`, tested): `?only=game&variant=crowns-4` (type and level). Boards live in
+  `state.game.boards`, an unfinished one may come back within 3 days. Every generator needs a step solver, and tests
+  prove that each board has one answer and that steps alone finish it.
+- **👁️ Illusions** (`src/modules/illusion/`, tested): `?only=illusion&variant=ponzo`. A question first, then the finding,
+  and a slider that takes it apart. Chromium ignores `touch-action` on shapes inside an SVG, so a non-passive
+  `touchmove` listener holds the feed while a piece is dragged.
+- **Zoom** (`components/Zoom.jsx`): any picture full screen. The credit in it is never cut.
+- Content with a copyright problem may only ever be a local, gitignored pack for the user's own phone. Never here.
+- **A preview before every push** with new content (user's rule): pictures, or the phone over USB
+  (`adb reverse tcp:PORT tcp:PORT`, then `http://localhost:PORT/`, where the microphone works too).
 - Offline improvements: later.

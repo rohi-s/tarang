@@ -3,14 +3,16 @@
 //   npm run build && node scripts/shoot.mjs <out-dir> <name>=<query> [<name>=<query>…] [--tap <css selector>]
 //   node scripts/shoot.mjs /tmp/x poem="?only=poem&variant=hi" --tap ".btn"
 //
-// --tap: taps the first match on the card in front and takes a second picture. PORT and DIST as in check-ui.mjs.
+// --tap: taps the first match on the card in front and takes a second picture; --run: runs JavaScript in the page after
+// that, and takes a third. SIZE=360x740 for another phone. PORT and DIST as in check-ui.mjs.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
 const [out, ...rest] = process.argv.slice(2);
-const at = rest.indexOf("--tap");
-const tap = at >= 0 ? rest.splice(at, 2)[1] : null;
+const flag = (name) => { const at = rest.indexOf(name); return at >= 0 ? rest.splice(at, 2)[1] : null; };
+const tap = flag("--tap"), run = flag("--run");
+const [width, height] = (process.env.SIZE || "412x915").split("x").map(Number);
 const PORT = Number(process.env.PORT) || 5182;
 mkdirSync(out, { recursive: true });
 const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort", ...(process.env.DIST ? ["--outDir", process.env.DIST] : [])], { stdio: ["ignore", "pipe", "inherit"], detached: true });
@@ -26,7 +28,7 @@ try {
     const [name, query] = [arg.slice(0, arg.indexOf("=")), arg.slice(arg.indexOf("=") + 1)];
     const ctx = await browser.createBrowserContext();
     const page = await ctx.newPage();
-    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 });
+    await page.setViewport({ width, height, deviceScaleFactor: 2 });
     page.on("pageerror", (e) => { bad++; console.log(`${name}: page error: ${e.message}`); });
     page.on("console", (m) => { if (m.type() === "error") { bad++; console.log(`${name}: console: ${m.text()}`); } });
     await page.goto(`http://127.0.0.1:${PORT}/${query}&silent`, { waitUntil: "load" });
@@ -45,6 +47,11 @@ try {
       if (!hit) console.log(`${name}: nothing to tap at ${tap}`);
       await new Promise((r) => setTimeout(r, 900));
       await page.screenshot({ path: `${out}/${name}-tapped.png` });
+    }
+    if (run) {
+      await page.evaluate(run);
+      await new Promise((r) => setTimeout(r, 900));
+      await page.screenshot({ path: `${out}/${name}-run.png` });
     }
     await ctx.close();
   }

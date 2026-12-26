@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { dispatch } from "../../store.js";
-import { updateSaved, setSetting } from "../../lib/state.js";
+import { updateSaved } from "../../lib/state.js";
 import { SWARA_NAMES, swaraToWestern, saMidi, midiToHz, pretty } from "../../lib/music.js";
 import { getCtx, playPluck, isMuted } from "../../audio/engine.js";
 import { playStroke } from "../../audio/tabla.js";
@@ -10,6 +10,8 @@ import { TAALS, isVibhagStart, vibhagOf } from "../../data/taals.js";
 import { tapCell, lines, emptyCols, stepPeriod } from "../../lib/sequencer.js";
 import { GRID_STROKES, GRID_TAALS, thekaCols, changesFromTheka, PENTA_RAAGS, melodyRows, randomMelody } from "./patterns.js";
 import { makeRng } from "../../lib/rng.js";
+import { SoundOn } from "../play/controls.jsx";
+import { handOf } from "../play/strokes.js";
 
 /** 🎛️ Make: a taal grid or a melody maker. What you make is kept in the card (and in Saved). */
 export default function MakeCard(props) {
@@ -65,10 +67,6 @@ function Tempo({ bpm, setBpm, min = 50, max = 180 }) {
   );
 }
 
-function SoundOff() {
-  return <button className="btn" onClick={() => dispatch((s) => setSetting(s, "muted", false))}>🔊 Turn sound on</button>;
-}
-
 /**
  * A grid with one choice per step. rows: [{ label, sub }] listed low → high; displayed high at the top.
  * marks: optional label above each step (× 2 0 3).
@@ -78,7 +76,7 @@ function StepGrid({ rows, cols, onTap, groups, now, marks, rowClass }) {
   return (
     <div className="stepgrid" data-nolike="">
       {lines(cols.length, groups).map((line, li) => (
-        <div key={li} className="sg-block" style={{ gridTemplateColumns: `42px repeat(${line.length}, minmax(0, 1fr))` }}>
+        <div key={li} className="sg-block" style={{ gridTemplateColumns: `42px repeat(${line.length}, minmax(0, 1fr))`, gridTemplateRows: `14px repeat(${rows.length}, minmax(22px, 1fr))` }}>
           <span className="sg-corner" />
           {line.map((step) => (
             <span key={step} className={`sg-mark ${groups && isGroupStart(groups, step) ? "edge" : ""}`}>{marks?.[step] ?? ""}</span>
@@ -90,7 +88,7 @@ function StepGrid({ rows, cols, onTap, groups, now, marks, rowClass }) {
                 <button key={step}
                   className={`sg-cell ${cols[step] === r.i ? "on" : ""} ${now === step ? "now" : ""} ${groups && isGroupStart(groups, step) ? "edge" : ""} ${rowClass?.(r.i) || ""}`}
                   aria-label={`${r.label}, step ${step + 1}`} aria-pressed={cols[step] === r.i}
-                  onClick={() => onTap(step, r.i)} />
+                  onClick={() => onTap(step, r.i)}>{cols[step] === r.i ? r.label : ""}</button>
               ))}
             </React.Fragment>
           ))}
@@ -150,9 +148,10 @@ function TaalGrid({ card, state, active }) {
         </label>
         <Tempo bpm={bpm} setBpm={setBpm} min={50} max={200} />
       </div>
-      <StepGrid rows={GRID_STROKES.map((s) => ({ label: s.label }))} cols={cols} onTap={tap} groups={taal.vibhags} now={loop.now} marks={marks} />
+      <StepGrid rows={GRID_STROKES.map((s) => ({ label: s.label }))} cols={cols} onTap={tap} groups={taal.vibhags} now={loop.now} marks={marks} rowClass={(i) => `hand-${handOf(GRID_STROKES[i].id)}`} />
+      <p className="hands"><i className="hand-left" /> left hand <i className="hand-right" /> right hand <i className="hand-both" /> both</p>
       <p className="status">{changed === 0 ? "This is the traditional theka." : `${changed} ${changed === 1 ? "matra" : "matras"} changed: your own version.`}</p>
-      {muted ? <SoundOff /> : (
+      {muted ? <SoundOn /> : (
         <div className="row-btns" data-nolike="">
           <button className="btn" onClick={loop.toggle}>{loop.playing ? "■ Stop" : "▶ Play"}</button>
           <button className="btn ghost" onClick={() => setCols(thekaCols(taalId))} disabled={changed === 0}>↺ Theka</button>
@@ -212,7 +211,7 @@ function MelodyMaker({ card, state, active }) {
       </div>
       <StepGrid rows={rows.map((semi) => ({ label: label(semi), sub: pretty(swaraToWestern(semi % 12, sa)) }))} cols={cols} onTap={tap} groups={[4, 4]} now={loop.now}
         rowClass={(i) => (rows[i] % 12 === 0 ? "sa-row" : "")} />
-      {muted ? <SoundOff /> : (
+      {muted ? <SoundOn /> : (
         <div className="row-btns" data-nolike="">
           <button className="btn" onClick={loop.toggle}>{loop.playing ? "■ Stop" : "▶ Play"}</button>
           <button className="btn ghost" onClick={idea}>🎲 New idea</button>

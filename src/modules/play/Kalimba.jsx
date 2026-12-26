@@ -4,7 +4,7 @@ import { out, isMuted } from "../../audio/engine.js";
 import { playKalimba } from "../../audio/instruments.js";
 import { useTanpura } from "../../audio/useTanpura.js";
 import { KEYBOARD_SCALES, scaleRun, kalimbaOrder } from "./scales.js";
-import { SaSelect, ScaleSelect, TanpuraButton, SoundOn } from "./controls.jsx";
+import { SaSelect, ScaleSelect, TanpuraButton, Stage } from "./controls.jsx";
 
 const TINES = 11;
 
@@ -21,31 +21,30 @@ export default function Kalimba({ state, active }) {
   const base = saMidi(sa);
 
   const hit = (i) => {
-    if (isMuted()) return;
-    playKalimba(out(), midiToHz(base + notes[i]), undefined, 0.55);
+    if (!isMuted()) playKalimba(out(), midiToHz(base + notes[i]), undefined, 0.55);
     setLit(i);
     setTimeout(() => setLit((l) => (l === i ? null : l)), 200);
   };
   const name = (semi) => SWARA_NAMES[semi % 12] + "'".repeat(Math.floor(semi / 12));
 
   return (
-    <div className="play">
-      <h2 className="prompt">Kalimba</h2>
-      <div className="controls" data-nolike="">
+    <Stage title="Kalimba" muted={muted} hint="Lowest note in the middle, going up to the left and right, like a real kalimba. Try two thumbs."
+      controls={<>
         <SaSelect sa={sa} />
         <ScaleSelect value={scaleId} />
         <TanpuraButton tanpura={tanpura} muted={muted} />
-      </div>
-      <div className="kalimba" data-nolike="">
+      </>}>
+      <div className="kalimba">
+        <span className="hole" aria-hidden />
         {order.map((i) => (
           <button key={i} className={`tine ${notes[i] % 12 === 0 ? "sa" : ""} ${lit === i ? "lit" : ""}`}
-            style={{ height: `${96 - i * 4.2}%` }} aria-label={`${name(notes[i])} ${pretty(swaraToWestern(notes[i] % 12, sa))}`}
+            style={{ height: `${95 - i * 4.4}%` }} aria-label={`${name(notes[i])} ${pretty(swaraToWestern(notes[i] % 12, sa))}`}
             onPointerDown={(e) => { e.preventDefault(); hit(i); }}>
             <b>{name(notes[i])}</b><small>{pretty(swaraToWestern(notes[i] % 12, sa))}</small>
           </button>
         ))}
+        <span className="bridge" aria-hidden />
       </div>
-      {muted ? <SoundOn /> : <p className="hint">Lowest note in the middle, going up to the left and right, like a real kalimba. Try two thumbs.</p>}
-    </div>
+    </Stage>
   );
 }

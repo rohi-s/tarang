@@ -237,8 +237,8 @@ await section("chess", async () => {
 });
 
 await section("listen", async () => {
-// 4. listen (muted = look), spark, play and make (muted = a "turn sound on" card, then sound on: the UI
-// only, the output is silenced)
+// 4. listen (muted = look), spark, play and make (muted = shown, silent; then sound on: the UI only, the output is
+// silenced)
 for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], ["?only=play&variant=sargam-keyboard", "play"],
   ["?only=play&variant=kalimba", "kalimba"], ["?only=play&variant=tabla", "tabla"], ["?only=play&variant=glide", "glide"],
   ["?only=make&variant=taal", "make-taal"], ["?only=make&variant=melody", "make-melody"]]) {
@@ -251,13 +251,24 @@ for (const [q, name] of [["?only=listen", "listen"], ["?only=spark", "spark"], [
   await shot(page, name);
   const soundOnly = name !== "listen" && name !== "spark";
   if (soundOnly) {
-    // muted, a sound-only card shows itself with a "Turn sound on" button
-    const locked = await page.$(".slot[aria-hidden=false] .needs-sound");
-    if (!locked) problems.push(`${name}: muted, there's no "needs sound" card`);
-    if (name === "glide") await shot(page, "needs-sound");
+    // muted, the instrument is there all the same with a "Turn sound on" button, which answers the first touch
+    const muted = await page.evaluate(() => {
+      const s = document.querySelector(".slot[aria-hidden=false]");
+      const part = s.querySelector(".key:not(.off), .pad, .tine, .glide, .sg-cell");
+      if (!part || !s.querySelector(".sound-on")) return "no instrument, or no way to turn the sound on";
+      if (!s.querySelector(".stage") || part.matches(".glide")) return "";
+      part.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      return "touched";
+    });
+    if (muted === "touched") {
+      await sleep(60);
+      if (!(await page.$(".slot[aria-hidden=false] .sound-on.asked"))) problems.push(`${name}: muted, a touch gets no answer`);
+    } else if (muted) problems.push(`${name}: muted, ${muted}`);
+    const room = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .card-body"); return b.scrollHeight - b.clientHeight; });
+    if (room > 2) problems.push(`${name}: ${room}px too tall for the screen`);
   }
   if (name !== "spark") {
-    if (soundOnly && name.startsWith("make")) await page.evaluate(() => [...document.querySelectorAll(".slot[aria-hidden=false] .needs-sound .btn")][0]?.click());
+    if (soundOnly && name.startsWith("make")) await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .sound-on")?.click());
     else await page.click('button[aria-label="Sound on"]');
     await sleep(800);
     const kind = await activeKind(page);

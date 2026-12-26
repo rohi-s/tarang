@@ -35,7 +35,7 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
   };
 
   // a sound-only card while muted: say what it is, and offer to turn sound on
-  const locked = mod?.sound === "required" && state.settings.muted;
+  const locked = mod?.sound === "required" && !mod.openMuted && state.settings.muted;
   const Card = mod?.Card;
   const Chip = onKind ? "button" : "span"; // in the feed it opens "only this" at its kind
   return (

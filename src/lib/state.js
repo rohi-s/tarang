@@ -7,6 +7,7 @@ import { emptyStats, recordAnswer, queueMissed, dropMissed, countSeen, nextChess
 import { DEFAULT_SA, SA_CHOICES } from "./music.js";
 import { meet, recall, rerate, SURE_MS } from "./memory.js";
 import { MOODS } from "./feed.js";
+import { itemIds, meetItems } from "./deck.js";
 
 export const VERSION = 1;
 
@@ -16,6 +17,7 @@ export const initialState = () => ({
   likes: {}, // cardId → { kind, at }
   kindLikes: {}, // kind → count (tilts the feed)
   kindSeen: {}, // kind → count
+  met: {}, // deck → ids of the items you've had (lib/deck.js)
   saves: [], // [{ card, at }], newest first
   stats: emptyStats(),
   chess: { rating: CHESS_START, solved: 0 },
@@ -104,15 +106,16 @@ export function seeCard(state, card, now = Date.now()) {
   };
 }
 
-/** Does this card teach something that is asked about later? */
-export const teaches = (card) => !!(card?.data?.followUp || card?.data?.meets?.length);
+/** Does it matter whether this card was read? It teaches something asked about later, or shows an item of a deck. */
+export const teaches = (card) => !!(card?.data?.followUp || card?.data?.meets?.length || (card?.data?.deck && itemIds(card).length));
 
 /**
  * A teach card was read: it stayed on screen long enough (readMs), or something on it was tapped. Only
  * then are its topics met and its quick check queued. A card you swiped past is as if it never came: it
  * can come again, and nothing is asked about it.
  */
-export function readCard(state, card, rng = Math.random, now = Date.now()) {
+export function readCard(before, card, rng = Math.random, now = Date.now()) {
+  const state = meetItems(before, card);
   let stats = state.stats;
   // its topics are met (not learned), and its quick check comes back a few cards later (only the first time)
   const f = card.data?.followUp;

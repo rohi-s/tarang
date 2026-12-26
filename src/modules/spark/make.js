@@ -3,6 +3,7 @@
 // with a link back; the questions only ask about what the source says (the year a Commons gallery
 // gives a picture, the instrument an article is about).
 import { pick, pickWeighted, sample, shuffle } from "../../lib/rng.js";
+import { fresh } from "../../lib/deck.js";
 
 const decade = (y) => Math.floor(y / 10) * 10;
 export const decadeLabel = (d) => `${d}s`;
@@ -57,11 +58,12 @@ export function makeSpark(rng, ctx, pack, daily, only) {
   const kinds = KINDS.filter(([k]) => (!only || k === only) && pools[k].some(ok));
   const kind = pickWeighted(rng, kinds, ([, w]) => w)?.[0];
   if (!kind) return null;
-  const item = pick(rng, pools[kind].filter(ok));
-  if (kind === "year") return { item: { ...item, type: "year" }, qkey: `yr:${item.id}`, ...yearQuestion(rng, item) };
-  if (kind === "instrument") return instrumentCard(rng, item, pools.instrument);
-  if (kind === "hook" || kind === "unusual") return { item: { ...item, type: kind } };
-  return { item };
+  const item = pick(rng, fresh(pools[kind].filter(ok), "spark", ctx));
+  const deck = "spark";
+  if (kind === "year") return { item: { ...item, type: "year" }, deck, qkey: `yr:${item.id}`, ...yearQuestion(rng, item) };
+  if (kind === "instrument") return { ...instrumentCard(rng, item, pools.instrument), deck };
+  if (kind === "hook" || kind === "unusual") return { item: { ...item, type: kind }, deck };
+  return { item, deck };
 }
 
 export const REVIEW_PREFIXES = ["inst:"];

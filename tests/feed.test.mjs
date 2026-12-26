@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kindProbabilities, pickKind, applyFloor, likeFactor, breakDue, FLOOR } from "../src/lib/feed.js";
+import { kindProbabilities, pickKind, applyFloor, likeFactor, breakDue, floorFor, MOOD_WEIGHTS } from "../src/lib/feed.js";
 import { makeRng } from "../src/lib/rng.js";
 
 const KINDS = [
@@ -22,8 +22,21 @@ test("probabilities sum to 1 and follow the mood", () => {
 
 test("every kind keeps the floor, even against strong likes", () => {
   const p = kindProbabilities({ kinds: KINDS, mood: "sharp", likes: { learn: 100 }, seen: { learn: 100 } });
-  for (const id of Object.keys(p)) assert.ok(p[id] >= FLOOR - 1e-9, `${id} ${p[id]}`);
+  for (const id of Object.keys(p)) assert.ok(p[id] >= floorFor(KINDS.length) - 1e-9, `${id} ${p[id]}`);
   assert.ok(Math.abs(sum(p) - 1) < 1e-9);
+});
+
+test("with every kind there is, moods and likes still change the feed", () => {
+  // a fixed floor of 10% was more than an even share with ten or more kinds, and flattened everything
+  const kinds = Object.keys(MOOD_WEIGHTS.mix).map((id) => ({ id, sound: "none" }));
+  assert.ok(kinds.length >= 12);
+  const of = (mood, more = {}) => kindProbabilities({ kinds, mood, ...more });
+  const [sharp, chill] = [of("sharp"), of("chill")];
+  assert.ok(sharp.learn > 2 * sharp.listen, `${sharp.learn} ${sharp.listen}`);
+  assert.ok(chill.listen > 2 * chill.learn, `${chill.listen} ${chill.learn}`);
+  const liked = of("mix", { likes: { joke: 20 }, seen: { joke: 20 } });
+  assert.ok(liked.joke > 1.8 * of("mix").joke);
+  for (const p of [sharp, chill, liked]) for (const [id, v] of Object.entries(p)) assert.ok(v >= 1 / (3 * kinds.length) - 1e-9, id);
 });
 
 test("likes tilt the mix", () => {

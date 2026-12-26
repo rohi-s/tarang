@@ -2,8 +2,9 @@
 //
 // Rules (docs/PLAN.md + agreed changes):
 // - Mood sets the base mix: Sharp = more learning and puzzles, Chill = more listening and art.
-// - Likes tilt the mix towards kinds you like, but every available kind keeps at least FLOOR of the
-//   feed, so it never narrows into one thing.
+// - Likes tilt the mix towards kinds you like, but every available kind keeps a floor (floorFor), so the feed
+//   never narrows into one thing. The floor is a part of an even share: a fixed 10% with ten or more kinds *was* the
+//   even share, and moods and likes changed nothing (found 2026-12-26).
 // - Never the same kind three times in a row.
 // - Muted: kinds that need sound (and have no silent version) still turn up, about half as often,
 //   as a card that says what it is and offers to turn sound on (so you know they're there).
@@ -20,6 +21,8 @@ export const MOOD_WEIGHTS = {
 };
 
 export const FLOOR = 0.1;
+/** The least a kind gets, among `n`: a third of an even share, and never more than FLOOR. */
+export const floorFor = (n) => Math.min(FLOOR, 1 / (3 * Math.max(1, n)));
 
 /** How much likes tilt a kind: 1 (no likes) up to 2.5 (you like most of them). */
 export function likeFactor(likes = 0, seen = 0) {
@@ -63,7 +66,7 @@ export function kindProbabilities({ kinds, mood = "mix", likes = {}, seen = {}, 
   const raw = Object.fromEntries(usable.map((k) => [k.id, (base[k.id] ?? 1) * likeFactor(likes[k.id], seen[k.id])]));
   const total = Object.values(raw).reduce((x, y) => x + y, 0);
   if (!total) return {};
-  const p = applyFloor(Object.fromEntries(Object.entries(raw).map(([id, w]) => [id, w / total])));
+  const p = applyFloor(Object.fromEntries(Object.entries(raw).map(([id, w]) => [id, w / total])), floorFor(usable.length));
   if (!muted) return p;
   // muted: sound-only kinds less often (after the floor, so they really are rarer)
   const needs = new Set(usable.filter((k) => k.sound === "required").map((k) => k.id));

@@ -1,7 +1,8 @@
-// 📜 Which poem next, from public/packs/poems.json (scripts/build-poetry-pack.mjs): never one you saw
-// lately. Every line comes from the poem's Wikisource page; nothing is written or translated here.
+// 📜 Which poem next, from public/packs/poems.json (scripts/build-poetry-pack.mjs): one you haven't had
+// yet (lib/deck.js). Every line comes from the poem's Wikisource page; nothing is written or translated here.
 // Pure (tested in Node).
 import { pick } from "../../lib/rng.js";
+import { fresh } from "../../lib/deck.js";
 
 /** A poem card's data: `{ item }`, or null when the pack is empty or not loaded. only (?variant=):
  * a poem's id, or a language ("hi", "en"). */
@@ -13,9 +14,7 @@ export function makePoem(rng, ctx = {}, pack, only) {
     poems = poems.filter((p) => p.lang === only);
   }
   if (!poems.length) return null;
-  const recent = ctx.recent || new Set();
-  const fresh = poems.filter((p) => !recent.has(p.id));
-  return { item: pick(rng, fresh.length ? fresh : poems) };
+  return { item: pick(rng, fresh(poems, "poem", ctx)), deck: "poem" };
 }
 
 /** Text size step for a poem: "" for most, "long" past 14 lines, "longer" past 18 (still no scrolling). */

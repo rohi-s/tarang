@@ -2,6 +2,7 @@
 // Two sources: free-licensed performance videos on Wikimedia Commons, and a short list of videos from
 // official YouTube channels (loaded only when the user taps, from youtube-nocookie, no sign-in).
 import { pick, pickWeighted } from "../../lib/rng.js";
+import { fresh } from "../../lib/deck.js";
 
 // Commons leans a little ahead: it's where the instruments and Indian classical pieces are.
 const SOURCES = [["commons", 1.2], ["youtube", 1]];
@@ -19,13 +20,13 @@ export function makeClip(rng, ctx, pack, only) {
     return item ? { item } : null;
   }
   const fits = (x) => !only || x.from === only || x.region === only || x.cat === only;
-  const fresh = (x) => fits(x) && !ctx?.recent?.has(x.id);
-  let pools = SOURCES.map(([src, w]) => [src, w, all.filter((x) => x.from === src && fresh(x))]).filter(([, , l]) => l.length);
+  const isNew = (x) => fits(x) && !ctx?.recent?.has(x.id);
+  let pools = SOURCES.map(([src, w]) => [src, w, all.filter((x) => x.from === src && isNew(x))]).filter(([, , l]) => l.length);
   if (!pools.length) pools = SOURCES.map(([src, w]) => [src, w, all.filter((x) => x.from === src && fits(x))]).filter(([, , l]) => l.length);
   const pool = pickWeighted(rng, pools, ([, w]) => w)?.[2];
   if (!pool) return null;
-  const item = pickWeighted(rng, pool, boost) || pick(rng, pool);
-  return { item };
+  const next = fresh(pool, "clip", ctx || {});
+  return { item: pickWeighted(rng, next, boost) || pick(rng, next), deck: "clip" };
 }
 
 /** "3:05" from seconds. */

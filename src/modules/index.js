@@ -5,6 +5,7 @@
 import { lazy } from "react";
 import { makeLearn, reviewLearn, REVIEW_PREFIXES as LEARN_REVIEWS } from "./learn/gen.js";
 import { packs } from "../packs.js";
+import { fresh } from "../lib/deck.js";
 import { pick, pickWeighted } from "../lib/rng.js";
 import { PENTA_RAAGS, randomMelody, thekaCols } from "./make/patterns.js";
 import { makeSign, reviewSign, REVIEW_PREFIXES as SIGN_REVIEWS } from "./sign/gen.js";
@@ -52,11 +53,10 @@ export const MODULES = [
     ready: () => !!packs.listen?.tracks?.length,
     make: (rng, ctx) => {
       const { tracks, paintings } = packs.listen;
-      const fresh = tracks.filter((t) => !ctx.recent.has(t.id));
-      const track = pick(rng, fresh.length ? fresh : tracks);
-      const pool = paintings.filter((p) => p.region === track.region && !ctx.recent.has(p.id));
-      const painting = pick(rng, pool.length ? pool : paintings);
-      return { track, painting };
+      const track = pick(rng, fresh(tracks, "listen", ctx));
+      const pool = paintings.filter((p) => p.region === track.region);
+      const painting = pick(rng, fresh(pool.length ? pool : paintings, "listen", ctx));
+      return { track, painting, deck: "listen" };
     },
     Card: lazy(() => import("./listen/ListenCard.jsx")),
   },
@@ -100,7 +100,7 @@ export const MODULES = [
     // 😂 jokes written by Claude (labelled on the card); naughty ones only with the setting on
     id: "joke", emoji: "😂", label: "Joke", sound: "none",
     ready: () => true,
-    make: (rng, ctx) => pickJoke(rng, { naughty: ctx.naughty, recent: ctx.recent, prefs: ctx.jokes }),
+    make: (rng, ctx) => pickJoke(rng, { naughty: ctx.naughty, recent: ctx.recent, met: ctx.met, prefs: ctx.jokes }),
     Card: lazy(() => import("./joke/JokeCard.jsx")),
   },
   {

@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
 const OUT = process.argv[2] || "/tmp/tarang-shots";
-const PORT = 5181;
+const PORT = Number(process.env.PORT) || 5181; // another one when two checkouts are checked at once
 const BASE = `http://127.0.0.1:${PORT}/`;
 mkdirSync(OUT, { recursive: true });
 

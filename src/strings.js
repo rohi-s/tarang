@@ -10,6 +10,7 @@ export const T = {
   back: "← Back",
   hear: "▶ Hear it", stop: "■ Stop",
   needsSound: "This one needs sound.", needsSoundMore: "Turn it on to play, or swipe on. Sound stays on until you mute again with 🔊 at the top.",
+  broken: "Something went wrong with this card. Swipe up for the next one.",
   turnSoundOn: "🔊 Turn sound on",
   soundOffHint: "Sound is off. Tap 🔇 at the top to hear it.",
 };

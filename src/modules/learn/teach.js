@@ -3,7 +3,7 @@
 // (lib/music.js, data/raags.js, data/taals.js): nothing here is a typed-in "fact".
 //
 // teach card data = { type: "teach-…", teach: true, label, title, body: [lines], staff?, sargam?,
-//                     sargamRows?, theka?, sound?, followUp?: quiz card data, hi?: { body } }
+//                     sargamRows?, raag?, wheel?: taal id, sound?, followUp?: quiz card data, hi?: { body } }
 // `hi.body` is the same lines in Hinglish (Roman script), from the same computed values.
 
 import {
@@ -130,13 +130,12 @@ export function teachThaat(rng, ctx) {
 const tokens = (s) => s.split(/\s+/).filter((t) => parseSwara(t));
 export function teachRaag(rng, ctx) {
   const r = pick(rng, RAAGS);
-  const cells = (str) => tokens(str).map((t) => ({ s: t, w: p(swaraToWestern(parseSwara(t).idx, ctx.sa)) }));
   const midis = (str) => tokens(str).map((t) => { const n = parseSwara(t); return saMidi(ctx.sa) + n.idx + 12 * n.oct; });
   const seq = [...midis(r.aroh), ...midis(r.avroh)].map((m, i, a) => [m, i === a.length - 1 ? 2 : 1]);
   return {
     type: "teach-raag", teach: true, label: "Raags",
     title: `Raag ${r.name}`,
-    sargamRows: [{ title: "Aroh (going up)", cells: cells(r.aroh) }, { title: "Avroh (coming down)", cells: cells(r.avroh) }],
+    raag: { aroh: r.aroh, avroh: r.avroh, vadi: r.vadi, samvadi: r.samvadi },
     body: [
       `${r.thaat} thaat · ${r.time}.`,
       `Mood: ${r.mood}.`,
@@ -201,19 +200,19 @@ export function teachTaal(rng) {
   return {
     type: "teach-taal", teach: true, label: "Taals",
     title: `${t.name}: ${t.matras} matras`,
-    theka: id,
+    wheel: id,
     body: [
       `${t.vibhags.length} vibhags (sections) of ${t.vibhags.join(" + ")} matras.`,
       `Clap (taali) on matra ${list(claps)}${waves.length ? `; wave (khali) on ${list(waves)}` : ""}.`,
       t.marks[0] === "0" ? "Its first matra is marked khali (0): you wave on matra 1 instead of clapping." : "Matra 1 is sam (×), where the cycle starts and lands.",
-      "Below is its theka, the basic pattern the tabla plays.",
+      "The circle is its theka, the basic pattern the tabla plays, from the top and clockwise.",
     ],
     hi: {
       body: [
         `${t.vibhags.length} vibhag (hisse): ${t.vibhags.join(" + ")} matras.`,
         `Taali (clap) matra ${hiJoin(claps)} pe${waves.length ? `; khali (haath hilana) ${hiJoin(waves)} pe` : ""}.`,
         t.marks[0] === "0" ? "Iski pehli matra khali (0) hai: matra 1 pe taali ki jagah haath hilate hain." : "Matra 1 sam (×) hai: yahin se chakra shuru hota hai aur yahin wapas aake rukta hai.",
-        "Neeche iska theka hai: tabla jo basic pattern bajata hai.",
+        "Yeh gola iska theka hai: tabla jo basic pattern bajata hai, upar se shuru karke clockwise padho.",
       ],
     },
     followUp: genTaal(rng, { force: { taal: id } }),

@@ -7,11 +7,14 @@ import { saMidi, midiToHz } from "../../lib/music.js";
 import { playTheka } from "../../audio/instruments.js";
 import { GRID_STROKES, thekaCols } from "../make/patterns.js";
 import { thekaRows } from "./teach.js";
+import RaagPath from "./RaagPath.jsx";
+import TaalWheel from "./TaalWheel.jsx";
+import "./learn.css";
 import { act } from "../../activity/tracker.js";
 import { useShownAt, answerCard, RecallFeedback, TeachRating, KnownBadge } from "../../components/MemoryBits.jsx";
 import { useHinglish, LangChip } from "../../components/Hinglish.jsx";
 
-/** A taal's theka by vibhag, with its marks (× 2 0 3). */
+/** A taal's theka by vibhag, with its marks (× 2 0 3): saved cards from before the wheel. */
 function Theka({ id }) {
   return (
     <div className="theka">
@@ -38,32 +41,50 @@ function TeachView({ card, state, active }) {
   const group = useRef(null);
   const lang = useHinglish(card, state);
   const muted = state.settings.muted;
-  const stop = () => { group.current?.stop(); group.current = null; setPlaying(false); };
+  const [now, setNow] = useState(-1); // the note or matra that sounds
+  const beat = useRef(null);
+  const follow = (at) => { // at: when each one starts, in ms
+    const t0 = performance.now();
+    const tick = () => {
+      const i = at.findLastIndex((ms) => performance.now() - t0 >= ms);
+      setNow(i);
+      if (i < at.length - 1) beat.current = setTimeout(tick, Math.max(10, at[i + 1] - (performance.now() - t0)));
+    };
+    tick();
+  };
+  const stop = () => { clearTimeout(beat.current); setNow(-1); group.current?.stop(); group.current = null; setPlaying(false); };
   useEffect(() => { if (!active) stop(); }, [active]);
   useEffect(() => stop, []);
   const hear = () => {
     if (playing) return stop();
     if (isMuted()) return;
     act("hear");
-    if (d.theka) {
-      group.current = playTheka(thekaCols(d.theka), GRID_STROKES.map((x) => x.id), midiToHz(saMidi(state.settings.sa)), 96, { onDone: () => setPlaying(false) });
+    if (taal) {
+      const cols = thekaCols(taal);
+      group.current = playTheka(cols, GRID_STROKES.map((x) => x.id), midiToHz(saMidi(state.settings.sa)), 96, { onDone: stop });
+      follow(Array.from({ length: cols.length * 2 }, (_, i) => 80 + i * (60000 / 96)));
     } else {
-      group.current = playSeq(d.sound.seq, { bpm: d.sound.bpm, onDone: () => setPlaying(false) });
+      group.current = playSeq(d.sound.seq, { bpm: d.sound.bpm, onDone: stop });
+      let ms = 60;
+      follow(d.sound.seq.map(([, beats]) => { const at = ms; ms += (beats * 60000) / d.sound.bpm; return at; }));
     }
     setPlaying(true);
   };
-  const canHear = d.sound || (d.theka && TAALS[d.theka].bols.every((b) => b.strokes.length === 1));
+  const taal = d.wheel || d.theka;
+  const canHear = d.sound || (taal && TAALS[taal].bols.every((b) => b.strokes.length === 1));
   return (
     <div className="learn teach">
       <p className="kicker">💡 Learn <KnownBadge card={card} state={state} /></p>
       <h2 className="prompt">{d.title}</h2>
+      {d.raag && <RaagPath raag={d.raag} sa={state.settings.sa} now={now} />}
+      {d.wheel && <TaalWheel id={d.wheel} now={now < 0 ? -1 : now % TAALS[d.wheel].matras} />}
       {d.staff && <Staff keySig={d.staff.keySig} notes={d.staff.notes} />}
       {d.sargam && <SargamRows rows={[{ cells: d.sargam }]} />}
       {d.sargamRows && <SargamRows rows={d.sargamRows} />}
       <ul className="facts">{lang.body(d).map((l, i) => <li key={i}>{l}</li>)}</ul>
       <LangChip lang={lang} />
       {d.theka && <Theka id={d.theka} />}
-      {canHear && !muted && <button className="btn ghost" onClick={hear}>{playing ? T.stop : d.theka ? "▶ Hear the theka" : T.hear}</button>}
+      {canHear && !muted && <button className="btn ghost" onClick={hear}>{playing ? T.stop : taal ? "▶ Hear the theka" : T.hear}</button>}
       {canHear && muted && <p className="hint">{T.soundOffHint}</p>}
       <TeachRating card={card} />
     </div>
@@ -126,7 +147,7 @@ function Question({ card, state, active }) {
           {d.sargam.map((x, i) => <span key={i} className="sw"><b>{x.s}</b><small>{x.w}</small></span>)}
         </div>
       )}
-      {d.theka && <Theka id={d.theka} />}
+      {d.theka && <TaalWheel id={d.theka} hidden={!done} />}
       {d.sargamRows && <SargamRows rows={d.sargamRows} />}
       {d.staffRows && d.staffRows.map((row, ri) => (
         <Staff key={ri} title={row.title} keySig={row.keySig} notes={row.notes}

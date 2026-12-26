@@ -23,6 +23,16 @@ export function onlyOf(settings) {
 let counter = 0;
 const uid = () => `${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
+/** What a module makes, or null when it stumbles: one bad item must not leave the whole feed empty. */
+function made(make) {
+  try {
+    return make();
+  } catch (e) {
+    console.error("a card could not be made:", e);
+    return null;
+  }
+}
+
 /**
  * @param {object} state app state
  * @param {object[]} sofar cards already in the feed this session
@@ -65,13 +75,14 @@ export function nextCard(state, sofar, session, now = Date.now()) {
     if (mod.review && !ctx.variant && rng() < 0.7) {
       const recentTopics = new Set(sofar.slice(-15).flatMap((c) => c.data?.topics || c.data?.followUp?.topics || []));
       const topic = dueReviews(stats, now, mod.reviewPrefixes).find((t) => !recentTopics.has(t));
-      const data = topic && mod.review(rng, ctx, topic);
+      const data = topic && made(() => mod.review(rng, ctx, topic));
       if (data) return { id: uid(), kind, data, review: true };
     }
-    const data = mod.make(rng, ctx);
+    const data = made(() => mod.make(rng, ctx));
     if (data) return { id: uid(), kind, data };
     kinds = kinds.filter((k) => k.id !== kind);
   }
   // nothing wanted is ready yet (e.g. ?only=puzzle before the pack arrives): a stand-in learn card
-  return { id: uid(), kind: "learn", data: MODULES[0].make(rng, { ...ctx, variant: only?.kind === "learn" || !only?.kind ? ctx.variant : null }), standIn: !!only };
+  const learn = (variant) => made(() => MODULES[0].make(rng, { ...ctx, variant }));
+  return { id: uid(), kind: "learn", data: learn(only?.kind === "learn" || !only?.kind ? ctx.variant : null) || learn(null), standIn: !!only };
 }

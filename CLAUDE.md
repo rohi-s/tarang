@@ -47,7 +47,8 @@ music and art, positive facts). It's for wanting to scroll, not for practising. 
   or a Sign card type. `?silent` holds the audio engine's output at zero even after "Sound on"
   (check-ui always adds it; use it for device tests too).
 - **Teach, not only test** (user's ask): Learn mixes in 💡 teach cards (key, swaras, scale, thaat,
-  raag, taal: `src/modules/learn/teach.js`), ~45% early then ~30%. Each has a `followUp` quiz that
+  raag, taal: `src/modules/learn/teach.js`; a raag is drawn as a way up and down, `RaagPath`, a taal as a
+  circle, `TaalWheel`, and what sounds lights up), ~45% early then ~30%. Each has a `followUp` quiz that
   `readCard` queues as a "quick check" 6–10 cards later. Sign cards work the same way.
 - **Swiped past is not read** (user's ask): a teach card counts only once it stayed on screen for `readMs`
   (3 to 9 s by its length, app in front) or something on it was tapped. `seeCard` only counts views;

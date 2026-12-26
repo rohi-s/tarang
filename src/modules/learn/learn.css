@@ -1,0 +1,34 @@
+/* 💡 a raag as a way up and down, a taal as a circle */
+.raag-path { margin: 0 0 6px; }
+.raag-path svg { display: block; width: 100%; height: auto; }
+.rp-sa { stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.rp-way { fill: var(--muted); font-size: 13px; }
+.rp-way.end { text-anchor: end; }
+.rp-line { fill: none; stroke: rgba(255, 255, 255, 0.4); stroke-width: 2.5; stroke-linejoin: round; }
+.rp-note circle { fill: #4a3a9a; stroke: #1b1240; stroke-width: 1.5; }
+.rp-note text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.rp-note.altered circle { fill: #ff9d8a; }
+.rp-note.samvadi circle { stroke: var(--accent); stroke-width: 3; }
+.rp-note.vadi circle { fill: var(--accent); }
+.rp-note.vadi text, .rp-note.altered text { fill: #1b1240; }
+.rp-note text.rp-west { fill: var(--muted); font-size: 11px; font-weight: 500; }
+.rp-note.now circle { fill: #fff; stroke: #fff; stroke-width: 6; }
+.rp-note.now text { fill: #1b1240; }
+.rp-note.now text.rp-west { fill: #fff; font-weight: 700; }
+.raag-path figcaption { display: flex; gap: 14px; justify-content: center; font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+.raag-path figcaption span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.raag-path .vadi::before { background: var(--accent); }
+.raag-path .samvadi::before { border: 2.5px solid var(--accent); box-sizing: border-box; }
+.raag-path .altered::before { background: #ff9d8a; }
+
+.taal-wheel { display: block; width: auto; max-width: 100%; height: clamp(200px, 100dvh - 540px, 320px); margin: 0 auto 4px; }
+.tw-arc { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.tw-arc.khali { stroke: rgba(255, 255, 255, 0.55); stroke-dasharray: 0.1 9; stroke-width: 4; }
+.tw-mark { fill: var(--accent); font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.tw-bol circle { fill: #4a3a9a; }
+.tw-bol.khali circle { fill: #2c2168; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
+.tw-bol text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.tw-bol.now circle { fill: var(--accent); stroke: none; }
+.tw-bol.now text { fill: #1a1205; }
+.tw-count { fill: #fff; font: 700 46px Bricolage, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.tw-word { fill: var(--muted); font-size: 14px; text-anchor: middle; }

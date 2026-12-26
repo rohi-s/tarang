@@ -70,6 +70,8 @@ export function creditsFor(card) {
         { label: "Words", text: "Written by Claude (Anthropic's AI) for Tarang, kept to what is well established. The article tells more, with sources.", href: it.url },
       ];
     }
+    case "maths":
+      return [{ label: "Questions", text: "Every question is made by the app's own code. The tests work each answer out a second time, in another way." }];
     case "joke":
       return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Tarang. Not from any book or website." }];
     case "violin":

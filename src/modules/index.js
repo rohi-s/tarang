@@ -25,6 +25,7 @@ import { makeViolin, reviewViolin, REVIEW_PREFIXES as VIOLIN_REVIEWS } from "./v
 import { makeSpace } from "./space/make.js";
 import { makeGame } from "./game/make.js";
 import { makeIllusion } from "./illusion/make.js";
+import { makeMaths, reviewMaths, REVIEW_PREFIXES as MATHS_REVIEWS } from "./maths/make.js";
 import { makeSpark, reviewSpark, REVIEW_PREFIXES as SPARK_REVIEWS } from "./spark/make.js";
 
 export const MODULES = [
@@ -211,6 +212,17 @@ export const MODULES = [
     ready: () => true,
     make: (rng, ctx) => makeIllusion(rng, ctx, ctx.variant),
     Card: lazy(() => import("./illusion/IllusionCard.jsx")),
+  },
+  {
+    // 🧮 mental maths, made by code; ?variant=sprint|trick|quick, a shortcut (sq5, ask-sq5) or a kind of question (speed)
+    id: "maths", emoji: "🧮", label: "Maths", sound: "none",
+    about: "Quick sums and shortcuts",
+    variants: [["sprint", "Rapid fire", /sprint/], ["trick", "Shortcuts", /trick|ask/], ["quick", "One against the clock", /quick/]],
+    ready: () => true,
+    make: (rng, ctx) => makeMaths(rng, ctx, ctx.variant),
+    reviewPrefixes: MATHS_REVIEWS,
+    review: (rng, ctx, topic) => reviewMaths(rng, ctx, topic),
+    Card: lazy(() => import("./maths/MathsCard.jsx")),
   },
   {
     // a painting and what there is to see in it (public/packs/look.json, npm run pack:look); touch it to go in

@@ -18,6 +18,9 @@ export default function Credits() {
       <h2>🧩 Chess</h2>
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
 
+      <h2>✏️ Puzzles and 👁️ illusions</h2>
+      <p>Every puzzle board is made on your phone by Tarang's own code, and has exactly one answer. The illusions are drawn by code too; what each says was written by Claude (Anthropic's AI), and links to its Wikipedia article.</p>
+
       <h2>🎻 Music learning</h2>
       <p>Questions are made by Tarang from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
 
@@ -45,7 +48,7 @@ export default function Credits() {
       <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
 
       <h2>Fonts</h2>
-      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1).</p>
+      <p>The treble clef and accidentals use a small subset of Noto Music (SIL Open Font License 1.1). Facts and years are set in Bricolage Grotesque (SIL Open Font License 1.1).</p>
     </div>
   );
 }

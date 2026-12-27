@@ -9,22 +9,42 @@ import Crowns from "./Crowns.jsx";
 import Line from "./Line.jsx";
 import SudokuCard from "./SudokuCard.jsx";
 import Suns from "./Suns.jsx";
+import Mines from "./Mines.jsx";
+import Pictures from "./Pictures.jsx";
+import Cages from "./Cages.jsx";
+import Bridges from "./Bridges.jsx";
+import Bowls from "./Bowls.jsx";
 import "./game.css";
 
 const RULE = {
   crowns: () => <>One crown in every row, column and colour. No two may touch, not even at a corner.</>,
   line: (b) => <>Draw one line through every square, passing 1 to {b.stops.length} in order.</>,
+  mines: () => <>Each number counts the mines around it.</>,
+  pictures: () => <>The numbers are runs of stitches, in order, in each row and column.</>,
+  cages: (b) => <>1 to {b.n} once in every row and column. The numbers in a cage make its result.</>,
+  bridges: () => <>Every leaf gets as many bridges as its number, at most two side by side. None may cross, and all leaves hang together.</>,
+  bowls: (b) => <>Slide the bowls. Two alike become one, the next note of raag {b.name}.</>,
   suns: () => <>Three suns and three moons in each row and column, never three alike together. <span className="gm-key">= same,</span> <span className="gm-key">× different.</span></>,
 };
 const FIRST = {
   crowns: "Tap once to rule a square out, twice for a crown.",
   line: "Start at 1 and draw with your finger.",
   suns: "Tap a square for a sun, again for a moon.",
+  pictures: "Tap to stitch, or draw along a row. Rest your finger a moment to draw up and down.",
+  cages: "Tap a square, then a number. Pencil in small ones while you work it out.",
+  bridges: "Draw from a leaf to the next one, or tap between them. Again for a second bridge.",
+  bowls: "Swipe on the board, any way. It ends at the high Sa, and nothing can go wrong.",
+  mines: "Tap to open. Hold to mark a mine, or let the switch below make taps mark.",
 };
 const END = {
   crowns: (b) => `All ${b.n} crowns are in place.`,
   line: () => "Your line, folded open into a kolam.",
   suns: () => "Day and night, evenly shared.",
+  pictures: (b) => b.name,
+  cages: (b) => `The page is settled: every row and column adds up to ${(b.n * (b.n + 1)) / 2}.`,
+  bridges: () => "The pond is in flower, and you can walk to every leaf.",
+  bowls: (b) => `From Sa to the high Sa, the way up in raag ${b.name}. Strike the bowls.`,
+  mines: (b) => `All ${b.mines.length} mines are on the chart.`,
 };
 
 // what Undo goes back to; for this session only, so it isn't stored
@@ -58,7 +78,7 @@ function Puzzle({ card, state, onNext }) {
     dispatch((s) => (end ? finishBoard : keepBoard)(s, item, next, hints + hint));
     if (!hint) setSay(null);
     // a tap passes the sun on its way to the moon: a broken rule is named only once the finger rests
-    if (type === "suns") setSettled(false);
+    if (type === "suns" || type === "pictures") setSettled(false);
   };
   useEffect(() => {
     if (settled) return undefined;
@@ -99,7 +119,7 @@ function Puzzle({ card, state, onNext }) {
   const clash = !done && settled ? g.clash(board, cells) : null;
   const untouched = cells.every((x, i) => x === g.start(board)[i]) && cells.length === g.start(board).length;
   const text = done ? "" : say?.text || clash?.why || (untouched ? FIRST[type] : "");
-  const Board = { crowns: Crowns, line: Line, suns: Suns }[type];
+  const Board = { crowns: Crowns, line: Line, suns: Suns, mines: Mines, pictures: Pictures, cages: Cages, bridges: Bridges, bowls: Bowls }[type];
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>

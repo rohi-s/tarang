@@ -8,6 +8,11 @@ const GAME_KIND = {
   line: { label: "Picture", text: "Drawn from your own line, after kolam: the patterns of rice flour drawn at thresholds in South India.", href: "https://en.wikipedia.org/wiki/Kolam" },
   sudoku: { label: "Kind", text: "Sudoku on a 6 by 6 board. The flower is drawn by code, after the blue pottery of Jaipur.", href: "https://en.wikipedia.org/wiki/Blue_Pottery_of_Jaipur" },
   suns: { label: "Kind", text: "A relative of the puzzle known as Takuzu or Binairo.", href: "https://en.wikipedia.org/wiki/Takuzu" },
+  pictures: { label: "Kind", text: "The puzzle known as nonogram. The pictures are drawn for Tarang by Claude, as small grids for counted cross stitch.", href: "https://en.wikipedia.org/wiki/Nonogram" },
+  cages: { label: "Kind", text: "A relative of the puzzles invented by the teacher Tetsuya Miyamoto. The page is drawn after the bahi khata, the red ledger of Indian merchants.", href: "https://en.wikipedia.org/wiki/KenKen" },
+  bridges: { label: "Kind", text: "The puzzle known as Hashiwokakero, \"build bridges\" in Japanese, here on a lotus pond.", href: "https://en.wikipedia.org/wiki/Hashiwokakero" },
+  bowls: { label: "Notes", text: "The way up in each raag comes from the raag tables of Violin Sheet. Jal tarang is the instrument of china bowls tuned with water.", href: "https://en.wikipedia.org/wiki/Jal_tarang" },
+  mines: { label: "Kind", text: "The well-known game of numbers and mines, with boards that never need a guess. The look is borrowed from nautical charts.", href: "https://en.wikipedia.org/wiki/Nautical_chart" },
 };
 export function creditsFor(card) {
   const d = card.data || {};
@@ -60,7 +65,7 @@ export function creditsFor(card) {
       ];
     case "game":
       return [
-        { label: "Board", text: "Made by Tarang on your phone. A solver checks every board: it has exactly one answer, and can be worked out step by step." },
+        d.item?.type === "bowls" ? { label: "Board", text: "Made by Tarang on your phone, one bowl at a time. There is no wrong move and no losing." } : { label: "Board", text: "Made by Tarang on your phone. A solver checks every board: it has exactly one answer, and can be worked out step by step." },
         ...(GAME_KIND[d.item?.type] ? [GAME_KIND[d.item.type]] : []),
       ];
     case "illusion": {

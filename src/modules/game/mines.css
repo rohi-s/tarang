@@ -1,0 +1,50 @@
+/* Mines: the sea on a nautical chart. Buff land around it, white deep water, blue shallows, and the magenta that charts keep for danger.
+   What you have not opened lies under dark water. */
+.kind-game:has(.gm-mines) { background: #e6cd97; --muted: #463a22; --glass: rgba(43, 34, 20, 0.14); --glass-strong: rgba(43, 34, 20, 0.28); --ink: #2b2214; }
+.kind-game:has(.gm-mines) .card-bar { background: none; }
+.gm.gm-mines { --ink: #2b2214; --soft: #453921; --key: #8f1550; --key-ink: #fff; --hot: #8f1550; --sw: #1c4a63; --sw-ink: #fff; }
+.gm-mines .gm-rule { margin-bottom: 10px; }
+.gm-mines .gm-keys button:first-child:not(:only-child) { color: var(--ink); }
+.gm-mines .gm-say { margin: 10px 0 8px; }
+
+.gm-board.mn-board { width: min(100% + 20px, 61.5dvh * var(--w) / var(--h)); aspect-ratio: var(--w) / var(--h); justify-self: center; margin: 0 -10px; -webkit-touch-callout: none; }
+.mn-paper { fill: #fbf9f0; }
+.mn-tint1 { fill: #deeff1; } .mn-tint2 { fill: #c8e4eb; } .mn-tint3 { fill: #aed6e3; }
+.mn-hit { fill: #f7cfdd; }
+.mn-sea { fill: #1c4a63; }
+.mn-seams { stroke: #6fa3b8; stroke-opacity: 0.5; stroke-width: 2; fill: none; }
+.mn-press { fill: #5e9ab3; }
+.mn-num { font: italic 700 64px/1 Georgia, "Noto Serif", serif; text-anchor: middle; }
+.mn-n1 { fill: #1a6fb0; } .mn-n2 { fill: #7a4a00; } .mn-n3 { fill: #b5135f; } .mn-n4 { fill: #14235c; }
+.mn-n5 { fill: #5c0f12; } .mn-n6 { fill: #0b5a50; } .mn-n7 { fill: #333; } .mn-n8 { fill: #000; }
+.mn-num.bad { text-decoration: underline; }
+.mn-cone { fill: #ff7043; } .mn-band { fill: #fff6e8; } .mn-ripple { fill: #7fb4c8; } .mn-lamp { fill: #ffd34d; }
+.mn-board .mn-buoy { animation: mn-set 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: 50% 90%; }
+@keyframes mn-set { from { transform: translateY(-26px) scale(1.25); } }
+.mn-ball { fill: #2a2030; } .mn-shine { fill: none; stroke: #cdbfd6; stroke-width: 5; stroke-linecap: round; }
+.mn-burst { fill: #d4286f; }
+.mn-ring { fill: none; stroke: #ffd34d; stroke-width: 7; stroke-dasharray: 14 9; }
+.mn-look { fill: none; stroke: #d4286f; stroke-width: 9; }
+.mn-new { fill: none; stroke: #d4286f; stroke-width: 4; stroke-dasharray: 3 11; stroke-linecap: round; }
+
+.gm-mines .gm-switch { color: var(--ink); }
+.gm-mines .gm-switch .mn-hole { fill: #fbf9f0; stroke: #1c4a63; stroke-width: 5; }
+.gm-mines .gm-switch text { font: italic 700 52px/1 Georgia, "Noto Serif", serif; text-anchor: middle; fill: #1a6fb0; }
+
+/* finished: the chart, with its depths */
+.gm-mines.won .mn-num { font-size: 40px; font-weight: 400; fill: #3d5a6b; }
+.mn-d0 { fill: #d9edf0; stroke: #7fb4c8; stroke-width: 3; } .mn-d1 { fill: #b9dde7; stroke: #5b9cb5; stroke-width: 3; } .mn-d2 { fill: #93c9da; stroke: #b5135f; stroke-width: 6; stroke-dasharray: 2 13; stroke-linecap: round; }
+.mn-rose circle, .mn-rose path { fill: none; stroke: #b5135f; stroke-width: 2.5; }
+.mn-rose .dark { fill: #b5135f; } .mn-rose .light { fill: #fbf9f0; }
+.mn-rose .mn-north { stroke-width: 4; }
+.won .mn-ball { transform: scale(0.8); }
+.fresh .mn-depths path { animation: mn-depth 0.9s ease-out both; }
+.fresh .mn-depths .mn-d1 { animation-delay: 0.35s; } .fresh .mn-depths .mn-d2 { animation-delay: 0.7s; }
+.fresh .mn-rose { animation: mn-turn 1.3s 0.5s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes mn-depth { from { opacity: 0; } }
+@keyframes mn-turn { from { opacity: 0; transform: rotate(-70deg); } }
+
+@media (max-height: 780px) {
+  .gm-mines .gm-rule { margin-bottom: 7px; font-size: 1rem; }
+  .gm-mines .gm-say { margin: 6px 0 4px; font-size: 0.9rem; }
+}

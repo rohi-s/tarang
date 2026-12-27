@@ -1,0 +1,19 @@
+/* A small switch for what a tap does, in one row with Undo and "Show me a step". --sw: its colour, --sw-ink: on that colour. */
+.gm:has(> .gm-switch) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+.gm:has(> .gm-switch) > * { grid-column: 1 / -1; }
+.gm:has(> .gm-switch) > .gm-switch { grid-column: 1; grid-row: 4; }
+.gm:has(> .gm-switch) > .gm-keys { grid-column: 2; grid-row: 4; gap: 8px; }
+.gm:has(> .gm-switch) .gm-keys button { padding: 0 6px; white-space: nowrap; }
+.gm:has(> .gm-switch) .gm-keys button:first-child:not(:only-child) { flex-basis: clamp(58px, 32%, 90px); }
+.gm.won:has(> .gm-switch) > .gm-switch { display: none; }
+.gm.won:has(> .gm-switch) > .gm-keys { grid-column: 1 / -1; }
+
+.gm-switch { display: flex; height: 50px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--sw); overflow: hidden; }
+.gm-switch button { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 48px; border: 0; padding: 0 5px; background: none; color: inherit; font-weight: 700; font-size: 1.05rem; }
+.gm-switch button[aria-pressed="true"] { background: var(--sw); color: var(--sw-ink); }
+.gm-switch svg { width: 30px; height: 30px; }
+
+@media (max-height: 780px) {
+  .gm-switch { height: 46px; }
+  .gm:has(> .gm-switch) .gm-keys button { font-size: 0.95rem; }
+}

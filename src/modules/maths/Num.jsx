@@ -16,6 +16,7 @@ function cut(text, make) {
 
 /** A sum is not torn apart at the end of a line; only a long chain may go on below, from its last "=". */
 export const glue = (text) => String(text)
+  .replaceAll("km/h", "km/\u2060h")
   .replace(/(?<=[\d%²³?)]) ([+−×÷=]) (?=[\d?₹√∛(])/g, "\u00a0$1\u00a0")
   .replace(/\S*\u00a0\S*/g, (run) => (run.length <= 27 ? run : run.replace(/\u00a0=(?!.*\u00a0=)/, " =")));
 

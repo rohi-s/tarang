@@ -1,0 +1,27 @@
+/* Jal tarang: white china with a blue band, on dark walnut. The water goes from deep blue to gold as the notes climb. */
+.kind-game:has(.gm-bowls) { background: #35241c; }
+.gm.gm-bowls { --ink: #fbf1e2; --soft: #e0ccb5; --key: #6b4a36; --key-ink: #fbf1e2; --hot: #ffd76a; }
+
+.gm-board.bw-board { touch-action: none; border-radius: 14px; background: #4a3327; outline-offset: 4px; }
+.gm-board.bw-board:focus:not(:focus-visible) { outline: none; }
+.gm-board.bw-board.set { touch-action: pan-y; background: none; }
+.bw-board > svg { overflow: visible; }
+.bw-spot { fill: #402b20; }
+.bw-china { fill: #fbf8f0; } .bw-band { fill: none; stroke: #2f5fa8; stroke-width: 3.2; stroke-dasharray: 5.5 3; } .bw-wall { fill: #dfe3e6; }
+.bw-board text { font: 700 31px/1 system-ui, "Noto Sans", sans-serif; fill: #fff; text-anchor: middle; }
+.bw-board text.dark { fill: #2a1b10; }
+.bw-look { fill: none; stroke: #ffd76a; stroke-width: 4; }
+.bw-slide { animation: bw-slide 0.13s ease-out both; }
+.bw-gone { animation: bw-slide 0.13s ease-out both, bw-away 0.01s linear 0.13s both; }
+.bw-new { animation: bw-new 0.24s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s both; }
+.bw-come { animation: bw-come 0.18s ease-out 0.11s both; }
+.bw-ripple { fill: none; stroke: #ffe9b0; stroke-width: 3; animation: bw-ripple 0.65s ease-out 0.1s both; }
+@keyframes bw-slide { from { transform: translate(var(--dx), var(--dy)); } }
+@keyframes bw-away { to { opacity: 0; } }
+@keyframes bw-new { from { opacity: 0; transform: scale(0.8); } 40% { opacity: 1; } }
+@keyframes bw-come { from { opacity: 0; transform: scale(0.4); } }
+@keyframes bw-ripple { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.75); opacity: 0; } }
+.fresh .bw-in { animation: bw-come 0.4s ease-out var(--late) both; }
+.bw-strike { position: absolute; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; padding: 0; touch-action: pan-y; }
+
+@media (prefers-reduced-motion: reduce) { .bw-board * { animation: none !important; } .bw-board .bw-gone, .bw-board .bw-ripple { display: none; } }

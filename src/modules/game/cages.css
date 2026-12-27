@@ -1,0 +1,48 @@
+/* Cages: a page of a bahi khata, the merchant's ledger bound in red cloth with white stitches. Handmade paper, brown-black ink,
+   the sums in red. When the account is settled the page takes the colours of turmeric, vermilion, indigo and henna. */
+@font-face { font-family: "Newsreader"; font-weight: 400; src: url("../../assets/fonts/newsreader-text.woff2") format("woff2"); font-display: swap; }
+.kind-game:has(.gm-cages) { background: #a01c1c; }
+.gm.gm-cages { --ink: #fff3df; --soft: #fbd6c0; --key: #c4402f; --key-ink: #fff; --hot: #ffdf8e; --sw: #f5e6c4; --sw-ink: #33190f; }
+.gm-cages .gm-rule { margin-bottom: 16px; }
+.gm-cages .gm-say { grid-row: 3; margin: 16px 0 8px; }
+.gm-cages .cg-pad { grid-row: 4; }
+.gm.gm-cages:has(> .gm-switch) > .gm-switch, .gm.gm-cages:has(> .gm-switch) > .gm-keys { grid-row: 5; }
+.gm-cages .gm-switch { color: #f5e6c4; }
+
+.gm-board.cg-board { justify-self: center; font-family: "Newsreader", Georgia, "Noto Serif", "Noto Serif Devanagari", serif; }
+.cg-board::before { content: ""; position: absolute; inset: -7px; border: 2.5px dashed #fbe9d2; border-radius: 9px; opacity: 0.85; }
+.cg-paper { fill: #f5e6c4; }
+.cg-rule { stroke: #b99a66; stroke-width: 1.6; stroke-dasharray: 2 7; fill: none; }
+.cg-line { fill: none; stroke: #33190f; stroke-width: 4.5; }
+.cg-label { font-size: 30px; font-weight: 700; fill: #a01c1c; font-family: system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+.cg-num { font-size: 63px; fill: #241009; text-anchor: middle; font-variant-numeric: lining-nums; }
+.cg-num.bad { fill: #b3200f; }
+.cg-small { font-size: 27px; fill: #5b4531; text-anchor: middle; font-family: system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+.cg-mine { fill: #fbf3dd; }
+.cg-sel { fill: #f6bd3a; }
+.cg-same { fill: #f3cf85; }
+.cg-look { fill: #cfe0b4; }
+.cg-bad { fill: #f7c3ad; }
+.cg-board .cg-cells { inset: calc(100% * 16 / (var(--n) * 100 + 32)); }
+.cg-cells { --n: 6; }
+.cg-cells button:active { background: rgba(246, 189, 58, 0.45); border-radius: 8px; }
+
+.cg-pad { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; margin: 0 0 10px; }
+.cg-pad button { min-height: 52px; border: 0; padding: 0; border-radius: 4px; background: #f5e6c4; color: #241009; font: 400 1.7rem/1 "Newsreader", Georgia, "Noto Serif", "Noto Serif Devanagari", serif; font-variant-numeric: lining-nums; }
+.cg-pad.small button { font: 500 1.05rem/1 system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #5b4531; background: #e8d3a8; }
+.cg-pad button:active { background: #f6bd3a; }
+.cg-pad button.full { opacity: 0.45; }
+.cg-pen path { fill: currentColor; } .cg-pen .slit { stroke: currentColor; stroke-width: 6; stroke-linecap: round; }
+.cg-pen text { font: 700 34px/1 system-ui, sans-serif; fill: currentColor; text-anchor: middle; }
+
+.cg-paint.p0 { fill: #f4b93a; } .cg-paint.p1 { fill: #ee8a68; } .cg-paint.p2 { fill: #8fb2d9; } .cg-paint.p3 { fill: #a9bf6d; } .cg-paint.p4 { fill: #fbf3dd; }
+.gm-cages.won .cg-label { fill: #5a130d; }
+.gm-cages.fresh .cg-paint { animation: cg-dye 0.6s ease-out var(--late) both; }
+@keyframes cg-dye { from { opacity: 0; } }
+
+@media (max-height: 780px) {
+  .gm-cages .gm-rule { font-size: 1rem; margin-bottom: 13px; }
+  .gm-cages .gm-say { margin: 13px 0 4px; font-size: 0.9rem; }
+  .cg-pad button { min-height: 46px; }
+  .cg-pad { margin-bottom: 8px; }
+}

@@ -200,7 +200,7 @@ export const MODULES = [
     // ✏️ small logic puzzles made on the phone; ?variant=crowns|line|sudoku|suns, or crowns-4 for one level
     id: "game", emoji: "✏️", label: "Game", sound: "none",
     about: "Small logic puzzles",
-    variants: [["crowns", "Crowns"], ["line", "One line"], ["sudoku", "Sudoku"], ["suns", "Suns and moons"]],
+    variants: [["crowns", "Crowns"], ["line", "One line"], ["sudoku", "Sudoku"], ["suns", "Suns and moons"], ["mines", "Mines"], ["pictures", "Pictures"], ["cages", "Cages"], ["bridges", "Bridges"], ["bowls", "Jal tarang"]],
     ready: () => true,
     make: (rng, ctx) => makeGame(rng, ctx, ctx.variant),
     Card: lazy(() => import("./game/GameCard.jsx")),

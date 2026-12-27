@@ -238,6 +238,11 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   the chooser. Full boards come from `sudoku-boards.js` (`node scripts/build-sudoku.mjs [seconds] [per level] [seed]`), and
   each deal turns, mirrors and renames one. Levels go by the hardest step needed: 2, 3, 5, 6 of `sudokuStep`. "Step" may
   only rule numbers out (`off`); those are kept in the board's `out`. Points: `progress.js`.
+- **🧮 Maths** (`src/modules/maths/`, tested): `?only=maths&variant=sprint|trick|quick`, a shortcut (`sq5`, `ask-sq5`) or a kind of question
+  (`speed`). All made by code from a seed. `tests/maths-read.mjs` reads every "a = b" that a card can say and works it out again without the
+  app's code, so write sums the way it can read them. Levels and the best round: `state.maths`.
+- **More games**: `mines` (opens without a guess), `pictures` (82 drawn ones, none twice until all were had), `cages`, `bridges`, `bowls` (merging, cannot be lost).
+  A new one needs an entry in `GAMES` with `sign` and `progress`, and its board, rule and ending in `GameCard.jsx`.
 - **📌 The shelf** (`components/Shelf.jsx`, pure part `lib/shelf.js`, tested): pinned cards, then saved ones. Android takes a sideways
   swipe from the edge as Back but gives the page a hold and an up-and-down drag, so that is the gesture; Back closes the list. On a
   game the half circle keeps to the margin, so it takes no taps from the board. Boards of pinned and saved cards are never dropped.

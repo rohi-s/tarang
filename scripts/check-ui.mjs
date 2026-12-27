@@ -732,10 +732,33 @@ for (const [size, tiles] of [["sudoku9-3", 81], ["sudoku-2", 36]]) await section
   await ctx.close();
 });
 
+// 4g3. 🧮 maths: fits before and after an answer, says why, and a round takes sums from the pad
+await section("🧮 maths", async () => {
+  const S = ".slot[aria-hidden=false] ";
+  for (const v of ["sprint", "x11", "sq5", "ask-sq5", "speed", "interest", "mixture", "work", "estimate"]) {
+    const t = `maths-${v}`, { page, ctx } = await open(`?only=maths&variant=${v}`, t);
+    const fits = async (when) => {
+      for (const [width, height] of [[360, 740], [412, 915]]) {
+        await page.setViewport({ width, height, deviceScaleFactor: 2 }); await sleep(250);
+        const bad = await page.evaluate((s) => { const b = document.querySelector(`${s}.card-body`); return b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll("h2, p, button, svg")].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }); }, S);
+        if (bad) problems.push(`${t}: doesn't fit ${width}×${height} ${when}`);
+      }
+    };
+    const click = (sel) => page.evaluate((s) => { const b = document.querySelector(s); b?.click(); return !!b; }, S + sel);
+    await fits("at first");
+    if (await page.$(`${S}.mx-options button`)) {
+      await click(".mx-options button"); await sleep(600);
+      if (!(await page.$(`${S}.mx-options .right`)) || !(await page.$(`${S}.mx-answer li`))) problems.push(`${t}: no right answer or no way shown`);
+    } else for (let i = 0; i < (v === "sprint" ? 1 : 8) && (await click(".mx-go, .mx-next")); i++) { await sleep(350); if (i === 1) await fits("after two taps"); }
+    if (v === "sprint") { await sleep(400); if (!(await page.$(`${S}.mx-play`))) problems.push(`${t}: no round after Start`); }
+    await fits("at the end"); await shot(page, t); await ctx.close();
+  }
+});
+
 // 4h. ✏️ games: "Show me a step" says why, and steps alone finish the board; illusions: nothing given away
 // before the answer, then the finding, a slider and the article. Both fit from 915 px down to 360×740
 await section("✏️ puzzles and 👁️ illusions", async () => {
-for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "suns-2"], ["illusion", "ponzo"], ["illusion", "ebbinghaus"], ["illusion", "checker"]]) {
+for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "suns-2"], ["game", "mines-2"], ["game", "pictures-2"], ["game", "cages-2"], ["game", "bridges-2"], ["game", "bowls-2"], ["illusion", "ponzo"], ["illusion", "ebbinghaus"], ["illusion", "checker"]]) {
   const t = `${kind}-${v}`, S = ".slot[aria-hidden=false]";
   const { page, ctx } = await open(`?only=${kind}&variant=${v}`, t);
   const fits = async (when) => {
@@ -763,7 +786,7 @@ for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sun
   await shot(page, t);
   await page.click(`${S} button[aria-label="Source and credits"]`).catch(() => {});
   await sleep(200);
-  if (!(kind === "game" ? /exactly one answer/ : /Written by Claude/).test(await page.$eval(".sheet", (e) => e.textContent).catch(() => ""))) problems.push(`${t}: the ⓘ sheet doesn't say who made it`);
+  if (!(kind === "game" ? /exactly one answer|no wrong move/ : /Written by Claude/).test(await page.$eval(".sheet", (e) => e.textContent).catch(() => ""))) problems.push(`${t}: the ⓘ sheet doesn't say who made it`);
   await ctx.close();
 }
 });

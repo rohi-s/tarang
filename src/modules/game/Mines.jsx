@@ -3,6 +3,7 @@ import { OPEN, MARK, fieldOf, near, minesTap, minesLeft } from "./mines.js";
 import { contour, loopsPath } from "./contour.js";
 import { stonePath } from "./shapes.js";
 import Switch from "./Switch.jsx";
+import { SLIP } from "../../lib/touch.js";
 import "./mines.css";
 
 const HOLD = 320; // ms
@@ -104,7 +105,7 @@ export default function Mines({ board, cells, done, look, news, bad, last, onPla
     setPress(i);
     touch.current = { i, x: e.clientX, y: e.clientY, timer: cells[i] === OPEN ? 0 : setTimeout(() => { navigator.vibrate?.(14); setPress(-1); touch.current = null; act(i, cells[i] === MARK || !mode); }, HOLD) };
   };
-  const move = (e) => { const t = touch.current; if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) > 14) stop(); };
+  const move = (e) => { const t = touch.current; if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) > SLIP) stop(); };
   const up = () => { const t = touch.current; stop(); if (t) act(t.i, mode); };
 
   const left = minesLeft(board, cells);

@@ -5,6 +5,8 @@ import { SKILLS, TOP, makeSum, parOf, wayOf } from "./skills.js";
 
 export const START_LEVEL = 1.5;
 export const ROUND_MS = 60000;
+// how long an answer is shown before the next sum: a right one, and one that was left out. The clock stands still meanwhile
+export const SHOW_MS = { right: 700, skipped: 1900 };
 const SHARE = { add: 1.2, sub: 1.1, mul: 1.6, div: 1.1, sq: 0.9, pct: 1.1, frac: 0.8 };
 
 const levelIn = (level, skill) => level?.[skill] ?? START_LEVEL;
@@ -38,13 +40,15 @@ export function tally(round, sum, how) {
 }
 
 /**
- * One key of the number pad. The number is right the moment it is complete; a wrong one stays to be seen, and the next
- * digit begins again.
+ * One key of the number pad. The number is judged as soon as it has as many digits as the answer, or with "=": a number
+ * with too few digits would otherwise never be judged at all. A wrong one stays to be seen (wrong: it is standing there
+ * crossed out), and the next digit begins again.
  */
-export function press(typed, key, answer) {
+export function press(typed, key, answer, wrong = false) {
   const want = String(answer);
+  if (key === "=") return { typed, right: typed === want, wrong: typed !== "" && typed !== want };
   if (key === "del") return { typed: typed.slice(0, -1), right: false, wrong: false };
-  const now = typed.length >= want.length ? key : typed + key;
+  const now = wrong || typed.length >= want.length ? key : typed + key;
   return { typed: now, right: now === want, wrong: now.length === want.length && now !== want };
 }
 

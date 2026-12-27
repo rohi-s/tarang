@@ -69,6 +69,20 @@ async function open(path, name, seed) {
   return { page, ctx };
 }
 
+/** Tap an answer: it must still be where it was once the card has said what it thinks of it. (User: "I tap an answer and the screen goes scrolling.") */
+async function answer(page, name, sel = ".opt", nth = 0) {
+  const moved = await page.evaluate(async (s, n) => {
+    const o = document.querySelectorAll(`.slot[aria-hidden=false] ${s}`)[n];
+    if (!o) return null;
+    const y = o.getBoundingClientRect().top;
+    o.click();
+    await new Promise((f) => setTimeout(f, 250));
+    return o.isConnected ? Math.round(o.getBoundingClientRect().top - y) : 0;
+  }, sel, nth);
+  if (Math.abs(moved) > 2) problems.push(`${name}: the tapped answer jumps by ${moved} px`);
+  return moved !== null;
+}
+
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const activeKind = (page) => page.evaluate(() => {
   const el = document.querySelector(".feed");
@@ -113,7 +127,7 @@ await section("every learn question type", async () => {
 for (const t of ["swara-western", "keysig", "scale", "thaat", "transpose", "staff-note", "raag"]) {
   const { page, ctx } = await open(`?only=learn&learn=${t}`, `learn-${t}`);
   await shot(page, `learn-${t}`);
-  const clicked = await page.evaluate(() => { const b = document.querySelector(".slot[aria-hidden=false] .opt"); b?.click(); return !!b; });
+  const clicked = await answer(page, `learn-${t}`);
   if (!clicked) problems.push(`learn-${t}: no option button`);
   await sleep(300);
   const explained = await page.$(".explain");
@@ -344,7 +358,7 @@ for (const t of ["teach-sign", "sign-watch", "teach-letter", "sign-letter", "sig
   if (kind !== "sign") problems.push(`${t}: the card is "${kind}", not sign`);
   await shot(page, t);
   if (!t.startsWith("teach")) {
-    await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    await answer(page, t);
     await sleep(300);
     if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed no explanation`);
     if (!(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note after answering`);
@@ -409,7 +423,7 @@ for (const t of ["teach-ear-swara", "teach-ear-komal", "ear-swara", "ear-komal",
   if (!t.startsWith("teach")) {
     if (t === "ear-phrase") {
       for (let k = 0; k < 4; k++) await page.evaluate(() => document.querySelectorAll(".slot[aria-hidden=false] .ear-pool .opt")[1]?.click());
-    } else await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    } else await answer(page, t);
     await sleep(300);
     if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: answering showed no explanation`);
     if (!(await page.$(".slot[aria-hidden=false] .recall-note"))) problems.push(`${t}: no memory note after answering`);
@@ -437,7 +451,7 @@ for (const v of ["hook", "unusual", "year", "instrument"]) {
   }
   await shot(page, t);
   if (v === "hook" || v === "unusual") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] button.fact-btn")?.click());
-  if (v === "instrument") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+  if (v === "instrument") await answer(page, t);
   if (v === "year") {
     const b = await (await page.$(".slot[aria-hidden=false] .yr-ruler input")).boundingBox();
     await page.mouse.click(b.x + b.width * 0.6, b.y + 20);
@@ -661,7 +675,7 @@ for (const v of ["vn-find", "vn-name", "vn-hear", "teach-vn-string", "teach-vn-k
   if (await page.$(".slot[aria-hidden=false] .fb-mark.right, .slot[aria-hidden=false] .opt.right")) problems.push(`${t}: an answer shows before tapping`);
   await shot(page, t);
   if (!v.startsWith("teach")) {
-    if (v === "vn-name") await page.evaluate(() => document.querySelector(".slot[aria-hidden=false] .opt")?.click());
+    if (v === "vn-name") await answer(page, t);
     else await page.evaluate(() => document.querySelectorAll(".slot[aria-hidden=false] .fb-cell")[9]?.dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await sleep(500);
     if (!(await page.$(".slot[aria-hidden=false] .explain"))) problems.push(`${t}: no explanation after answering`);
@@ -747,10 +761,32 @@ await section("🧮 maths", async () => {
     const click = (sel) => page.evaluate((s) => { const b = document.querySelector(s); b?.click(); return !!b; }, S + sel);
     await fits("at first");
     if (await page.$(`${S}.mx-options button`)) {
-      await click(".mx-options button"); await sleep(600);
+      await answer(page, t, ".mx-options button", 1); await sleep(400);
       if (!(await page.$(`${S}.mx-options .right`)) || !(await page.$(`${S}.mx-answer li`))) problems.push(`${t}: no right answer or no way shown`);
     } else for (let i = 0; i < (v === "sprint" ? 1 : 8) && (await click(".mx-go, .mx-next")); i++) { await sleep(350); if (i === 1) await fits("after two taps"); }
-    if (v === "sprint") { await sleep(400); if (!(await page.$(`${S}.mx-play`))) problems.push(`${t}: no round after Start`); }
+    const press = (k) => page.evaluate((s, k) => document.querySelector(`${s}[data-k="${k}"]`)?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })), S, k);
+    const now = () => page.evaluate((s) => ({ how: document.querySelector(`${s}.mx-verdict`)?.className.replace("mx-verdict", "").trim(), typed: document.querySelector(`${s}.mx-typed`)?.textContent, sum: document.querySelector(`${s}.mx-sum`)?.textContent, says: document.querySelector(`${s}.mx-says`)?.textContent.trim() }), S);
+    if (v === "sprint") {
+      await sleep(400);
+      if (!(await page.$(`${S}.mx-play`))) problems.push(`${t}: no round after Start`);
+      // a 9, and "is this it?": right or wrong, it has to say so, and after a wrong one the sum stays
+      const { sum } = await now();
+      await press("9"); await press("="); await sleep(60);
+      let n = await now();
+      if (n.how === "wrong" ? n.sum !== sum || !n.says : n.how !== "right") problems.push(`${t}: a number is not judged (${JSON.stringify(n)})`);
+      if (n.how === "right") await sleep(900);
+      const q = (await now()).sum;
+      await press("skip"); await sleep(900); n = await now();
+      if (n.how !== "shown" || n.sum !== q || !/\d/.test(n.typed)) problems.push(`${t}: Skip doesn't show the answer long enough`);
+      await sleep(1300);
+      if ((await now()).sum === q) problems.push(`${t}: no next sum after Skip`);
+    } else if (await page.$(`${S}.mx-pad`)) {
+      await press("skip"); await sleep(300); const n = await now(); await sleep(2500);
+      if (n.how !== "shown" || !/\d/.test(n.typed) || (await now()).typed !== n.typed) problems.push(`${t}: "Show me" doesn't stay`);
+      await fits("with the answer shown");
+      await click(".mx-go"); await sleep(200);
+      if ((await now()).how) problems.push(`${t}: no next number after "Show me"`);
+    }
     await fits("at the end"); await shot(page, t); await ctx.close();
   }
 });
@@ -771,6 +807,21 @@ for (const [kind, v] of [["game", "crowns-2"], ["game", "line-2"], ["game", "sun
   const press = (last) => page.evaluate((s, l) => { const b = [...document.querySelectorAll(`${s} .gm-keys button, ${s} .il-keys button`)].at(l ? -1 : 0); b?.click(); return b?.textContent; }, S, last);
   if (kind === "illusion" && (await page.$(`${S} .il-why`))) problems.push(`${t}: explained before the answer`);
   await fits("at first");
+  if (kind === "game") {
+    // a move by hand, on every kind of board (cages once took none at all): after it there is something to undo
+    const hand = await page.evaluate(async (s, v) => {
+      const q = (x) => document.querySelectorAll(`${s} ${x}`), wait = () => new Promise((f) => setTimeout(f, 60)), can = () => !q(".gm-keys button")[0].disabled;
+      const key = (el, k) => el?.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+      if (/^cages/.test(v)) { q(".gm-cells button")[0].click(); await wait(); q(".cg-pad button")[0].click(); }
+      else if (/^(line|bowls)/.test(v)) for (const k of ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]) { if (!can()) { key(q(".gm-board [tabindex], .gm-board[tabindex]")[0], k); await wait(); } }
+      else for (const b of q(".su-sq:not(.given), .gm-cells button, .br-keys button")) { if (can()) break; b.click(); await wait(); }
+      await wait();
+      const did = can(); if (did) q(".gm-keys button")[0].click();
+      await wait();
+      return did && !can();
+    }, S, v);
+    if (!hand) problems.push(`${t}: a move by hand does nothing, or can't be undone`);
+  }
   await press(kind === "game");
   await sleep(500);
   if (!(await page.$eval(`${S} ${kind === "game" ? ".gm-say" : ".il-why"}`, (e) => e.textContent.trim()).catch(() => ""))) problems.push(`${t}: no reason given`);

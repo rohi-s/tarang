@@ -5,6 +5,7 @@ import { moduleById } from "../modules/index.js";
 import { creditsFor } from "../modules/credits.js";
 import { T } from "../strings.js";
 import { act } from "../activity/tracker.js";
+import { keepStill } from "../lib/touch.js";
 
 const INTERACTIVE = "button, a, input, select, label, [data-nolike]";
 
@@ -51,7 +52,7 @@ export default function CardShell({ card, state, active, onNext, onKind, standal
     <article className={`card kind-${card.kind}`} onPointerUp={onPointerUp}
       onPointerDown={(e) => { if (active && e.target.closest(".card-body")) act("touches"); }}
       onClick={(e) => { if (active && e.target.closest("a[href]")) act("link"); }}>
-      <div className="card-body">
+      <div className="card-body" onClickCapture={(e) => { const o = e.target.closest(".opt"); if (o) keepStill(e.currentTarget, o); }}>
         <Suspense fallback={<div className="loading">…</div>}>
           {locked ? (
             <div className="needs-sound">

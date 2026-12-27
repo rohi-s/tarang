@@ -5,6 +5,7 @@ import Switch from "./Switch.jsx";
 import "./pictures.css";
 
 const REST = 170; // ms: a finger that rests this long draws up and down too
+const DRAG = 18; // px: less than that is a finger that slipped, not a line
 const CROSS = "M16 16L84 84M84 16L16 84";
 
 /** Counted thread on cloth: a stitch is a cross. The numbers stand on the hem; at the end every stitch takes its own colour. */
@@ -43,7 +44,7 @@ export default function Pictures({ board, cells, done, look, bad, last, onPlay }
     const t = touch.current;
     if (!t) return;
     const i = at(e, true);
-    if (i === t.to) return;
+    if (i === t.to || (!t.axis && !t.any && Math.hypot(e.clientX - t.x, e.clientY - t.y) < DRAG)) return;
     const [dr, dc] = [Math.floor(i / w) - Math.floor(t.from / w), (i % w) - (t.from % w)];
     // the first way it goes is the way it stays: along a row, or along a column
     if (!t.axis) { if (!t.any && !dc) return; t.axis = Math.abs(dc) >= Math.abs(dr) ? "row" : "col"; }

@@ -66,5 +66,6 @@
   .sd-pad button { min-height: 46px; }
   .sd-pad, .sd9 .sd-pad { margin-bottom: 6px; }
   .sd-keys button { min-height: 48px; }
+  .sd-after { min-height: 104px; } /* as tall as the pad it takes the place of, so that the board stays where it is */
 }
 @media (prefers-reduced-motion: reduce) { .fresh .sd-tile { transition: none !important; } }

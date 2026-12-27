@@ -3,6 +3,7 @@ import { STONES, CROWN, DOT, ruledOut, crownTap } from "./crowns.js";
 import { stonePath } from "./shapes.js";
 
 export const CROWN_PATH = "M25 66L17 35Q28 47 36 48Q46 42 50 23Q54 42 64 48Q72 47 83 35L75 66Q50 60 25 66ZM26 73Q50 67 74 73L73 80Q50 74 27 80Z";
+const DRAG = 18; // px sideways, from where it is a line of squares and not a tap
 const TIPS = [[17, 31], [50, 18], [83, 31]];
 
 function Crown({ i, n, className = "", late }) {
@@ -42,12 +43,13 @@ export default function Crowns({ board, cells, done, look, news, bad, last, onPl
     return r >= 0 && c >= 0 && r < n && c < n ? r * n + c : -1;
   };
   // sideways only: up and down belongs to the feed (touch-action: pan-y)
-  const down = (e) => { drag.current = done ? null : { from: at(e), cells, on: false }; };
+  const down = (e) => { drag.current = done ? null : { from: at(e), x: e.clientX, cells, on: false }; };
   const move = (e) => {
     const d = drag.current;
     if (!d || !e.buttons) return;
     const i = at(e);
-    if (i < 0 || (i === d.from && !d.on)) return;
+    // near the edge of a square a slipping finger is soon in the next one: that is still a tap
+    if (i < 0 || (!d.on && (i === d.from || Math.abs(e.clientX - d.x) < DRAG))) return;
     const mark = d.on ? [i] : [d.from, i];
     const next = [...d.cells];
     mark.forEach((x) => { if (!next[x] && !out.has(x)) next[x] = DOT; });

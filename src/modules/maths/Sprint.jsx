@@ -3,9 +3,10 @@ import { dispatch, getState } from "../../store.js";
 import { act } from "../../activity/tracker.js";
 import { makeRng } from "../../lib/rng.js";
 import { inr } from "./num.js";
-import { ROUND_MS, newRound, nextSum, tally, press, outcome, compare, finishRound } from "./progress.js";
+import { ROUND_MS, SHOW_MS, newRound, nextSum, tally, press, outcome, compare, finishRound } from "./progress.js";
 import T from "./Num.jsx";
-import Pad from "./Pad.jsx";
+import Pad, { Go } from "./Pad.jsx";
+import Verdict from "./Verdict.jsx";
 
 const SECONDS = ROUND_MS / 1000;
 const every = (n, step) => Array.from({ length: Math.floor(n / step) }, (_, i) => (i + 1) * step);
@@ -13,10 +14,10 @@ const solved = ({ q, a }) => (q.includes("?") ? q.replace("?", inr(a)) : `${q} =
 const secs = (ms) => `${Math.max(1, Math.round(ms / 1000))} s`;
 
 /** The tape that is the time: its free end is 0, and what still hangs in the picture is what is left. */
-function TimeTape({ running, round }) {
+function TimeTape({ running, round, held }) {
   return (
     <div className="mx-time" role="img" aria-label="Sixty seconds, as a measuring tape">
-      <div key={round} className={`mx-tape mx-left ${running ? "pull" : ""}`} style={{ "--n": SECONDS, animationDuration: `${ROUND_MS}ms` }}>
+      <div key={round} className={`mx-tape mx-left ${running ? "pull" : ""} ${held ? "held" : ""}`} style={{ "--n": SECONDS, animationDuration: `${ROUND_MS}ms` }}>
         {every(SECONDS - 1, 5).map((s) => <b key={s} className={s <= 10 ? "low" : ""} style={{ right: `${(s / SECONDS) * 100}%` }}>{s}</b>)}
       </div>
     </div>
@@ -36,13 +37,17 @@ function ScoreTape({ n, best }) {
   );
 }
 
-/** Rapid fire: it waits for a tap, then sixty seconds of sums. Swiping away ends it, and nothing is counted. */
+/**
+ * Rapid fire: it waits for a tap, then sixty seconds of sums. Every answer is judged where you can see it before the next
+ * sum comes, and the clock stands still meanwhile. Swiping away ends it, and nothing is counted.
+ */
 export default function Sprint({ card, state, active }) {
-  // phase: ready, run, end. In a ref, because taps come faster than pictures.
+  // phase: ready, run, end. In a ref, because taps come faster than pictures. how: what is being shown about this sum;
+  // left: what is left of the minute, as of `from`
   const g = useRef({ phase: card.data.result ? "end" : "ready", result: card.data.result || null, no: 0 });
   const [, draw] = useReducer((x) => x + 1, 0);
   const clock = useRef(0);
-  const { phase, round, sum, typed, wrong, result, before } = g.current;
+  const { phase, round, sum, typed, how, slips, result } = g.current;
 
   const stop = () => { clearTimeout(clock.current); if (g.current.phase === "run") { g.current = { phase: "ready", no: g.current.no + 1 }; draw(); } };
   useEffect(() => { if (!active) stop(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -52,32 +57,46 @@ export default function Sprint({ card, state, active }) {
     return () => { document.removeEventListener("visibilitychange", f); clearTimeout(clock.current); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const next = (r) => { const s = nextSum(r.rng, r); Object.assign(g.current, { round: r, sum: s, typed: "", wrong: false, slips: 0, at: performance.now() }); };
-  const start = () => {
+  const next = (r) => {
+    const s = nextSum(r.rng, r), now = performance.now();
+    Object.assign(g.current, { round: r, sum: s, typed: "", how: null, slips: 0, at: now, from: now });
     clearTimeout(clock.current);
-    act("sprint");
-    g.current = { phase: "run", no: g.current.no + 1, before: null };
-    next({ ...newRound(getState().maths), rng: makeRng((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) });
-    clock.current = setTimeout(end, ROUND_MS);
+    clock.current = setTimeout(end, g.current.left);
     draw();
+  };
+  const start = () => {
+    act("sprint");
+    g.current = { phase: "run", no: g.current.no + 1, left: ROUND_MS };
+    next({ ...newRound(getState().maths), rng: makeRng((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) });
   };
   const end = () => {
     const { round: r, no } = g.current, out = outcome(r);
     const res = { ...out, said: compare(out, getState().maths.best), best: getState().maths.best?.n || 0 };
     dispatch((s) => finishRound(s, r));
     card.data = { ...card.data, result: res };
-    g.current = { phase: "end", no, result: res };
+    g.current = { phase: "end", no, result: res, now: true };
     draw();
   };
   const key = (k) => {
     const n = g.current;
-    if (n.phase !== "run") return;
-    const ms = performance.now() - n.at, log = (how) => { const r = tally(n.round, n.sum, how); n.before = { q: n.sum.q, a: n.sum.a, skipped: how.skipped }; next({ ...r, rng: n.round.rng }); };
-    if (k === "skip") log({ ms, slips: n.slips, skipped: true });
+    // while an answer is being shown the keys rest
+    if (n.phase !== "run" || n.how === "right" || n.how === "shown") return;
+    const now = performance.now(), ms = now - n.at;
+    const show = (how2, log) => {
+      clearTimeout(clock.current);
+      const r = { ...tally(n.round, n.sum, log), rng: n.round.rng };
+      Object.assign(n, { how: how2, round: r, left: Math.max(0, n.left - (now - n.from)) });
+      // with next to nothing left, another sum would only flash up
+      clock.current = setTimeout(() => (n.left < 600 ? end() : next(r)), SHOW_MS[how2 === "right" ? "right" : "skipped"]);
+    };
+    if (k === "skip") { n.typed = ""; show("shown", { ms, slips: n.slips, skipped: true }); }
     else {
-      const p = press(n.typed, k, n.sum.a);
-      if (p.right) log({ ms, slips: n.slips });
-      else Object.assign(n, { typed: p.typed, wrong: p.wrong, slips: n.slips + (p.wrong ? 1 : 0) });
+      const p = press(n.typed, k, n.sum.a, n.how === "wrong");
+      // "=" on a number that is already crossed out says nothing new
+      if (k === "=" && n.how === "wrong") return;
+      n.typed = p.typed;
+      if (p.right) show("right", { ms, slips: n.slips });
+      else Object.assign(n, { how: p.wrong ? "wrong" : null, slips: n.slips + (p.wrong ? 1 : 0) });
     }
     draw();
   };
@@ -101,29 +120,30 @@ export default function Sprint({ card, state, active }) {
             ))}</ul>
           </div>
         )}
-        <button className="mx-pocket mx-go" onClick={start}>Again</button>
+        {/* it stands where the pad was: a finger that is still typing must not wipe the result away */}
+        <Go wait={g.current.now ? 1200 : 0} onGo={start} active={active}>Again</Go>
       </div>
     );
   }
-  const running = phase === "run", best = state.maths.best;
-  const showing = running ? (typed ? inr(Number(typed)) : "") : "";
+  const running = phase === "run", best = state.maths.best, held = how === "right" || how === "shown";
+  const n = running ? round.log.filter((x) => !x.skipped).length : 0;
   return (
     <div className={`mx mx-sprint ${phase}`} data-nolike={running || undefined}>
-      <TimeTape running={running} round={g.current.no} />
+      <TimeTape running={running} round={g.current.no} held={held} />
       {running ? (
         <div className="mx-play">
-          <p className={`mx-before ${before?.skipped ? "skipped" : ""}`} aria-hidden="true">{before && <T>{solved(before)}</T>}</p>
+          <p className="mx-before">{n > 0 ? `${n} right` : ""}</p>
           <p className="mx-sum" style={{ "--long": sum.q.length }} aria-live="polite"><T>{sum.q}</T></p>
-          <p className={`mx-typed ${wrong ? "wrong" : ""}`}>{showing || "\u200b"}</p>
+          <Verdict typed={typed} answer={sum.a} how={how} slips={slips} />
         </div>
       ) : (
         <div className="mx-intro">
           <h2>Sixty seconds of sums</h2>
-          <p>A right answer is taken as soon as it is complete. The sums follow your pace.</p>
+          <p>Each number is checked as soon as it is complete, or when you press =. The clock stands still while you see if it was right.</p>
           {best && <p className="mx-best">Your best is {best.n}.</p>}
         </div>
       )}
-      {running ? <Pad onKey={key} active={active} /> : <button className="mx-pocket mx-go tall" onClick={start}>Start</button>}
+      {running ? <Pad onKey={key} active={active} still={held} /> : <Go tall onGo={start} active={active}>Start</Go>}
     </div>
   );
 }

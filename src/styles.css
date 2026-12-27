@@ -68,6 +68,12 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
   display: flex; flex-direction: column; justify-content: center;
 }
 .card-body > * { width: 100%; max-width: 520px; margin: 0 auto; }
+/* A question keeps room below it for what is said once it is answered, so it stands a little above the middle; then the
+   answers stay where they are and the explanation comes in underneath (lib/touch.js keepStill) */
+.card-body:has(.opts)::after { content: ""; flex: 0 1 300px; }
+.card-body.still { justify-content: flex-start; }
+.card-body.still::before { content: ""; flex: none; height: var(--still, 0px); }
+.card-body.still::after { content: none; }
 .loading { text-align: center; color: var(--muted); }
 
 .kind-learn { background: radial-gradient(120% 80% at 20% 0%, #3b2a84 0%, #1b1240 55%, #0e0a24 100%); }

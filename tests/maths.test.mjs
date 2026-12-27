@@ -6,7 +6,7 @@ import { TRICKS, trickCard, askCard } from "../src/modules/maths/tricks.js";
 import { KINDS, QUICK, quickCard } from "../src/modules/maths/quick.js";
 import { SKILLS, TOP, makeSum, wayOf } from "../src/modules/maths/skills.js";
 import { makeMaths, reviewMaths, REVIEW_PREFIXES } from "../src/modules/maths/make.js";
-import { newRound, nextSum, tally, press, outcome, compare, finishRound, moveLevel, START_LEVEL } from "../src/modules/maths/progress.js";
+import { newRound, nextSum, tally, press, outcome, compare, finishRound, moveLevel, START_LEVEL, SHOW_MS } from "../src/modules/maths/progress.js";
 import { of, size } from "../src/modules/maths/num.js";
 import { equations, value } from "./maths-read.mjs";
 
@@ -86,6 +86,16 @@ test("the number pad: right as soon as it is complete, a wrong number begins aga
   assert.equal(press(t, "3", 473).right, true);
   const no = press(t, "4", 473);
   assert.deepEqual([no.wrong, press(no.typed, "4", 473).typed, press(no.typed, "del", 473).typed], [true, "4", "47"]);
+});
+
+test("the number pad: \"=\" judges a number with too few digits, which nothing else would", () => {
+  assert.deepEqual(press("95", "=", 105), { typed: "95", right: false, wrong: true });
+  assert.deepEqual(press("", "=", 105), { typed: "", right: false, wrong: false });
+  assert.equal(press("105", "=", 105).right, true);
+  // it stands there crossed out, and the next digit begins again although there would be room for one more
+  assert.equal(press("95", "1", 105, true).typed, "1");
+  assert.equal(press("95", "1", 105).typed, "951");
+  assert.ok(SHOW_MS.right >= 500 && SHOW_MS.skipped >= 1500);
 });
 
 test("the feed: all three kinds come, each can be asked for, what is due comes with other numbers, old state is fine", () => {

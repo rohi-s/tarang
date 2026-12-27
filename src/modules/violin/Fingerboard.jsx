@@ -45,7 +45,7 @@ function Mark({ s, semis, tone, text, finger }) {
  */
 export default function Fingerboard({ strings, tapes = [], marks = [], onTap, labelFor }) {
   return (
-    <svg className="fb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Violin fingerboard, first position">
+    <svg data-keep className="fb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Violin fingerboard, first position">
       {/* the wood */}
       <rect className="fb-wood" x={6} y={TOP + OPEN} width={W - 12} height={ROW * ROWS + 6} rx={8} />
       {/* half-step lines (no frets on a violin: just a faint guide) and the tapes */}

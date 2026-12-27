@@ -5,6 +5,7 @@ import { makeRng } from "../../lib/rng.js";
 import { isPinned, togglePin, updateSaved } from "../../lib/state.js";
 import { GAMES, anotherGame } from "./make.js";
 import { boardOf, keepBoard, finishBoard } from "./progress.js";
+import { useCalm } from "../../components/calm.js";
 import Crowns from "./Crowns.jsx";
 import Line from "./Line.jsx";
 import SudokuCard from "./SudokuCard.jsx";
@@ -66,7 +67,9 @@ function Puzzle({ card, state, onNext }) {
   const [say, setSay] = useState(null); // { text, look }
   const [won, setWon] = useState(null); // the square of the last move, when the board was finished just now
   const [settled, setSettled] = useState(true);
+  const [sel, setSel] = useState(null); // the square a number goes into (cages)
   const root = useRef(null);
+  const calm = useCalm(done);
 
   const undo = past.get(item.id) || [];
   const play = (next, { at = null, more = false, hint = 0 } = {}) => {
@@ -107,6 +110,7 @@ function Puzzle({ card, state, onNext }) {
     dispatch((s) => updateSaved(s, card.id, { item: next }));
     setSay(null);
     setWon(null);
+    setSel(null);
     setItem(next);
   };
   // the line's board keeps every touch for drawing; a swipe that wasn't drawing goes on to the feed
@@ -123,14 +127,14 @@ function Puzzle({ card, state, onNext }) {
   return (
     <div className={`gm gm-${type} ${done ? "won" : ""} ${won != null ? "fresh" : ""}`} ref={root}>
       <h2 className="gm-rule"><span className={done ? "gone" : ""} aria-hidden={done}>{RULE[type](board)}</span>{done && <span>{END[type](board)}</span>}</h2>
-      <Board key={item.id} item={item} board={board} cells={cells} done={done} fresh={won != null} last={won} look={done ? null : say?.look} news={say?.news} bad={clash?.bad}
+      <Board key={item.id} item={item} board={board} cells={cells} done={done} fresh={won != null} last={won} look={done ? null : say?.look} news={say?.news} bad={clash?.bad} nagari={!!state.game.nagari} sel={sel} setSel={setSel}
         onPlay={play} onSay={(t) => setSay({ text: t })} onSwipe={swipe} />
       <p className={`gm-say ${clash && !say ? "clash" : ""}`} role="status">{text}</p>
       <div className="gm-keys">
         {done ? (
           <>
-            {isPinned(state, card) && <button onClick={() => { act("unpin"); dispatch((s) => togglePin(s, card)); }}>Unpin</button>}
-            <button onClick={more}>One more</button>
+            {isPinned(state, card) && <button onClick={calm(() => { act("unpin"); dispatch((s) => togglePin(s, card)); })}>Unpin</button>}
+            <button onClick={calm(more)}>One more</button>
           </>
         ) : (
           <>

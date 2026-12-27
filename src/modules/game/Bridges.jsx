@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { partsOf, bridgesAt, bridgeTap } from "./bridges.js";
 import { petal } from "./shapes.js";
+import { SLIP } from "../../lib/touch.js";
 import "./bridges.css";
 
 const TURN = 137.5; // degrees from one leaf to the next, so that no two notches look alike
@@ -61,7 +62,7 @@ export default function Bridges({ board, cells, done, look, news, bad, last, onP
     const t = touch.current;
     if (!t) return;
     const [dx, dy] = [e.clientX - t.x, e.clientY - t.y];
-    if (t.leaf < 0) { if (Math.hypot(dx, dy) > 14) stop(); return; }
+    if (t.leaf < 0) { if (Math.hypot(dx, dy) > SLIP) stop(); return; }
     const [x, y] = spot(e);
     const [mx, my] = mid(t.leaf);
     let way = -1;

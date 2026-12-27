@@ -2,8 +2,12 @@ import React, { useState } from "react";
 import { useShownAt, answerCard, RecallFeedback } from "../../components/MemoryBits.jsx";
 import { size } from "./num.js";
 import T from "./Num.jsx";
+import { Mark } from "./Verdict.jsx";
 
-/** One question, four options on pieces of tape as long as their numbers. Also the quick check on a shortcut. */
+/**
+ * One question, four options on pieces of tape as long as their numbers. Also the quick check on a shortcut. An answer
+ * moves nothing: the pieces stay where they are, marked right or wrong, and the way to it comes in below them.
+ */
 export default function Quick({ card, state, active }) {
   const d = card.data;
   const [picked, setPicked] = useState(null);
@@ -30,11 +34,15 @@ export default function Quick({ card, state, active }) {
         {d.text ? <h2 className={`mx-ask ${d.text.length < 130 ? "short" : ""}`}><T>{d.text}</T></h2> : <h2 className="mx-sum" style={{ "--long": d.q.length }}><T>{d.q}</T></h2>}
       </div>
       <div className="mx-options">
-        {d.options.map((o, i) => (!done || i === d.answer || i === picked) && (
-          <button key={o} className={done ? (i === d.answer ? "right" : "wrong") : ""} disabled={done} onClick={() => choose(i)}>
-            <span className="mx-tape mx-piece" style={{ width: long(i) }}><b><T>{o}</T></b></span>
-          </button>
-        ))}
+        {d.options.map((o, i) => {
+          const how = !done ? "" : i === d.answer ? "right" : i === picked ? "wrong" : "rest";
+          return (
+            <button key={o} className={how} disabled={done} onClick={() => choose(i)}>
+              <span className="mx-tape mx-piece" style={{ width: long(i) }}><b><T>{o}</T></b></span>
+              {(how === "right" || how === "wrong") && <Mark right={how === "right"} />}
+            </button>
+          );
+        })}
       </div>
       {done && (
         <div className="mx-answer" role="status">

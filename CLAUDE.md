@@ -241,6 +241,13 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
 - **🧮 Maths** (`src/modules/maths/`, tested): `?only=maths&variant=sprint|trick|quick`, a shortcut (`sq5`, `ask-sq5`) or a kind of question
   (`speed`). All made by code from a seed. `tests/maths-read.mjs` reads every "a = b" that a card can say and works it out again without the
   app's code, so write sums the way it can read them. Levels and the best round: `state.maths`.
+  **Every answer is judged where it can be seen** (user's ask: "it just jumps to the next one"): right and "Show me" stay until a new tap in
+  the shortcuts; in rapid fire they stand 0.7 s and 1.9 s with the clock stopped (`SHOW_MS`). "=" judges a number with too few digits.
+- **Touch** (`src/lib/touch.js`, tested; user's ask: "I tap an answer and the screen goes scrolling"): the feed moves only after 30 px on
+  something you tap (18 px elsewhere), a finger that slips less than that has tapped, and a tap counts only for the button the finger was
+  put down on. A tapped answer never moves: give it the class `opt` (CardShell keeps it still) or keep room for the explanation yourself; `data-keep`
+  on a thing that takes all the room it can get.
+  Buttons that come up where something was being tapped wait a moment (`components/calm.js`, `Go` in maths). Try boards with real touches.
 - **More games**: `mines` (opens without a guess), `pictures` (82 drawn ones, none twice until all were had), `cages`, `bridges`, `bowls` (merging, cannot be lost).
   A new one needs an entry in `GAMES` with `sign` and `progress`, and its board, rule and ending in `GameCard.jsx`.
 - **📌 The shelf** (`components/Shelf.jsx`, pure part `lib/shelf.js`, tested): pinned cards, then saved ones. Android takes a sideways

@@ -7,6 +7,7 @@ import { nextCard, onlyOf } from "../feed/next.js";
 import { onPacks } from "../packs.js";
 import CardShell from "./CardShell.jsx";
 import { showCard } from "../activity/tracker.js";
+import { steady } from "../lib/touch.js";
 
 const AHEAD = 2; // cards made ahead of the one on screen (few, so new packs mix in quickly)
 const IDLE_RESET = 10 * 60000; // a new session after 10 minutes away
@@ -22,6 +23,7 @@ export default function Feed({ state, paused, onKind, goTo }) {
   const box = useRef(null);
   const seen = useRef(new Set());
   const read = useRef(new Set());
+  useEffect(() => steady(box.current), []);
 
   // keep AHEAD cards ready below the current one
   const topUp = useCallback((idx) => {

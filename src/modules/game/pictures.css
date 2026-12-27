@@ -31,7 +31,8 @@
 .fresh .pc-cloth { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.1s; }
 .fresh .pc-ground { transition: fill 1.2s ease 0.4s; }
 .fresh .pc-stitch { transition: stroke 0.45s ease calc(0.35s + var(--late)), fill 0.45s ease calc(0.35s + var(--late)); }
-.gm-pictures.won .gm-rule { font-size: 1.7rem; font-weight: 600; line-height: 1.2; text-align: center; }
+/* only the name: the rule stays underneath, unseen, at its own size, so that nothing moves when the picture is done */
+.gm-pictures.won .gm-rule > :not(.gone) { font-size: 1.7rem; font-weight: 600; line-height: 1.2; text-align: center; }
 
 @media (max-height: 780px) {
   .gm-pictures .gm-rule { font-size: 1rem; }

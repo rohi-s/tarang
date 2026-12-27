@@ -7,6 +7,7 @@ import { LEVELS, geo, pencil, sudokuClash, sudokuDone, sudokuHint, sudokuPut, su
 import { SUDOKU_LEVELS, newSudoku } from "./make.js";
 import { boardOf, keepBoard, finishBoard, points, sudokuLevel } from "./progress.js";
 import Sudoku, { numeral } from "./Sudoku.jsx";
+import { useCalm } from "../../components/calm.js";
 import "./game.css";
 import "./sudoku.css";
 
@@ -37,6 +38,7 @@ export default function SudokuCard({ card, state }) {
   const [won, setWon] = useState(null); // the last tile, when the board was finished just now
   const root = useRef(null);
   const done = sudokuDone(board, cells);
+  const calm = useCalm(done);
   const untouched = !kept.cells || (!done && !undoable(item.id) && cells.every((x, i) => x === board.given[i]) && notes.every((m) => !m));
   const level = sudokuLevel(item);
   const undo = past.get(item.id) || [];
@@ -126,9 +128,9 @@ export default function SudokuCard({ card, state }) {
       <p className={`gm-say ${clash && !say ? "clash" : ""}`} role="status">{text || (untouched ? `Every row, column and box holds 1 to ${n} once.` : "")}</p>
       {done ? (
         <div className="sd-after">
-          {isPinned(state, card) && <button className="sd-unpin" onClick={() => { act("unpin"); dispatch((s) => togglePin(s, card)); }}>Unpin</button>}
+          {isPinned(state, card) && <button className="sd-unpin" onClick={calm(() => { act("unpin"); dispatch((s) => togglePin(s, card)); })}>Unpin</button>}
           <p>One more:</p>
-          <Levels now={level} onPick={start} label="One more" />
+          <Levels now={level} onPick={calm(start)} label="One more" />
         </div>
       ) : (
         <>

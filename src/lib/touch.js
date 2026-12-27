@@ -28,8 +28,11 @@ function scrolls(e, feed) {
   return true;
 }
 
-/** Watch over the touches in the feed. Returns what ends it. */
-export function steady(feed, now = () => performance.now()) {
+/**
+ * Watch over the touches in the feed. Returns what ends it. Times are the touches' own (timeStamp): on a busy phone the page
+ * hears of them late, and a quick flick would look slow.
+ */
+export function steady(feed) {
   let t = null; // the finger on the glass
   const from = new Map(); // pointer: the control it was put down on
   const control = (e) => e.target.closest?.(CONTROL) || null;
@@ -47,7 +50,7 @@ export function steady(feed, now = () => performance.now()) {
   const start = (e) => {
     if (e.touches.length > 1) { t = null; return; } // two fingers: a picture is being made larger
     const { clientX: x, clientY: y } = e.touches[0];
-    t = e.target.closest?.(OWN) ? null : { x, y, far: 0, at: now(), on: control(e), tapped: !!e.target.closest?.(TAPPED), free: false };
+    t = e.target.closest?.(OWN) ? null : { x, y, far: 0, at: e.timeStamp, on: control(e), tapped: !!e.target.closest?.(TAPPED), free: false };
     if (t) Object.assign(t, { dy: 0, own: !scrolls(e, feed), top: feed.scrollTop, inner: e.target.closest?.(".card-body"), innerTop: e.target.closest?.(".card-body")?.scrollTop });
   };
   const move = (e) => {
@@ -63,9 +66,9 @@ export function steady(feed, now = () => performance.now()) {
   const end = (e) => {
     const was = t;
     t = null;
-    if (was?.free && !was.own && Math.abs(was.dy) > SWIPE) turn(was, Math.abs(was.dy) / (now() - was.at) > FLICK);
+    if (was?.free && !was.own && Math.abs(was.dy) > SWIPE) turn(was, Math.abs(was.dy) / (e.timeStamp - was.at) > FLICK);
     // a finger that slipped gets no click from the browser, so it gets one here; one that lay still has its own coming
-    if (!was || was.free || was.far < 3 || !was.on || !isTap(was.far, now() - was.at) || !e.cancelable) return;
+    if (!was || was.free || was.far < 3 || !was.on || !isTap(was.far, e.timeStamp - was.at) || !e.cancelable) return;
     e.preventDefault();
     if (!was.on.isConnected || was.on.disabled) return;
     was.on.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: 1, clientX: was.x, clientY: was.y }));

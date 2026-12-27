@@ -23,8 +23,8 @@ const el = (tag, inside = null) => ({ tag, inside, parentElement: inside, isConn
 function feed() {
   const on = {}; let clock = 0;
   const box = { scrollTop: 800, clientHeight: 800, went: [], scrollTo(o) { this.went.push(o.top); }, addEventListener: (n, f) => { on[n] = f; }, removeEventListener: (n) => { delete on[n]; } };
-  const stop = steady(box, () => clock);
-  const e = (target, x, y, more) => ({ target, touches: [{ clientX: x, clientY: y }], cancelable: true, held: false, stopped: false, preventDefault() { this.held = true; }, stopPropagation() { this.stopped = true; }, ...more });
+  const stop = steady(box);
+  const e = (target, x, y, more) => ({ target, timeStamp: clock, touches: [{ clientX: x, clientY: y }], cancelable: true, held: false, stopped: false, preventDefault() { this.held = true; }, stopPropagation() { this.stopped = true; }, ...more });
   return { on, e, stop, box, wait: (ms) => { clock += ms; } };
 }
 

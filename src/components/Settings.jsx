@@ -37,7 +37,7 @@ function Activity() {
     const name = `tarang-activity-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([json], name, { type: "application/json" });
     try {
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Tarang activity" }); return; }
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Comet activity" }); return; }
     } catch (e) { if (e?.name === "AbortError") return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(file);
@@ -57,7 +57,7 @@ function Activity() {
   return (
     <>
       <h2>Your activity</h2>
-      <p className="muted">Tarang notes how long each card stays on screen and what you do there (answers, likes, listening, skips), so the feed can learn what you enjoy. It stays on this phone and is never sent anywhere.</p>
+      <p className="muted">Comet notes how long each card stays on screen and what you do there (answers, likes, listening, skips), so the feed can learn what you enjoy. It stays on this phone and is never sent anywhere.</p>
       {sum && (
         <p className="muted small">
           {sum.views} {sum.views === 1 ? "card" : "cards"} over {sum.days} {sum.days === 1 ? "day" : "days"} · {mins(sum.ms)} on screen

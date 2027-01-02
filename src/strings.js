@@ -1,6 +1,6 @@
 // App chrome text in one place, so a Hinglish version can be added later.
 export const T = {
-  appName: "Tarang",
+  appName: "Comet",
   moods: { sharp: "🧠 Sharp", chill: "😌 Chill", mix: "🎲 Mix" },
   moodAbout: { sharp: "More to learn and solve", chill: "More music, pictures, jokes", mix: "All of it, evenly" },
   mute: "Sound off", unmute: "Sound on",

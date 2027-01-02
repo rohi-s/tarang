@@ -1,5 +1,5 @@
 // Imports ASL sign data and videos from a Sign Practice checkout (github.com/rohi-s/sign-practice,
-// same author) into Tarang: public/packs/asl.json and public/media/asl/<glossId>.mp4.
+// same author) into Comet: public/packs/asl.json and public/media/asl/<glossId>.mp4.
 //
 //   node scripts/import-signs.mjs ~/sign-language
 //
@@ -63,7 +63,7 @@ These videos are **unmodified copies** from **ASL Signbank** (ASL Signbank, 2026
 > Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://aslsignbank.com. https://doi.org/10.6084/m9.figshare.9741788
 
 They are licensed **CC BY-NC-SA 4.0** (https://creativecommons.org/licenses/by-nc-sa/4.0/), as stated in Signbank's
-conditions of use (https://aslsignbank.com/about/conditions/). They are **not** covered by Tarang's MIT licence.
+conditions of use (https://aslsignbank.com/about/conditions/). They are **not** covered by Comet's MIT licence.
 Non-commercial use only; share alike; please cite ASL Signbank as above.
 
 Copied from Sign Practice (https://github.com/rohi-s/sign-practice), which verified each entry on ${verified.checkedOn}.

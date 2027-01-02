@@ -1,6 +1,6 @@
 // Downloads Cburnett's chess pieces from Wikimedia Commons into public/pieces/ (run once; the files
 // are committed). Commons offers them under GFDL, CC BY-SA 3.0, BSD 3-clause and GPL 2+ ("You may
-// select the license of your choice"); Tarang uses the BSD option (see public/pieces/LICENSE).
+// select the license of your choice"); Comet uses the BSD option (see public/pieces/LICENSE).
 // The script stops unless every file page carries the {{BSD}} licence template.
 import { writeFileSync } from "node:fs";
 const UA = "TarangPackBuilder/0.1 (https://github.com/rohi-s/tarang)";

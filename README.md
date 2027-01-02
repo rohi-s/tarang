@@ -1,4 +1,6 @@
-# Tarang (तरंग)
+# Comet
+
+*A short visit that comes back.* It was called Tarang (तरंग, "wave") until January 2027, and its address still says so.
 
 **A swipe feed that leaves you a little better after every card.** Full-screen cards like Reels, but
 each one teaches a small music thing, gives you a puzzle, hands you an instrument, or plays a piece
@@ -91,7 +93,7 @@ each card kind is a module in [src/modules/index.js](src/modules/index.js), so a
 touch the feed engine.
 
 ## Content and credits
-Everything Tarang shows is public domain or openly licensed, and every card's ⓘ names its sources.
+Everything Comet shows is public domain or openly licensed, and every card's ⓘ names its sources.
 
 - **Chess puzzles**: [Lichess puzzle database](https://database.lichess.org/), CC0. Move rules:
   [chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause. Pieces: Cburnett, from Wikimedia
@@ -121,4 +123,4 @@ text from Wikipedia's [The Four Seasons](https://en.wikipedia.org/wiki/The_Four_
 
 ## Licence
 Code: [MIT](LICENSE). Content keeps its own licence, as listed above and in the app (the sign
-videos are CC BY-NC-SA 4.0, so a copy of Tarang that includes them can't be used commercially).
+videos are CC BY-NC-SA 4.0, so a copy of Comet that includes them can't be used commercially).

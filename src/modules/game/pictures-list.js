@@ -1,4 +1,4 @@
-// The pictures of the game "Pictures", drawn for Tarang as small grids: a letter is a stitch in that colour, a dot is bare cloth.
+// The pictures of the game "Pictures", drawn for Comet as small grids: a letter is a stitch in that colour, a dot is bare cloth.
 // Each has exactly one answer and can be solved line by line (tests/pictures.test.mjs proves it for every one).
 
 export const THREADS = {

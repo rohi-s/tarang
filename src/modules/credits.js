@@ -8,7 +8,7 @@ const GAME_KIND = {
   line: { label: "Picture", text: "Drawn from your own line, after kolam: the patterns of rice flour drawn at thresholds in South India.", href: "https://en.wikipedia.org/wiki/Kolam" },
   sudoku: { label: "Kind", text: "Sudoku on a 6 by 6 board. The flower is drawn by code, after the blue pottery of Jaipur.", href: "https://en.wikipedia.org/wiki/Blue_Pottery_of_Jaipur" },
   suns: { label: "Kind", text: "A relative of the puzzle known as Takuzu or Binairo.", href: "https://en.wikipedia.org/wiki/Takuzu" },
-  pictures: { label: "Kind", text: "The puzzle known as nonogram. The pictures are drawn for Tarang by Claude, as small grids for counted cross stitch.", href: "https://en.wikipedia.org/wiki/Nonogram" },
+  pictures: { label: "Kind", text: "The puzzle known as nonogram. The pictures are drawn for Comet by Claude, as small grids for counted cross stitch.", href: "https://en.wikipedia.org/wiki/Nonogram" },
   cages: { label: "Kind", text: "A relative of the puzzles invented by the teacher Tetsuya Miyamoto. The page is drawn after the bahi khata, the red ledger of Indian merchants.", href: "https://en.wikipedia.org/wiki/KenKen" },
   bridges: { label: "Kind", text: "The puzzle known as Hashiwokakero, \"build bridges\" in Japanese, here on a lotus pond.", href: "https://en.wikipedia.org/wiki/Hashiwokakero" },
   bowls: { label: "Notes", text: "The way up in each raag comes from the raag tables of Violin Sheet. Jal tarang is the instrument of china bowls tuned with water.", href: "https://en.wikipedia.org/wiki/Jal_tarang" },
@@ -19,7 +19,7 @@ export function creditsFor(card) {
   switch (card.kind) {
     case "learn":
       return [
-        { label: "Questions", text: "Made by Tarang from music-theory tables: swara spelling, keys and scales adapted from Violin Sheet (MIT); thaats from Wikipedia's \"Thaat\" article (CC BY-SA 4.0)." },
+        { label: "Questions", text: "Made by Comet from music-theory tables: swara spelling, keys and scales adapted from Violin Sheet (MIT); thaats from Wikipedia's \"Thaat\" article (CC BY-SA 4.0)." },
         ...(d.type?.startsWith("raag") ? [{ label: "Raag facts", text: "Raag cards from Violin Sheet (MIT), facts from Wikipedia citing The Raga Guide (Bor & Rao).", href: "https://en.wikipedia.org/wiki/Thaat" }] : []),
       ];
     case "puzzle":
@@ -65,20 +65,20 @@ export function creditsFor(card) {
       ];
     case "game":
       return [
-        d.item?.type === "bowls" ? { label: "Board", text: "Made by Tarang on your phone, one bowl at a time. There is no wrong move and no losing." } : { label: "Board", text: "Made by Tarang on your phone. A solver checks every board: it has exactly one answer, and can be worked out step by step." },
+        d.item?.type === "bowls" ? { label: "Board", text: "Made by Comet on your phone, one bowl at a time. There is no wrong move and no losing." } : { label: "Board", text: "Made by Comet on your phone. A solver checks every board: it has exactly one answer, and can be worked out step by step." },
         ...(GAME_KIND[d.item?.type] ? [GAME_KIND[d.item.type]] : []),
       ];
     case "illusion": {
       const it = illusionById(d.item?.id) || {};
       return [
         { label: "Picture", text: "Drawn by code from its geometry while you look at it. No image file." },
-        { label: "Words", text: "Written by Claude (Anthropic's AI) for Tarang, kept to what is well established. The article tells more, with sources.", href: it.url },
+        { label: "Words", text: "Written by Claude (Anthropic's AI) for Comet, kept to what is well established. The article tells more, with sources.", href: it.url },
       ];
     }
     case "maths":
       return [{ label: "Questions", text: "Every question is made by the app's own code. The tests work each answer out a second time, in another way." }];
     case "joke":
-      return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Tarang. Not from any book or website." }];
+      return [{ label: "Joke", text: "Written by Claude (Anthropic's AI) for Comet. Not from any book or website." }];
     case "violin":
       return [{ label: "Fingering", text: "First-position fingering for Western (G D A E) or Indian (Pa Sa Pa Sa) tuning, from Violin Sheet (MIT). Every note and swara is computed from the same theory tables as Learn; notes are synthesised in your browser." }];
     case "poem": {
@@ -87,7 +87,7 @@ export function creditsFor(card) {
       return [
         { label: "Poem", text: `${p.title}, by ${p.poet}${p.poetYears ? ` (${p.poetYears})` : ""}. Public domain. Text as on Wikisource${p.book ? `, from "${p.book}"` : ""}; slips of the transcription put right from the scan.`, href: p.url },
         ...(p.tr ? [{ label: "Translation", text: `By ${p.tr.by}, ${p.tr.year}. Public domain.`, href: p.tr.url }] : []),
-        ...(p.arth && !p.tr ? [{ label: "Meaning", text: `${words}The explanation in simple Hindi was written by Claude (Anthropic's AI) for Tarang; it isn't from the book.` }] : []),
+        ...(p.arth && !p.tr ? [{ label: "Meaning", text: `${words}The explanation in simple Hindi was written by Claude (Anthropic's AI) for Comet; it isn't from the book.` }] : []),
       ];
     }
     case "tale":
@@ -142,7 +142,7 @@ export function creditsFor(card) {
       const names = d.glosses || [d.gloss];
       const link = `https://aslsignbank.com/dictionary/gloss/${ids[0]}.html`;
       return [
-        { label: "Video", text: `ASL Signbank (ASL Signbank, 2026), ${ids.length > 1 ? `entries ${names.join(", ")}` : `entry ${names[0]}`}. CC BY-NC-SA 4.0: non-commercial, share alike; the videos are not under Tarang's MIT licence.`, href: link },
+        { label: "Video", text: `ASL Signbank (ASL Signbank, 2026), ${ids.length > 1 ? `entries ${names.join(", ")}` : `entry ${names[0]}`}. CC BY-NC-SA 4.0: non-commercial, share alike; the videos are not under Comet's MIT licence.`, href: link },
         { label: "Reference", text: "Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017–2026). ASL Signbank. https://doi.org/10.6084/m9.figshare.9741788", href: "https://aslsignbank.com" },
         { label: "Words", text: "Lessons, meanings and Hindi words from Sign Practice (github.com/rohi-s/sign-practice)." },
         { label: "Learn more", text: "A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours." },

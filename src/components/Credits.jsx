@@ -7,7 +7,7 @@ export default function Credits() {
     <div className="page-body credits">
       <a className="back" href="#/">{T.back}</a>
       <h1>Credits and licences</h1>
-      <p>Tarang's code is MIT-licensed. Everything it shows is public domain or openly licensed, and every card's ⓘ names its own sources.</p>
+      <p>Comet's code is MIT-licensed. Everything it shows is public domain or openly licensed, and every card's ⓘ names its own sources.</p>
 
       <h2>🎧 Music and paintings</h2>
       <p>Recordings and paintings come from <a href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Wikimedia Commons</a>: public domain, CC0 or Creative Commons Attribution (CC BY / CC BY-SA), as each file's page states. Many recordings are by <a href="https://musopen.org/" target="_blank" rel="noreferrer">Musopen</a> and the Modena Chamber Orchestra; raag recordings by NCERT (CC BY 3.0) and historical recordings of Ustad Abdul Karim Khan (public domain).</p>
@@ -28,10 +28,10 @@ export default function Credits() {
       <p>Puzzles from the <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">Lichess puzzle database</a> (CC0). Move rules by chess.js (BSD-2-Clause, Jeff Hlywa). Pieces by Cburnett from Wikimedia Commons (BSD licence).</p>
 
       <h2>✏️ Puzzles and 👁️ illusions</h2>
-      <p>Every puzzle board is made on your phone by Tarang's own code, and has exactly one answer. The illusions are drawn by code too; what each says was written by Claude (Anthropic's AI), and links to its Wikipedia article.</p>
+      <p>Every puzzle board is made on your phone by Comet's own code, and has exactly one answer. The illusions are drawn by code too; what each says was written by Claude (Anthropic's AI), and links to its Wikipedia article.</p>
 
       <h2>🎻 Music learning</h2>
-      <p>Questions are made by Tarang from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
+      <p>Questions are made by Comet from music-theory tables. Swara spelling, keys, scales, the raag list and the tanpura and string synths are adapted from Violin Sheet (MIT, same author). The ten thaats and their Western equivalents follow Wikipedia's <a href="https://en.wikipedia.org/wiki/Thaat" target="_blank" rel="noreferrer">"Thaat"</a> article.</p>
 
       <h2>👂 Ear training</h2>
       <p>Every sound is synthesised in your browser, and every question is computed from the same music-theory tables (swaras, intervals, thekas, the raags' aroh and avroh from Violin Sheet), so no answer is typed in by hand.</p>
@@ -40,11 +40,11 @@ export default function Credits() {
       <p>The fingerboard cards are computed, not typed in: first-position fingering (Western G D A E or Indian Pa Sa Pa Sa tuning) from Violin Sheet, and every swara and note name from the same theory tables as Learn. The notes are synthesised in your browser.</p>
 
       <h2>😂 Jokes</h2>
-      <p>Written by Claude (Anthropic's AI) for Tarang, and labelled "by Claude" on every card. The "a bit naughty" ones only appear if you choose that in Settings.</p>
+      <p>Written by Claude (Anthropic's AI) for Comet, and labelled "by Claude" on every card. The "a bit naughty" ones only appear if you choose that in Settings.</p>
 
       <h2>📜 Poems</h2>
       <p>Public-domain poems, line for line from <a href="https://wikisource.org/" target="_blank" rel="noreferrer">Wikisource</a>, with slips of the transcription put right from the scanned page. Hindi: Kabir, Rahim, Tulsidas, Surdas, Mirabai, Vrind, Bihari, Raidas, Nanak and others, from कविता-कौमुदी (1918), रहीम-कवितावली (1926), भ्रमरगीत-सार (1926) and कबीर वचनावली. English: Tagore's Gitanjali (1912) and his Songs of Kabir, Dickinson, Shakespeare, Teasdale, Frost, Stevenson, Blake, Yeats, Whitman and others. Each card links to its page.</p>
-      <p>The meanings in simple Hindi were written by Claude (Anthropic's AI) for Tarang and say so on the card. They aren't from the books.</p>
+      <p>The meanings in simple Hindi were written by Claude (Anthropic's AI) for Comet and say so on the card. They aren't from the books.</p>
 
       <h2>🎞️ Songs</h2>
       <p>Which film song is in which raag, with its film, composer and singers, comes from Wikipedia's lists of film songs based on ragas (CC BY-SA 4.0); each card's ⓘ names the list. The notes of the raag are played by the app itself. There are no recordings and no lyrics here: a song's link opens a search on YouTube.</p>
@@ -60,7 +60,7 @@ export default function Credits() {
 
       <h2>🤟 Sign language (ASL)</h2>
       <p>Every sign video is an unmodified file from <a href="https://aslsignbank.com" target="_blank" rel="noreferrer">ASL Signbank</a> (ASL Signbank, 2026), and each card's ⓘ links to its entry. Reference: Hochgesang, J. A., Crasborn, O., &amp; Lillo-Martin, D. (2017–2026). ASL Signbank. <a href="https://doi.org/10.6084/m9.figshare.9741788" target="_blank" rel="noreferrer">doi:10.6084/m9.figshare.9741788</a>.</p>
-      <p>The videos are licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a> (<a href="https://aslsignbank.com/about/conditions/" target="_blank" rel="noreferrer">Signbank's conditions</a>): non-commercial use, share alike. They are not covered by Tarang's MIT licence. Lessons and meanings come from Sign Practice (same author). Tarang never describes how a sign is made; the video is the reference.</p>
+      <p>The videos are licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a> (<a href="https://aslsignbank.com/about/conditions/" target="_blank" rel="noreferrer">Signbank's conditions</a>): non-commercial use, share alike. They are not covered by Comet's MIT licence. Lessons and meanings come from Sign Practice (same author). Comet never describes how a sign is made; the video is the reference.</p>
       <p>A video can only show a sign. Signing with Deaf people, or a Deaf-led class, is how a sign language really becomes yours.</p>
 
       <h2>Fonts</h2>

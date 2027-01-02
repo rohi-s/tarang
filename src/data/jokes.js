@@ -1,4 +1,4 @@
-// 😂 Jokes written by Claude (Anthropic's AI) for Tarang, and labelled "by Claude" on every card (the
+// 😂 Jokes written by Claude (Anthropic's AI) for Comet, and labelled "by Claude" on every card (the
 // user's choice: Claude may write jokes; facts never). English and Hinglish (Roman script).
 // [id, kind, lang, naughty, setup, punchline]
 // kind: music · chess · desi · tech · science · dark · life. naughty = a bit adult (innuendo, never

@@ -1,5 +1,5 @@
 // Copies the activity log from the installed app on the phone (USB debugging on) to activity/ on
-// this laptop (gitignored: it's personal). Reads only Tarang's own page; nothing is changed.
+// this laptop (gitignored: it's personal). Reads only Comet's own page; nothing is changed.
 //
 //   node scripts/pull-activity.mjs            → activity/tarang-activity-YYYY-MM-DD.json
 //   node scripts/activity-report.mjs activity/tarang-activity-YYYY-MM-DD.json
@@ -20,7 +20,7 @@ try {
   browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${PORT}`, defaultViewport: null, protocolTimeout: 30000 });
   const pages = (await browser.pages()).filter((p) => p.url().startsWith(APP));
   let data = null;
-  // the installed app's page first; any open Tarang tab shares the same storage
+  // the installed app's page first; any open Comet tab shares the same storage
   for (const p of pages) {
     const got = await within(p.evaluate(() => new Promise((resolve) => {
       const r = indexedDB.open("tarang-activity");
@@ -35,7 +35,7 @@ try {
     if (got && (!data || got.standalone)) data = got;
     if (got?.standalone) break;
   }
-  if (!data) throw new Error("Open Tarang on the phone (the installed app) and try again.");
+  if (!data) throw new Error("Open Comet on the phone (the installed app) and try again.");
   mkdirSync("activity", { recursive: true });
   const file = `activity/tarang-activity-${new Date().toISOString().slice(0, 10)}.json`;
   writeFileSync(file, JSON.stringify({ app: "tarang", kind: "activity", version: 1, exported: new Date().toISOString(), views: data.views }));

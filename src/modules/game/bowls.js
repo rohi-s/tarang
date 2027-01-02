@@ -25,7 +25,7 @@ export function makeBowls(rng, level = 1) {
   return { raag: raag.id, name: raag.name.replace(/ \(.*\)/, ""), steps: stepsOf(raag), second, seed: randInt(rng, 2 ** 31) };
 }
 
-/** The note of a bowl, as Tarang writes it: S, r, R … and S' at the top. */
+/** The note of a bowl, as Comet writes it: S, r, R … and S' at the top. */
 export const noteOf = (p, x) => SWARA_NAMES[p.steps[x - 1] % 12] + (p.steps[x - 1] > 11 ? "'" : "");
 const LONG = { S: "Sa", r: "komal Re", R: "Re", g: "komal Ga", G: "Ga", m: "Ma", M: "tivra Ma", P: "Pa", d: "komal Dha", D: "Dha", n: "komal Ni", N: "Ni", "S'": "the high Sa" };
 export const nameOf = (p, x) => LONG[noteOf(p, x)];

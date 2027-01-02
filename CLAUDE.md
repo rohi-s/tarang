@@ -1,6 +1,6 @@
-# Tarang: notes for Claude
+# Comet: notes for Claude
 
-Tarang (तरंग, "wave") is a phone-first PWA: a full-screen swipe feed that replaces doomscrolling
+Comet (until 2027-01-02 "Tarang", तरंग, "wave"; only what people see was renamed, the repo, its address and all storage keys keep the old name on purpose: another address would lose the saved progress) is a phone-first PWA: a full-screen swipe feed that replaces doomscrolling
 with cards that leave you a little better (music learning, chess puzzles, an instrument, public-domain
 music and art, positive facts). It's for wanting to scroll, not for practising. The starting plan is
 [docs/PLAN.md](docs/PLAN.md): a direction, not a spec. Decisions below override it.
@@ -173,7 +173,7 @@ npm run pack:clips     # Commons music videos + oEmbed-checked YouTube list
   touches, listenMs even with the screen off, skips < 2 s). Settings → Export my activity / Clear.
   To analyse: phone on USB with the app open → `npm run activity:pull` (writes `activity/`, gitignored:
   personal) → `npm run activity:report -- activity/<file>.json`. "No tracking" means nothing is sent
-  anywhere, not "nothing is recorded". When listing phone pages over CDP, filter to Tarang's URL: never
+  anywhere, not "nothing is recorded". When listing phone pages over CDP, filter to Comet's URL: never
   print the user's other tabs.
 - **Seeing isn't learning** (built, `src/lib/memory.js`, tested): per topic in `stats.memory`.
   A teach card only *meets* a topic (level 0). A sure right answer (fast, < 8 s, or "Knew it") raises

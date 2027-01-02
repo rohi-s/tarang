@@ -1,4 +1,4 @@
-// Offline cache for Tarang (registered only in production builds). Adapted from Violin Sheet.
+// Offline cache for Comet (registered only in production builds). Adapted from Violin Sheet.
 // - The page: network first, falling back to the cached copy, so the installed app opens offline.
 // - Hashed build files: cache first, final. Other app files and packs: served from the cache and
 //   refreshed in the background (at most every 10 min per file). Only complete downloads are stored.

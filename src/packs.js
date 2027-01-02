@@ -18,7 +18,7 @@ async function retry(load, tries = 4) {
 }
 
 export function loadPacks() {
-  const warn = (what) => (e) => console.warn(`Tarang: ${what} didn't load`, e);
+  const warn = (what) => (e) => console.warn(`Comet: ${what} didn't load`, e);
   retry(() => get("packs/chess.json")).then((j) => { packs.chess = j; done(); }).catch(warn("chess puzzles"));
   retry(() => get("packs/listen.json")).then((j) => { packs.listen = j; done(); }).catch(warn("music and paintings"));
   retry(() => get("packs/asl.json")).then((j) => { packs.asl = j; done(); }).catch(warn("ASL signs"));

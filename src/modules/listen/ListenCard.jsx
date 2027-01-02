@@ -64,7 +64,7 @@ export default function ListenCard({ card, state, active }) {
     const ms = navigator.mediaSession;
     const el = audio.current;
     try {
-      ms.metadata = new window.MediaMetadata({ title: t.title, artist: t.artist || "", album: "Tarang · Listen", artwork: p.src ? [{ src: p.src }] : [] });
+      ms.metadata = new window.MediaMetadata({ title: t.title, artist: t.artist || "", album: "Comet · Listen", artwork: p.src ? [{ src: p.src }] : [] });
     } catch { /* older browsers */ }
     const handlers = {
       play: () => { if (!fullRef.current) setFull(true); play(el).catch(() => {}); },

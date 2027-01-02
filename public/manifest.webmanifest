@@ -1,6 +1,6 @@
 {
-  "name": "Tarang",
-  "short_name": "Tarang",
+  "name": "Comet",
+  "short_name": "Comet",
   "description": "A swipe feed that leaves you a little better after every card.",
   "start_url": "./",
   "scope": "./",
